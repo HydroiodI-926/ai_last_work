@@ -1,0 +1,9 @@
+{
+  "users": 320,
+  "items": 60,
+  "interactions": 5290,
+  "llm_backend": "mock",
+  "llm_model": "Qwen2.5-7B-Instruct",
+  "warm_sec": 0.0,
+  "cache_size": 1
+}

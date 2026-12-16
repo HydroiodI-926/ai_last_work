@@ -1,0 +1,72 @@
+{
+  "schema": "day-01-api-samples/v1",
+  "frozen_version": "v1",
+  "date": "2026-12-16",
+  "source_evidence": "reports/day-01/function-level-probe.json",
+  "source_status": "function-level-only-not-http",
+  "note": "函数级探针（sys.modules 注入 fastapi 替身）直接调用路由函数的真实返回值；不是 HTTP 实测，不能写成 HTTP 通过。",
+  "samples": [
+    {
+      "name": "login",
+      "method": "POST",
+      "path": "/api/login",
+      "request": "login.request.json",
+      "response": "login.response.json",
+      "response_status": 200,
+      "provenance": "function-level-probe.json checks[id=login-ok].return"
+    },
+    {
+      "name": "publish",
+      "method": "POST",
+      "path": "/api/publish",
+      "request": "publish.request.json",
+      "response": "publish.response.json",
+      "response_status": 200,
+      "provenance": "function-level-probe.json checks[id=publish-normal].return"
+    },
+    {
+      "name": "recommend",
+      "method": "GET",
+      "path": "/api/recommend",
+      "request": "recommend.request.json",
+      "response": "recommend.response.json",
+      "response_status": 200,
+      "provenance": "function-level-probe.json checks[id=recommend].return"
+    },
+    {
+      "name": "audit",
+      "method": "GET",
+      "path": "/api/audit",
+      "request": "audit.request.json",
+      "response": "audit.response.json",
+      "response_status": 200,
+      "provenance": "function-level-probe.json checks[id=audit].return"
+    },
+    {
+      "name": "stats",
+      "method": "GET",
+      "path": "/api/stats",
+      "request": "stats.request.json",
+      "response": "stats.response.json",
+      "response_status": 200,
+      "provenance": "function-level-probe.json checks[id=stats].return"
+    }
+  ],
+  "additional_samples": [
+    {
+      "name": "login.404",
+      "note": "按源码推演：login 对未知 user_id 抛 HTTPException(404, 'user not found')，FastAPI 默认转 {'detail': ...}；未做 HTTP 请求。",
+      "provenance": "function-level-probe.json checks[id=login-not-found].error"
+    },
+    {
+      "name": "publish.blocked",
+      "note": "实际探针返回：label=ad → published=false。",
+      "provenance": "function-level-probe.json checks[id=publish-blocked].return"
+    },
+    {
+      "name": "publish.too-short",
+      "note": "按源码推演：len(text)<4 → HTTPException(400, 'text too short')。",
+      "provenance": "function-level-probe.json checks[id=publish-too-short].error"
+    }
+  ]
+}

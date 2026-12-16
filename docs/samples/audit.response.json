@@ -1,0 +1,14 @@
+[
+  {
+    "text": "今晚七点图书馆自习，有人一起吗",
+    "label": "normal",
+    "confidence": 0.62,
+    "evidence": ""
+  },
+  {
+    "text": "校园代写作业加微信，一篇五十元",
+    "label": "ad",
+    "confidence": 0.62,
+    "evidence": "校园代写作业加微信，一篇"
+  }
+]
