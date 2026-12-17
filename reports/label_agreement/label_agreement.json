@@ -1,0 +1,49 @@
+{
+  "task": "Day 2 / 2.1 label agreement (paired by text_id)",
+  "a": "E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\label_agreement\\blind_template_A.csv",
+  "b": "E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\label_agreement\\blind_template_B.csv",
+  "n_a": 200,
+  "n_b": 200,
+  "n_paired": 200,
+  "n_only_a": 0,
+  "n_only_b": 0,
+  "only_a_sample": [],
+  "only_b_sample": [],
+  "agreement_count": 198,
+  "agreement_rate": 0.99,
+  "expected_agreement_pe": 0.3018,
+  "cohen_kappa": 0.985677,
+  "confusion_matrix": {
+    "abuse": {
+      "abuse": 42,
+      "ad": 0,
+      "normal": 0,
+      "privacy": 0
+    },
+    "ad": {
+      "abuse": 0,
+      "ad": 46,
+      "normal": 0,
+      "privacy": 0
+    },
+    "normal": {
+      "abuse": 0,
+      "ad": 0,
+      "normal": 86,
+      "privacy": 2
+    },
+    "privacy": {
+      "abuse": 0,
+      "ad": 0,
+      "normal": 0,
+      "privacy": 24
+    }
+  },
+  "labels": [
+    "abuse",
+    "ad",
+    "normal",
+    "privacy"
+  ],
+  "note": "多分类非加权 Cohen's kappa；n_paired 为两边 text_id 交集（仅交集参与统计）"
+}

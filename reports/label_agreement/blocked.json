@@ -1,0 +1,36 @@
+{
+  "task": "Day 2 / 2.1 - 双人标注一致性（按 text_id 配对）",
+  "status": "blocked",
+  "date": "2026-12-17",
+  "blocked_reason": "全工作区没有两份独立人工标注文件；按 tasks/day-02.md Acceptance 登记阻塞，不编造 κ 数字",
+  "search": {
+    "root": "E:\\pyproject\\ai_last_work",
+    "excluded": [".venv", "uv-cache", ".git"],
+    "filename_globs": ["**/*label*", "**/*annot*", "**/*标注*"],
+    "filename_regex": "label|annot|标注|kappa|blind|盲标",
+    "content_regex": "annotator|标注者|标注人|label_agreement|Cohen|kappa|κ",
+    "result": "只命中 .venv/uv-cache 的第三方库文件，以及本轮新建的 scripts/label_agreement.py 与 reports/label_agreement/blind_template_A/B.csv；无任何标注数据"
+  },
+  "missing": [
+    "annotator_A 的独立盲标（text_id,label 两列，200 条，同 day-01 d2-audit-sample-ids.json 的 text_ids）",
+    "annotator_B 的独立盲标（同上）"
+  ],
+  "prepared": {
+    "template_A": "reports/label_agreement/blind_template_A.csv",
+    "template_B": "reports/label_agreement/blind_template_B.csv",
+    "template_rows": 200,
+    "template_columns": ["text_id", "label"],
+    "template_label_column_empty": true,
+    "script": "scripts/label_agreement.py",
+    "how_to_compute": "python scripts/label_agreement.py pair --a reports/label_agreement/annotator_A.csv --b reports/label_agreement/annotator_B.csv --out reports/label_agreement",
+    "status_command": "python scripts/label_agreement.py status --out reports/label_agreement",
+    "status_exit_code_now": 2
+  },
+  "metric_definition": {
+    "agreement_rate": "(1/n) * sum(1[a_i == b_i])",
+    "expected_agreement": "sum_c P_A(c) * P_B(c)",
+    "cohen_kappa": "(po - pe) / (1 - pe), unweighted, multiclass"
+  },
+  "no_fabricated_numbers": true,
+  "unblocked_by": ["reports/label_agreement/annotator_A.csv", "reports/label_agreement/annotator_B.csv"]
+}

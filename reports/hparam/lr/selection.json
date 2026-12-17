@@ -1,0 +1,32 @@
+{
+  "task": "Day 2 / 2.2 LR selection",
+  "criterion": "max val_macro_f1; tie: min val_loss; tie: combo_id asc",
+  "candidate_count": 30,
+  "selected_combo": "lr02",
+  "selected_params": {
+    "l2": 0.0001,
+    "lr": 0.1,
+    "epochs": 400
+  },
+  "selected_metrics": {
+    "train": {
+      "loss": 0.321104,
+      "macro_f1": 0.909233,
+      "accuracy": 0.914815
+    },
+    "val": {
+      "loss": 0.310311,
+      "macro_f1": 0.917762,
+      "accuracy": 0.925926
+    }
+  },
+  "sealed_test": {
+    "evaluated_times": 1,
+    "n": 225,
+    "fit_on": "675 train pool (refit after selection)",
+    "loss": 0.391781,
+    "accuracy": 0.911111,
+    "macro_f1": 0.899862
+  },
+  "protocol": "selection used only val; the 225-row sealed test was evaluated exactly once, after selection"
+}
