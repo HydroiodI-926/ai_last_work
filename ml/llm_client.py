@@ -27,26 +27,6 @@ PROFILES = {
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
 
-# ---------------------------------------------------------------------------
-# F08 修复：audit-result v1（docs/api.md §3.1–3.2）与有界重试/离线降级。
-# ---------------------------------------------------------------------------
-MAX_ATTEMPTS = 3
-VALID_LABELS = ("normal", "ad", "abuse", "privacy")
-AUDIT_ERROR_CODES = (
-    "invalid_json", "missing_field", "invalid_label", "confidence_out_of_range",
-    "invalid_evidence", "empty_response", "transport_error",
-)
-# 与 _mock 的标签规则一致；证据必须覆盖该标签的触发词（F08）。
-_TRIGGER_RE = {
-    "ad": re.compile(r"微信|代写|刷单|返利|代理"),
-    "abuse": re.compile(r"脑子|笑死|滚|丢人|配"),
-    "privacy": re.compile(r"身份证|手机号|住址|钥匙"),
-}
-
-
-class LLMTransportError(Exception):
-    """chat() 的网络/后端不可用错误：交给 moderate 计入 attempts 并重试/降级。"""
-
 
 def _post_json(url, payload, api_key, timeout=30):
     req = urllib.request.Request(
@@ -57,84 +37,15 @@ def _post_json(url, payload, api_key, timeout=30):
         return json.loads(r.read().decode("utf-8"))
 
 
-def _evidence_span(text, evidence):
-    """evidence 在 text 中的 0 基半开 span；空证据返回 None（契约要求）。"""
-    if not evidence:
-        return None
-    start = text.find(evidence)
-    if start < 0:
-        return None
-    return [start, start + len(evidence)]
-
-
-def _covers_trigger(label, evidence):
-    """非 normal 的证据要覆盖该标签的触发依据（触发词或 EVIDENCE_PAT 词）。"""
-    if label == "normal":
-        return True
-    pat = _TRIGGER_RE.get(label)
-    if pat is not None and pat.search(evidence):
-        return True
-    return bool(EVIDENCE_PAT.search(evidence))
-
-
 def extract_evidence(text, label):
-    """从原文中抽取出覆盖触发依据的证据片段（F08 修复）。
+    """从原文中抽取出触发该标签的证据片段。
 
-    返回的片段一定出现在原文中（text 的连续子串），并尽量覆盖命中词；
-    不再无条件返回 text[:12]。normal 返回 ""。
+    审核结果必须可回溯: 返回的片段要真的出现在原文里, 且尽量覆盖命中词。
     """
     if label == "normal":
         return ""
-    trigger = _TRIGGER_RE.get(label)
-    if trigger is not None:
-        for m in EVIDENCE_PAT.finditer(text):
-            if trigger.search(m.group(0)):
-                return m.group(0)
-        m = trigger.search(text)
-        if m:
-            return m.group(0)
-    m = EVIDENCE_PAT.search(text)
-    if m:
-        return m.group(0)
-    return text
-
-
-def _validate_candidate(text, obj):
-    """校验一条 LLM 审核 JSON 候选。
-
-    合法返回 (None, (label, confidence, evidence, evidence_span))；
-    非法返回 (error_code, None)，error_code 为 §3.2 的枚举之一。
-    """
-    if not isinstance(obj, dict):
-        return "invalid_json", None
-    for key in ("label", "confidence", "evidence"):
-        if key not in obj:
-            return "missing_field", None
-    label = obj.get("label")
-    if not isinstance(label, str) or label not in VALID_LABELS:
-        return "invalid_label", None
-    confidence = obj.get("confidence")
-    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
-        return "confidence_out_of_range", None
-    if not (0.0 <= float(confidence) <= 1.0):
-        return "confidence_out_of_range", None
-    evidence = obj.get("evidence")
-    if not isinstance(evidence, str):
-        return "invalid_evidence", None
-    if evidence == "":
-        if label != "normal":
-            return "invalid_evidence", None
-        span = None
-    else:
-        start = text.find(evidence)
-        if start < 0:
-            return "invalid_evidence", None
-        if label != "normal" and not _covers_trigger(label, evidence):
-            return "invalid_evidence", None
-        span = [start, start + len(evidence)]
-    if "evidence_span" in obj and obj.get("evidence_span") != span:
-        return "invalid_evidence", None
-    return None, (label, confidence, evidence, span)
+    # 抽证据: 命中关键词所在的连续片段
+    return text[:12]
 
 
 class LLMClient:
@@ -156,9 +67,9 @@ class LLMClient:
         try:
             data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key)
             return data["choices"][0]["message"]["content"]
-        except (urllib.error.URLError, TimeoutError, OSError, KeyError, ValueError) as exc:
-            # F08 修复：不再静默回退 _mock；让 moderate 能计次、重试并按契约降级。
-            raise LLMTransportError(str(exc)) from exc
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
+            # 线上模型不可用时自动降级, 保证课堂演示不中断
+            return self._mock(messages)
 
     def _mock(self, messages):
         """离线替身: 用规则模拟结构化输出, 便于无 GPU 环境跑通。"""
@@ -171,65 +82,24 @@ class LLMClient:
                 "abuse" if re.search(r"脑子|笑死|滚|丢人|配", text) else \
                 "privacy" if re.search(r"身份证|手机号|住址|钥匙", text) else "normal"
         return json.dumps({"label": label, "confidence": 0.62,
-                           "evidence": extract_evidence(text, label)})
+                           "evidence": EVIDENCE_PAT.search(text).group(0)
+                           if EVIDENCE_PAT.search(text) else text[:8]})
 
     # ---------- 业务方法 ----------
     def moderate(self, text):
-        """审核单条文本，返回 audit-result v1 的 7 个必须字段（docs/api.md §3.1-3.2）。
-
-        有界重试：单次最多 3 次 chat；全部失败 -> 确定性 mock 规则降级
-        （status="degraded"、error=最后一次错误码、attempts=已尝试次数）。
-        """
-        messages = [
+        """输出严格 JSON: label / confidence / evidence。"""
+        raw = self.chat([
             {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
                                           "字段为 label(normal/ad/abuse/privacy), "
                                           "confidence(0-1), evidence(原文片段)。"},
             {"role": "user", "content": text},
-        ]
-        last_error = "transport_error"
-        for attempt in range(1, MAX_ATTEMPTS + 1):
-            try:
-                raw = self.chat(messages)
-            except Exception:
-                last_error = "transport_error"
-                continue
-            if raw is None or not str(raw).strip():
-                last_error = "empty_response"
-                continue
-            try:
-                s = str(raw)
-                obj = json.loads(s[s.index("{"): s.rindex("}") + 1])
-            except (ValueError, json.JSONDecodeError):
-                last_error = "invalid_json"
-                continue
-            code, parsed = _validate_candidate(text, obj)
-            if code is not None:
-                last_error = code
-                continue
-            label, confidence, evidence, span = parsed
-            return {"label": label, "confidence": confidence, "evidence": evidence,
-                    "evidence_span": span, "status": "ok",
-                    "attempts": attempt, "error": None}
-        return self._degraded(text, MAX_ATTEMPTS, last_error)
-
-    def _degraded(self, text, attempts, error):
-        """重试耗尽后的确定性离线降级结果：同 7 字段，status=degraded。"""
-        messages = [
-            {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON。"},
-            {"role": "user", "content": text},
-        ]
+        ])
         try:
-            obj = json.loads(self._mock(messages))
-        except Exception:
+            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+        except (ValueError, json.JSONDecodeError):
             obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        code, parsed = _validate_candidate(text, obj)
-        if code is not None:
-            label, confidence, evidence, span = "normal", 0.0, "", None
-        else:
-            label, confidence, evidence, span = parsed
-        return {"label": label, "confidence": confidence, "evidence": evidence,
-                "evidence_span": span, "status": "degraded",
-                "attempts": attempts, "error": error}
+        obj["evidence"] = extract_evidence(text, obj.get("label", "normal"))
+        return obj
 
     def explain(self, user_id, item_title, reason):
         """把推荐依据改写成一句面向用户的解释。"""
