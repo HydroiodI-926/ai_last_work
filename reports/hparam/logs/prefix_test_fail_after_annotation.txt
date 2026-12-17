@@ -1,0 +1,39 @@
+﻿test_f05_first_step_matches_mean_gradient_not_sum (test_hparam.F05GradientScaleTest) ... ok
+test_f05_loss_history_is_per_epoch (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_and_bias_same_scale (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (test_hparam.F05GradientScaleTest) ... ok
+test_f06_choose_k_fits_each_k_once (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_history_records_actual_iterations (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (test_hparam.F06FirstIterationTest) ... ok
+test_blank_templates_only_have_text_id_and_empty_label (test_hparam.LabelAgreementMethodTest) ... FAIL
+test_cohen_kappa_known_small_example (test_hparam.LabelAgreementMethodTest) ... ok
+test_status_is_blocked_without_two_annotations (test_hparam.LabelAgreementMethodTest) ... FAIL
+test_config_has_seeds_and_grids (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_curves_exist_and_match_n_iter (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_log_covers_all_k_and_seeds (test_hparam.SearchArtifactsTest) ... ok
+test_lr_curve_file_each_combo (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_covers_full_grid (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_has_required_columns (test_hparam.SearchArtifactsTest) ... ok
+test_selection_uses_sealed_test_once (test_hparam.SearchArtifactsTest) ... ok
+System.Management.Automation.RemoteException
+======================================================================
+FAIL: test_blank_templates_only_have_text_id_and_empty_label (test_hparam.LabelAgreementMethodTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\pyproject\ai_last_work\ai_last_work-A\tests\test_hparam.py", line 222, in test_blank_templates_only_have_text_id_and_empty_label
+    self.assertTrue(all((r.get("label") or "").strip() == "" for r in rows))
+AssertionError: False is not true
+System.Management.Automation.RemoteException
+======================================================================
+FAIL: test_status_is_blocked_without_two_annotations (test_hparam.LabelAgreementMethodTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\pyproject\ai_last_work\ai_last_work-A\tests\test_hparam.py", line 226, in test_status_is_blocked_without_two_annotations
+    self.assertEqual(rc, 2)
+AssertionError: 0 != 2
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 17 tests in 0.102s
+System.Management.Automation.RemoteException
+FAILED (failures=2)
+{"status": "ready", "candidate_annotation_files": ["E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\label_agreement\\annotator_A.csv", "E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\label_agreement\\annotator_B.csv"], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}

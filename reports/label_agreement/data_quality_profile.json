@@ -1,0 +1,329 @@
+{
+  "task": "Day 2 / 2.1 data quality profile (measured, recomputable)",
+  "source": "ai_last_work-A/data/*.csv (frozen snapshot b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b)",
+  "files": {
+    "users.csv": {
+      "rows": 320,
+      "bytes": 11202,
+      "sha256": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341",
+      "columns": [
+        "user_id",
+        "age",
+        "dept",
+        "device",
+        "group_id",
+        "signup_day"
+      ]
+    },
+    "items.csv": {
+      "rows": 60,
+      "bytes": 2466,
+      "sha256": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
+      "columns": [
+        "item_id",
+        "title",
+        "category",
+        "owner_id",
+        "created_ts"
+      ]
+    },
+    "social.csv": {
+      "rows": 971,
+      "bytes": 18366,
+      "sha256": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392",
+      "columns": [
+        "src",
+        "dst",
+        "weight"
+      ]
+    },
+    "interactions.csv": {
+      "rows": 5290,
+      "bytes": 279584,
+      "sha256": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
+      "columns": [
+        "user_id",
+        "item_id",
+        "ts",
+        "hour",
+        "device",
+        "action",
+        "dwell_sec",
+        "is_noise"
+      ]
+    },
+    "texts.csv": {
+      "rows": 900,
+      "bytes": 60110,
+      "sha256": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815",
+      "columns": [
+        "text_id",
+        "text",
+        "label",
+        "label_source"
+      ]
+    },
+    "context.csv": {
+      "rows": 5290,
+      "bytes": 120032,
+      "sha256": "67708ff7f4120ab428987fe3d02fad854794716631f2e0b43dbcf677c5cf4196",
+      "columns": [
+        "user_id",
+        "item_id",
+        "hour",
+        "device",
+        "is_weekend"
+      ]
+    }
+  },
+  "missing_cells": {
+    "users": 0,
+    "items": 0,
+    "social": 0,
+    "interactions": 0,
+    "texts": 0,
+    "context": 0
+  },
+  "duplicate_ids": {
+    "user_id": 0,
+    "item_id": 0,
+    "text_id": 0,
+    "interaction_user_item_pair": 0
+  },
+  "users": {
+    "age": {
+      "min": 17.0,
+      "max": 26.0,
+      "mean": 21.375,
+      "median": 21.0
+    },
+    "dept": {
+      "计算机学院": 96,
+      "外国语学院": 67,
+      "经管学院": 74,
+      "艺术学院": 83
+    },
+    "device": {
+      "ios": 97,
+      "web": 126,
+      "android": 97
+    },
+    "group_id": {
+      "0": 80,
+      "1": 80,
+      "2": 80,
+      "3": 80
+    },
+    "signup_day": {
+      "min": 1.0,
+      "max": 119.0,
+      "mean": 61.9719,
+      "median": 61.0
+    }
+  },
+  "items": {
+    "category": {
+      "课程资料": 12,
+      "社团活动": 12,
+      "二手交易": 12,
+      "失物招领": 12,
+      "讲座信息": 12
+    },
+    "owner_distinct": 53,
+    "owner_count_distribution": {
+      "1": 46,
+      "2": 7
+    },
+    "created_ts": {
+      "min": 559.0,
+      "max": 19542.0,
+      "mean": 10724.4,
+      "median": 11376.0
+    }
+  },
+  "interactions": {
+    "rows": 5290,
+    "unique_pairs": 5290,
+    "users_with_interactions": 319,
+    "users_without_interactions": [
+      "u0320"
+    ],
+    "items_covered": 60,
+    "is_noise_1": 264,
+    "is_noise_ratio": 0.049905,
+    "is_noise_by_action": {
+      "click": [
+        3987,
+        200
+      ],
+      "collect": [
+        1303,
+        64
+      ]
+    },
+    "is_noise_by_device": {
+      "android": 78,
+      "ios": 89,
+      "web": 97
+    },
+    "is_noise_users": 148,
+    "is_noise_items": 60,
+    "dwell_sec": {
+      "min": 5.0,
+      "max": 300.0,
+      "mean": 153.3662,
+      "median": 154.0
+    },
+    "dwell_sec_mean_noise1": 159.95,
+    "dwell_sec_mean_noise0": 153.02,
+    "action": {
+      "click": 3987,
+      "collect": 1303
+    },
+    "device": {
+      "ios": 1799,
+      "android": 1445,
+      "web": 2046
+    },
+    "hour": {
+      "min": 0.0,
+      "max": 23.0,
+      "mean": 11.5461,
+      "median": 12.0
+    },
+    "per_user": {
+      "min": 1.0,
+      "max": 60.0,
+      "mean": 16.5831,
+      "median": 11.0
+    },
+    "per_user_quantiles": [
+      1.0,
+      6.0,
+      11.0,
+      23.0,
+      60.0
+    ],
+    "per_item": {
+      "min": 61.0,
+      "max": 121.0,
+      "mean": 88.1667,
+      "median": 95.0
+    },
+    "per_item_quantiles": [
+      61.0,
+      72.0,
+      95.0,
+      101.0,
+      121.0
+    ],
+    "ts_min": "2026-03-01 00:00:00",
+    "ts_max": "2028-06-17 23:00:00",
+    "ts_span_days": 839.958,
+    "users_lt3_raw": 10,
+    "users_lt2_raw": 3
+  },
+  "social": {
+    "rows": 971,
+    "self_loops": 0,
+    "duplicate_directed_pairs": 0,
+    "reverse_pairs_present": 0,
+    "users_covered": 320,
+    "degree": {
+      "min": 1.0,
+      "max": 15.0,
+      "mean": 6.0687,
+      "median": 6.0
+    },
+    "degree_quantiles": [
+      1.0,
+      4.0,
+      6.0,
+      7.0,
+      15.0
+    ],
+    "weight": {
+      "min": 0.3,
+      "max": 0.999,
+      "mean": 0.6459,
+      "median": 0.642
+    }
+  },
+  "texts": {
+    "rows": 900,
+    "unique_text_id": 900,
+    "label": {
+      "privacy": 140,
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400
+    },
+    "label_source": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "label_x_source": {
+      "abuse|groupA": 153,
+      "abuse|groupB": 17,
+      "ad|groupA": 173,
+      "ad|groupB": 17,
+      "normal|groupA": 369,
+      "normal|groupB": 31,
+      "privacy|groupA": 129,
+      "privacy|groupB": 11
+    },
+    "text_len": {
+      "min": 10.0,
+      "max": 32.0,
+      "mean": 15.7256,
+      "median": 14.0
+    },
+    "groupB_ratio": 0.084444
+  },
+  "context": {
+    "rows": 5290,
+    "is_weekend_1": 1333,
+    "weekend_true_by_ts": 1481,
+    "weekday_dist": {
+      "6": 710,
+      "0": 723,
+      "1": 791,
+      "2": 791,
+      "3": 747,
+      "4": 757,
+      "5": 771
+    },
+    "hour_ge18": 1333,
+    "is_weekend_equals_hour_ge18_all": true
+  },
+  "alignment": {
+    "rows_equal": true,
+    "rowwise_all4_equal": true,
+    "join_key": [
+      "user_id",
+      "item_id"
+    ]
+  },
+  "referential_integrity": {
+    "interactions_user_not_in_users": 0,
+    "interactions_item_not_in_items": 0,
+    "social_endpoint_not_in_users": 0,
+    "items_owner_in_users": true
+  },
+  "variant": {
+    "path": "data_variants/context_evening.csv",
+    "rows": 5290,
+    "sha256": "68b898f721368884cbc3fdb04d41bb886c324245eb35b4981f0326d0e712c2c0",
+    "columns": [
+      "user_id",
+      "item_id",
+      "hour",
+      "device",
+      "is_evening",
+      "is_weekend_true",
+      "weekday"
+    ],
+    "is_evening_1": 1333,
+    "is_weekend_true_1": 1481
+  }
+}

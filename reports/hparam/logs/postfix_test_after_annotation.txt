@@ -1,0 +1,26 @@
+﻿test_f05_first_step_matches_mean_gradient_not_sum (test_hparam.F05GradientScaleTest) ... ok
+test_f05_loss_history_is_per_epoch (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_and_bias_same_scale (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (test_hparam.F05GradientScaleTest) ... ok
+test_f06_choose_k_fits_each_k_once (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_history_records_actual_iterations (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (test_hparam.F06FirstIterationTest) ... ok
+test_cohen_kappa_known_small_example (test_hparam.LabelAgreementMethodTest) ... ok
+test_status_blocked_then_ready_in_temp_dir (test_hparam.LabelAgreementMethodTest)
+status() 的返回码用临时目录验证，不依赖仓库当前是否已有标注。 ... ok
+test_template_files_shape_and_labels (test_hparam.LabelAgreementMethodTest)
+空白存档（blank/）必须仍是 200 行、两列、label 全空； ... ok
+test_config_has_seeds_and_grids (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_curves_exist_and_match_n_iter (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_log_covers_all_k_and_seeds (test_hparam.SearchArtifactsTest) ... ok
+test_lr_curve_file_each_combo (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_covers_full_grid (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_has_required_columns (test_hparam.SearchArtifactsTest) ... ok
+test_selection_uses_sealed_test_once (test_hparam.SearchArtifactsTest) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 17 tests in 0.102s
+System.Management.Automation.RemoteException
+OK
+{"status": "blocked", "candidate_annotation_files": [], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
+{"status": "ready", "candidate_annotation_files": ["C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-P7W3vA\\la_status_u5d35m5r\\annotator_X.csv", "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-P7W3vA\\la_status_u5d35m5r\\annotator_Y.csv"], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
