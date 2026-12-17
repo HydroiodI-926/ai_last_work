@@ -1,0 +1,12 @@
+﻿test_f05_first_step_matches_mean_gradient_not_sum (tests.test_hparam.F05GradientScaleTest) ... ok
+test_f05_loss_history_is_per_epoch (tests.test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_and_bias_same_scale (tests.test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (tests.test_hparam.F05GradientScaleTest) ... ok
+test_f06_choose_k_fits_each_k_once (tests.test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_history_records_actual_iterations (tests.test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (tests.test_hparam.F06FirstIterationTest) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 0.103s
+System.Management.Automation.RemoteException
+OK
