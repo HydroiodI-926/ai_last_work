@@ -1,0 +1,75 @@
+{
+  "task": "Day 2 / 2.2 K-Means 多种子聚合 (供 Day 3 选参)",
+  "criterion": "max mean_silhouette across seeds",
+  "best_k_by_mean_silhouette": 2,
+  "best_mean_silhouette": 0.143347,
+  "per_k": [
+    {
+      "k": 2,
+      "n_seeds": 5,
+      "mean_silhouette": 0.143347,
+      "max_silhouette": 0.143387,
+      "min_silhouette": 0.143228,
+      "std_silhouette": 6.2e-05,
+      "mean_inertia": 205.13,
+      "mean_n_iter": 6.2,
+      "seed42_silhouette": 0.143228
+    },
+    {
+      "k": 3,
+      "n_seeds": 5,
+      "mean_silhouette": 0.109319,
+      "max_silhouette": 0.115781,
+      "min_silhouette": 0.097827,
+      "std_silhouette": 0.00659,
+      "mean_inertia": 197.94,
+      "mean_n_iter": 10.0,
+      "seed42_silhouette": 0.115781
+    },
+    {
+      "k": 4,
+      "n_seeds": 5,
+      "mean_silhouette": 0.081581,
+      "max_silhouette": 0.096535,
+      "min_silhouette": 0.067175,
+      "std_silhouette": 0.011964,
+      "mean_inertia": 190.35,
+      "mean_n_iter": 13.2,
+      "seed42_silhouette": 0.092061
+    },
+    {
+      "k": 5,
+      "n_seeds": 5,
+      "mean_silhouette": 0.065843,
+      "max_silhouette": 0.08847,
+      "min_silhouette": 0.006015,
+      "std_silhouette": 0.030831,
+      "mean_inertia": 186.02,
+      "mean_n_iter": 7.2,
+      "seed42_silhouette": 0.066698
+    },
+    {
+      "k": 6,
+      "n_seeds": 5,
+      "mean_silhouette": 0.068387,
+      "max_silhouette": 0.086186,
+      "min_silhouette": 0.013445,
+      "std_silhouette": 0.027697,
+      "mean_inertia": 182.79,
+      "mean_n_iter": 7.4,
+      "seed42_silhouette": 0.075593
+    },
+    {
+      "k": 8,
+      "n_seeds": 5,
+      "mean_silhouette": 0.070312,
+      "max_silhouette": 0.089513,
+      "min_silhouette": 0.026409,
+      "std_silhouette": 0.022745,
+      "mean_inertia": 176.95,
+      "mean_n_iter": 10.2,
+      "seed42_silhouette": 0.089513
+    }
+  ],
+  "note": "seed=42 一列是 docs/schema.md §3.2 基线协议的单种子参考值"
+}
