@@ -1,0 +1,28 @@
+{
+  "schema": "day-02-f08-evidence-check/v1",
+  "date": "2026-12-17",
+  "note": "D2 前 200 条快速核验，不是 Day 3/3.4 的正式评测；cover 定义为 _covers_trigger（该标签触发词或 EVIDENCE_PAT 词出现在 evidence 中）。",
+  "sample": "data/texts.csv 前 200 行（与 reports/day-01/d2-audit-sample-ids.json 的 200 个 text_id 一致）",
+  "after_fix": {
+    "status_ok": "200/200",
+    "attempts_all_1": true,
+    "seven_fields_all": "200/200",
+    "nonnormal_count": 96,
+    "nonnormal_evidence_nonempty": "96/96",
+    "evidence_in_text": "96/200",
+    "cover_trigger": "96/96",
+    "normal_nonempty_evidence": 0
+  },
+  "baseline_text_head12": {
+    "nonnormal_count": 96,
+    "cover_trigger": "64/96",
+    "evidence_in_text": "96/200"
+  },
+  "example_trigger_after_12": {
+    "text": "今天天气不错啊，谁有空一起去图书馆，加微信了解详情",
+    "trigger": "微信",
+    "trigger_index": 19,
+    "after": {"evidence": "微信", "evidence_span": [19, 21]},
+    "baseline_evidence": "今天天气不错啊，谁有空一"
+  }
+}

@@ -1,0 +1,20 @@
+test_all_200_fixed_sample_returns_seven_field_contract (test_audit.AuditContractTest)
+200 条固定样本（docs/schema.md 的 D2 前 200）全部满足 audit-result v1。 ... ok
+test_confidence_out_of_range_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_empty_response_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_evidence_span_mismatch_is_invalid_evidence (test_audit.AuditContractTest) ... ok
+test_invalid_evidence_not_substring_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_invalid_json_retries_three_times_then_degrades (test_audit.AuditContractTest) ... ok
+test_invalid_label_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_missing_field_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_mock_normal_ok (test_audit.AuditContractTest) ... ok
+test_retry_then_success_attempts_two (test_audit.AuditContractTest) ... ok
+test_success_first_attempt_attempts_one (test_audit.AuditContractTest) ... ok
+test_transport_error_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_trigger_after_twelfth_char_evidence_covers_trigger (test_audit.AuditContractTest)
+F08 核心回归：触发词「微信」在第 12 字之后，证据必须覆盖它。 ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.007s
+
+OK

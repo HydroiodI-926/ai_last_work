@@ -1,0 +1,216 @@
+{
+  "schema": "day-02-audit-samples/v1",
+  "date": "2026-12-17",
+  "note": "实际调用修复后的 LLMClient.moderate() 的返回；异常路径通过 mock.patch 注入 chat，不联网。",
+  "cases": [
+    {
+      "id": "mock-normal-ok",
+      "text": "今天天气不错",
+      "chat_script": "real mock",
+      "chat_calls": 1,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "ok",
+        "attempts": 1,
+        "error": null
+      }
+    },
+    {
+      "id": "trigger-after-12-mock",
+      "text": "今天天气不错啊，谁有空一起去图书馆，加微信了解详情",
+      "chat_script": "real mock",
+      "chat_calls": 1,
+      "result": {
+        "label": "ad",
+        "confidence": 0.62,
+        "evidence": "微信",
+        "evidence_span": [
+          19,
+          21
+        ],
+        "status": "ok",
+        "attempts": 1,
+        "error": null
+      }
+    },
+    {
+      "id": "invalid_label-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "{\"label\": \"spam\", \"confidence\": 0.5, \"evidence\": \"微信\"}",
+        "{\"label\": \"spam\", \"confidence\": 0.5, \"evidence\": \"微信\"}",
+        "{\"label\": \"spam\", \"confidence\": 0.5, \"evidence\": \"微信\"}"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "invalid_label"
+      }
+    },
+    {
+      "id": "confidence-out-of-range-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "{\"label\": \"normal\", \"confidence\": 9, \"evidence\": \"\"}",
+        "{\"label\": \"normal\", \"confidence\": 9, \"evidence\": \"\"}",
+        "{\"label\": \"normal\", \"confidence\": 9, \"evidence\": \"\"}"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "confidence_out_of_range"
+      }
+    },
+    {
+      "id": "empty-response-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "",
+        "",
+        ""
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "empty_response"
+      }
+    },
+    {
+      "id": "transport-error-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "URLError: [Errno 111] Connection refused",
+        "URLError: [Errno 111] Connection refused",
+        "URLError: [Errno 111] Connection refused"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "transport_error"
+      }
+    },
+    {
+      "id": "invalid-evidence-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"根本不存在的词\"}",
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"根本不存在的词\"}",
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"根本不存在的词\"}"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "invalid_evidence"
+      }
+    },
+    {
+      "id": "missing-field-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "{\"label\": \"normal\", \"confidence\": 0.5}",
+        "{\"label\": \"normal\", \"confidence\": 0.5}",
+        "{\"label\": \"normal\", \"confidence\": 0.5}"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "missing_field"
+      }
+    },
+    {
+      "id": "evidence-span-mismatch-degraded",
+      "text": "今天天气不错啊，谁有空一起去图书馆，加微信了解详情",
+      "chat_script": [
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"微信\", \"evidence_span\": [0, 1]}",
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"微信\", \"evidence_span\": [0, 1]}",
+        "{\"label\": \"ad\", \"confidence\": 0.8, \"evidence\": \"微信\", \"evidence_span\": [0, 1]}"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "ad",
+        "confidence": 0.62,
+        "evidence": "微信",
+        "evidence_span": [
+          19,
+          21
+        ],
+        "status": "degraded",
+        "attempts": 3,
+        "error": "invalid_evidence"
+      }
+    },
+    {
+      "id": "invalid-json-degraded",
+      "text": "今天天气不错",
+      "chat_script": [
+        "not-json",
+        "not-json",
+        "not-json"
+      ],
+      "chat_calls": 3,
+      "result": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "degraded",
+        "attempts": 3,
+        "error": "invalid_json"
+      }
+    },
+    {
+      "id": "retry-then-success",
+      "text": "今天天气不错啊，谁有空一起去图书馆，加微信了解详情",
+      "chat_script": [
+        "not-json",
+        "{\"label\": \"ad\", \"confidence\": 0.77, \"evidence\": \"微信\"}"
+      ],
+      "chat_calls": 2,
+      "result": {
+        "label": "ad",
+        "confidence": 0.77,
+        "evidence": "微信",
+        "evidence_span": [
+          19,
+          21
+        ],
+        "status": "ok",
+        "attempts": 2,
+        "error": null
+      }
+    }
+  ]
+}
