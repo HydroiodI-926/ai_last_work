@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "task": "Day 2 / 2.2-2.3 — LR 与 K-Means 超参数搜索配置（可复算，确定性）",
+  "created": "2026-12-17",
+  "data": {
+    "dir": "data",
+    "snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+    "texts_sha256": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815",
+    "interactions_sha256": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360"
+  },
+  "seeds": {
+    "classification_split": 7,
+    "validation_split": 20261217,
+    "kmeans": [42, 43, 44, 45, 46]
+  },
+  "lr": {
+    "protocol": "docs/schema.md §3.1: train_test_split(list(range(900)), 0.25, seed=7) -> 675 train pool / 225 sealed test; train pool 内再切 validation (0.2, seed=20261217) -> 540 fit / 135 val",
+    "test_ratio": 0.25,
+    "split_seed": 7,
+    "n_train_pool": 675,
+    "n_test_sealed": 225,
+    "validation_ratio": 0.2,
+    "validation_seed": 20261217,
+    "n_fit": 540,
+    "n_val": 135,
+    "epochs": 400,
+    "grid": {
+      "l2": [0.0001, 0.001, 0.01, 0.1, 0.3, 1.0],
+      "lr": [0.01, 0.05, 0.1, 0.2, 0.5]
+    },
+    "selection": {
+      "criterion": "max val_macro_f1",
+      "tie_break": ["min val_loss", "combo_id asc"],
+      "sealed_test_rule": "选参完成后，用选中的 1 个组合在 225 条封存测试集上评估恰好 1 次（selection.json: sealed_test.evaluated_times = 1）"
+    }
+  },
+  "kmeans": {
+    "protocol": "docs/schema.md §3.2: R = build_matrix(inter, 320, 60); X = R / (np.linalg.norm(R, axis=1, keepdims=True) + 1e-9)",
+    "ks": [2, 3, 4, 5, 6, 8],
+    "seeds": [42, 43, 44, 45, 46],
+    "iters": 100,
+    "selection": {
+      "criterion": "mean silhouette across seeds (per k); Day 3 uses this aggregate to pick k",
+      "note": "seed 42 是 docs/schema.md §3.2 基线协议的单种子参考，保留可比值"
+    }
+  }
+}
