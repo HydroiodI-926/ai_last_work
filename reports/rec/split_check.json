@@ -1,0 +1,48 @@
+{
+  "n_users": 320,
+  "n_items": 60,
+  "R_pos": 5290,
+  "train_pos": 4320,
+  "test_pos": 970,
+  "train_test_overlap": 0,
+  "train_plus_test_eq": true,
+  "users_with_test_pos": 317,
+  "users_without_test_pos": [
+    "u0286",
+    "u0307",
+    "u0320"
+  ],
+  "cold_users": 20,
+  "cold_users_with_test_pos": 17,
+  "cold_ids": [
+    "u0231",
+    "u0244",
+    "u0256",
+    "u0261",
+    "u0263",
+    "u0272",
+    "u0276",
+    "u0277",
+    "u0278",
+    "u0284",
+    "u0286",
+    "u0287",
+    "u0298",
+    "u0301",
+    "u0307",
+    "u0309",
+    "u0310",
+    "u0312",
+    "u0319",
+    "u0320"
+  ],
+  "cold_without_test_pos": [
+    "u0286",
+    "u0307",
+    "u0320"
+  ],
+  "holdout_index_sha256": "0d6e79888f09418cec2631d67dd398df22009c7a29260e1d7452df8615df2c8e",
+  "holdout_index_sha256_expected_day1": "0d6e79888f09418cec2631d67dd398df22009c7a29260e1d7452df8615df2c8e",
+  "holdout_index_matches_day1": true,
+  "W_nonzero": 1942
+}
