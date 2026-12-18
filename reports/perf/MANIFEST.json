@@ -1,0 +1,31 @@
+{
+  "schema": "day-03-perf-manifest/v1",
+  "date": "2026-12-18",
+  "task": "3.5",
+  "note": "本轮只写协议与输入；未运行 bench，未产生任何计时数字。",
+  "files": [
+    {"name": "protocol.md", "bytes": 16336, "sha256": "e32ada9f59637139d75aa38f5eda70dafcd9793e5cb8f713b0a5740b42bf4199"},
+    {"name": "requests.json", "bytes": 41433, "sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d"},
+    {"name": "single_response_sample.json", "bytes": 42583, "sha256": "70d0957231883812cacca26050a7d9f723a497609728526e215c6907f968807c"},
+    {"name": "batch_response_sample.json", "bytes": 100548, "sha256": "94c5c17d31e30a2253250c457f3ec50a15dc0cc19f6310d1cea9d7e98f972792"},
+    {"name": "make_requests.py", "bytes": 3723, "sha256": "90250440cd080c91dbdba1d6910181b2013ed9b2e2d95fa06ee2d4456fcdf107"},
+    {"name": "make_samples.py", "bytes": 5024, "sha256": "58566b63bd8fe893a4fd6f788df7f16ce083db96e942f830795fce2c9227622a"},
+    {"name": "README.md", "bytes": 2126, "sha256": "19811181397903f41f4d95e0264d7cd2cc6253d5c4a8e442e9ded1aac6a6501a"}
+  ],
+  "requests_checks": {
+    "request_count": 240,
+    "warmup_requests_per_level": 20,
+    "measure_users": 40,
+    "warmup_users": 10,
+    "concurrency_levels": [1, 4, 8],
+    "k": 10,
+    "unique_keys": 40,
+    "has_duplicate_requests": true,
+    "blocks": [0, 1, 2, 3, 4, 5],
+    "block_sizes": [40, 40, 40, 40, 40, 40]
+  },
+  "commands": {
+    "make_requests": {"command": "python reports/perf/make_requests.py", "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B", "exit_code": 0},
+    "make_samples": {"command": "python reports/perf/make_samples.py", "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B", "exit_code": 0}
+  }
+}
