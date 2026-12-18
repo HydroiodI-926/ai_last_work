@@ -1,0 +1,2 @@
+﻿selection_stability: lr candidates=30 seeds=[20261217, 20261218, 20261219, 20261220, 20261221] mean_rank1=lr02 winner_counts={'lr02': 4, 'lr01': 1}
+kmeans by_seed_best_k={'42': 2, '43': 2, '44': 2, '45': 2, '46': 2} winner_counts={2: 5}

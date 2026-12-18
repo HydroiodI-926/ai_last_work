@@ -1,0 +1,15 @@
+﻿test_baseline_values_are_reproduced (test_recommendation.EvalArtifactsTest) ... ok
+test_comparison_three_columns_present (test_recommendation.EvalArtifactsTest) ... ok
+test_eval_summary_has_required_numbers (test_recommendation.EvalArtifactsTest) ... ok
+test_per_user_hits_recompute_p_at_10 (test_recommendation.EvalArtifactsTest) ... ok
+test_variants_include_required_controls (test_recommendation.EvalArtifactsTest) ... ok
+test_f07_distance_not_become_larger_case (test_recommendation.F07SocialTermDirectionTest)
+原版 bug 的典型值 0.20545 不允许再出现（fix 后）。 ... ok
+test_f07_two_user_distance_after_one_epoch_decreases (test_recommendation.F07SocialTermDirectionTest) ... ok
+test_holdout_index_sha_matches_day1 (test_recommendation.SplitReproductionTest) ... ok
+test_split_numbers_match_day1 (test_recommendation.SplitReproductionTest) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 9 tests in 0.063s
+System.Management.Automation.RemoteException
+OK

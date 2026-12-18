@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "task": "Day 3 / 3.2-3.3 — recommendation evaluation protocol（先定协议，后跑对照）",
+  "date": "2026-12-18",
+  "data": {
+    "dir": "data",
+    "snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+    "interactions_sha256": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
+    "social_sha256": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392",
+    "users_sha256": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341",
+    "items_sha256": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0"
+  },
+  "split": {
+    "function": "ml/train.py:_leave_out(R, ratio=0.2, seed=42)",
+    "ratio": 0.2,
+    "seed": 42,
+    "R": "ml/data.py:build_matrix(inter, 320, 60) -> float32 0/1",
+    "W": "ml/train.py:117-119 social_edges -> W[a,b]=W[b,a]=w, float32 320x320",
+    "expected": {
+      "R_pos": 5290,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "users_with_test_pos": 317,
+      "users_without_test_pos": ["u0286", "u0307", "u0320"],
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_ids": ["u0231", "u0244", "u0256", "u0261", "u0263", "u0272", "u0276", "u0277", "u0278", "u0284", "u0286", "u0287", "u0298", "u0301", "u0307", "u0309", "u0310", "u0312", "u0319", "u0320"],
+      "cold_without_test_pos": ["u0286", "u0307", "u0320"]
+    }
+  },
+  "evaluation": {
+    "k": 10,
+    "candidate_predicate": "R_train[i,j] == 0  (exactly ml/recommend.py:108 precision_at_k; R_train is the 4320-positive training matrix)",
+    "ranking": "score descending: np.argsort(S[i])[::-1], filter R_train[i,j]==0, take first k (original implementation; no added tie-break)",
+    "p_at_10": "sum_i hit_i / (320 * 10)   [original denominator, includes 3 users with no test positive]",
+    "p_at_10_317": "sum_i hit_i / (317 * 10)  for the 317 users with >=1 test positive",
+    "recall_at_10": "sum_i hit_i / sum(R_test)  (original ml/recommend.py:113-118)",
+    "cold_definition": "(R_train[i] > 0).sum() < 3 -> 20 users (same as cold_start_users min_inter=3)",
+    "cold_p_at_10_20": "sum_{i in cold} hit_i / (20 * 10)  [original denominator; includes 3 users with no test positive]",
+    "cold_p_at_10_17": "sum_{i in cold & Rte[i].sum()>0} hit_i / (17 * 10)  [only the 17 with a test positive]",
+    "note": "两个冷启动分母都要报；整体 P@10 按原版 320×10 口径并注明 3 位无正例"
+  },
+  "models": {
+    "itemknn": {"topk": 30},
+    "mf": {"k": 16, "epochs": 40, "lr": 0.01, "lam": 0.05, "seed": 42},
+    "socialmf": {"k": 16, "epochs": 40, "lr": 0.01, "lam": 0.05, "alpha": 0.6, "seed": 42}
+  },
+  "variants": [
+    {"name": "original", "description": "原版 SocialMF（F07 方向 bug，社交项 +；alpha=0.6）", "alpha": 0.6, "source": "campus_llm_app/ml/recommend.py (frozen copy reports/rec/original/recommend_original.py)"},
+    {"name": "fix_social", "description": "仅修正社交项方向：P_i -= lr*alpha*diff（fix_social）；其余参数与原版相同 alpha=0.6", "alpha": 0.6, "source": "ml/recommend.py (after F07 fix)"},
+    {"name": "alpha0", "description": "alpha=0（社交项关掉；等价 MF 的对照）", "alpha": 0.0, "source": "ml/recommend.py (after F07 fix)"},
+    {"name": "cold_neighbor_score_avg", "description": "fix_social 的评分上，对冷启动用户（train<3）用社交邻居得分加权平均替换：S_i = sum_k W[i,k]*S_fix[k]（不归一）", "alpha": 0.6},
+    {"name": "cold_group_category_prior", "description": "fix_social 的评分上，对冷启动用户（train<3）用同 group_id 群体的类别计数先验替换：S_i(j)=sum_{k in G_i} sum_{j':cat(j')=cat(j)} R_train[k,j']；G_i={k: users[k].group_id==users[i].group_id, k!=i}", "alpha": 0.6}
+  ]
+}

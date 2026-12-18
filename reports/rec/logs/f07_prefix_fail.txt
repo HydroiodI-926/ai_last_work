@@ -1,0 +1,25 @@
+﻿test_f07_distance_not_become_larger_case (tests.test_recommendation.F07SocialTermDirectionTest)
+原版 bug 的典型值 0.20545 不允许再出现（fix 后）。 ... FAIL
+test_f07_two_user_distance_after_one_epoch_decreases (tests.test_recommendation.F07SocialTermDirectionTest) ... FAIL
+System.Management.Automation.RemoteException
+======================================================================
+FAIL: test_f07_distance_not_become_larger_case (tests.test_recommendation.F07SocialTermDirectionTest)
+原版 bug 的典型值 0.20545 不允许再出现（fix 后）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\pyproject\ai_last_work\ai_last_work-A\tests\test_recommendation.py", line 58, in test_f07_distance_not_become_larger_case
+    self.assertNotAlmostEqual(d1, 0.2054520956, places=4)
+AssertionError: 0.20545209560084093 == 0.2054520956 within 4 places
+System.Management.Automation.RemoteException
+======================================================================
+FAIL: test_f07_two_user_distance_after_one_epoch_decreases (tests.test_recommendation.F07SocialTermDirectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\pyproject\ai_last_work\ai_last_work-A\tests\test_recommendation.py", line 49, in test_f07_two_user_distance_after_one_epoch_decreases
+    self.assertLess(d1, d0, "F07: 社交项应把两个用户向量拉近，实测 %.5f -> %.5f" % (d0, d1))
+AssertionError: 0.20545209560084093 not less than 0.2030086830911558 : F07: 社交项应把两个用户向量拉近，实测 0.20301 -> 0.20545
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 2 tests in 0.010s
+System.Management.Automation.RemoteException
+FAILED (failures=2)

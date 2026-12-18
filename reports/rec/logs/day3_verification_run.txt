@@ -1,0 +1,57 @@
+﻿### command 1: E:\pyproject\ai_last_work\.venv\Scripts\python.exe scripts/eval_recommend.py --data data --out reports/rec
+eval_recommend: split train=4320 test=970 users_with_test=317 cold=20 cold17=17
+  baseline itemknn   p@10=0.215312 recall@10=0.7103 cold20=0.0450 cold17=0.0529
+  baseline mf        p@10=0.178125 recall@10=0.5876 cold20=0.0200 cold17=0.0235
+  baseline socialmf  p@10=0.142187 recall@10=0.4691 cold20=0.0100 cold17=0.0118
+  variant original                   p@10=0.142187 cold20=0.0100 cold17=0.0118
+  variant fix_social                 p@10=0.195000 cold20=0.0300 cold17=0.0353
+  variant alpha0                     p@10=0.178125 cold20=0.0200 cold17=0.0235
+  variant cold_neighbor_score_avg    p@10=0.195937 cold20=0.0450 cold17=0.0529
+  variant cold_group_category_prior  p@10=0.196563 cold20=0.0550 cold17=0.0647
+elapsed 5.0s -> reports/rec
+EXITCODE=0
+### command 2: E:\pyproject\ai_last_work\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_recommendation.py" -v
+test_baseline_values_are_reproduced (test_recommendation.EvalArtifactsTest) ... ok
+test_comparison_three_columns_present (test_recommendation.EvalArtifactsTest) ... ok
+test_eval_summary_has_required_numbers (test_recommendation.EvalArtifactsTest) ... ok
+test_per_user_hits_recompute_p_at_10 (test_recommendation.EvalArtifactsTest) ... ok
+test_variants_include_required_controls (test_recommendation.EvalArtifactsTest) ... ok
+test_f07_distance_not_become_larger_case (test_recommendation.F07SocialTermDirectionTest)
+原版 bug 的典型值 0.20545 不允许再出现（fix 后）。 ... ok
+test_f07_two_user_distance_after_one_epoch_decreases (test_recommendation.F07SocialTermDirectionTest) ... ok
+test_holdout_index_sha_matches_day1 (test_recommendation.SplitReproductionTest) ... ok
+test_split_numbers_match_day1 (test_recommendation.SplitReproductionTest) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 9 tests in 0.057s
+System.Management.Automation.RemoteException
+OK
+EXITCODE=0
+### command 3: E:\pyproject\ai_last_work\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_hparam.py" -v (regression check)
+test_f05_first_step_matches_mean_gradient_not_sum (test_hparam.F05GradientScaleTest) ... ok
+test_f05_loss_history_is_per_epoch (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_and_bias_same_scale (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (test_hparam.F05GradientScaleTest) ... ok
+test_f06_choose_k_fits_each_k_once (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_history_records_actual_iterations (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (test_hparam.F06FirstIterationTest) ... ok
+test_cohen_kappa_known_small_example (test_hparam.LabelAgreementMethodTest) ... ok
+test_status_blocked_then_ready_in_temp_dir (test_hparam.LabelAgreementMethodTest)
+status() 的返回码用临时目录验证，不依赖仓库当前是否已有标注。 ... ok
+test_template_files_shape_and_labels (test_hparam.LabelAgreementMethodTest)
+空白存档（blank/）必须仍是 200 行、两列、label 全空； ... ok
+test_config_has_seeds_and_grids (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_curves_exist_and_match_n_iter (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_log_covers_all_k_and_seeds (test_hparam.SearchArtifactsTest) ... ok
+test_lr_curve_file_each_combo (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_covers_full_grid (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_has_required_columns (test_hparam.SearchArtifactsTest) ... ok
+test_selection_uses_sealed_test_once (test_hparam.SearchArtifactsTest) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 17 tests in 0.121s
+System.Management.Automation.RemoteException
+OK
+{"status": "blocked", "candidate_annotation_files": [], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
+{"status": "ready", "candidate_annotation_files": ["C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-ptdfaI\\la_status_2zix6kdf\\annotator_X.csv", "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-ptdfaI\\la_status_2zix6kdf\\annotator_Y.csv"], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
+EXITCODE=0

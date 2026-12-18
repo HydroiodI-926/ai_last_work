@@ -1,0 +1,6 @@
+variant,description,alpha,latent_k,epochs,seed,p_at_10,recall_at_10,p_at_10_317,cold_p_at_10_20,cold_hits_20,cold_p_at_10_17,cold_hits_17,hits_total,sec,equals_mf
+original,原版 SocialMF (F07 方向 bug，社交项 +；alpha=0.6),0.6,16,40,42,0.142187,0.4691,0.143533,0.01,2,0.011765,2,455,1.28,
+fix_social,仅修正社交项方向: P_i -= lr*alpha*diff; alpha=0.6,0.6,16,40,42,0.195,0.6433,0.196845,0.03,6,0.035294,6,624,1.28,
+alpha0,alpha=0 (社交项关掉; 等价 MF),0.0,16,40,42,0.178125,0.5876,0.179811,0.02,4,0.023529,4,570,1.25,True
+cold_neighbor_score_avg,"fix_social + 冷启动用户得分=社交邻居得分加权和 S_i=sum_k W[i,k]*S_fix[k]",0.6,16,40,42,0.195937,0.6464,0.197792,0.045,9,0.052941,9,627,0.0,
+cold_group_category_prior,fix_social + 冷启动用户得分=同 group_id 群体类别计数先验,0.6,16,40,42,0.196563,0.6485,0.198423,0.055,11,0.064706,11,629,0.0,

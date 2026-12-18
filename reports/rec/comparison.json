@@ -1,0 +1,43 @@
+{
+  "task": "Day 3 / 3.2 三列对照（不混写）",
+  "columns": [
+    "task_book",
+    "bundle_report",
+    "this_run"
+  ],
+  "task_book_source": "docs/实验任务书.md §2.2 基线实验结果",
+  "bundle_report_source": "reports/recommend.json (随包报告, 未改)",
+  "this_run_source": "reports/rec/eval_summary.json baselines_original",
+  "rows": [
+    {
+      "metric": "itemknn p@10",
+      "task_book": 0.2153,
+      "bundle_report": 0.2153,
+      "this_run": 0.215312
+    },
+    {
+      "metric": "mf p@10",
+      "task_book": 0.1709,
+      "bundle_report": 0.1659,
+      "this_run": 0.178125
+    },
+    {
+      "metric": "socialmf p@10",
+      "task_book": 0.1528,
+      "bundle_report": 0.1569,
+      "this_run": 0.142187
+    },
+    {
+      "metric": "itemknn cold p@10 (20x10)",
+      "task_book": 0.045,
+      "bundle_report": 0.045,
+      "this_run": 0.045
+    },
+    {
+      "metric": "socialmf cold p@10 (20x10)",
+      "task_book": 0.01,
+      "bundle_report": 0.01,
+      "this_run": 0.01
+    }
+  ]
+}
