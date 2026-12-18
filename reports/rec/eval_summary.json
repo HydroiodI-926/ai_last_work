@@ -1,0 +1,196 @@
+{
+  "task": "Day 3 / 3.2-3.3 recommendation evaluation summary",
+  "generated_at": "2026-12-18T17:32:32",
+  "environment": {
+    "python": "3.9.9",
+    "numpy": "2.0.2"
+  },
+  "data": {
+    "snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+    "data_dir": "E:\\pyproject\\ai_last_work\\ai_last_work-A\\data"
+  },
+  "protocol": {
+    "config": "E:\\pyproject\\ai_last_work\\ai_last_work-A\\configs\\rec_protocol.json",
+    "k": 10,
+    "split": "ml/train.py:_leave_out(R, ratio=0.2, seed=42)",
+    "candidate_predicate": "R_train[i,j]==0",
+    "seed": 42,
+    "epochs": 40,
+    "epochs_source": "ml/train.py run_recommend default epochs=40",
+    "mf_socialmf_k": 16,
+    "alpha": 0.6,
+    "itemknn_topk": 30
+  },
+  "split_check": {
+    "n_users": 320,
+    "n_items": 60,
+    "R_pos": 5290,
+    "train_pos": 4320,
+    "test_pos": 970,
+    "train_test_overlap": 0,
+    "train_plus_test_eq": true,
+    "users_with_test_pos": 317,
+    "users_without_test_pos": [
+      "u0286",
+      "u0307",
+      "u0320"
+    ],
+    "cold_users": 20,
+    "cold_users_with_test_pos": 17,
+    "cold_ids": [
+      "u0231",
+      "u0244",
+      "u0256",
+      "u0261",
+      "u0263",
+      "u0272",
+      "u0276",
+      "u0277",
+      "u0278",
+      "u0284",
+      "u0286",
+      "u0287",
+      "u0298",
+      "u0301",
+      "u0307",
+      "u0309",
+      "u0310",
+      "u0312",
+      "u0319",
+      "u0320"
+    ],
+    "cold_without_test_pos": [
+      "u0286",
+      "u0307",
+      "u0320"
+    ],
+    "holdout_index_sha256": "0d6e79888f09418cec2631d67dd398df22009c7a29260e1d7452df8615df2c8e",
+    "holdout_index_sha256_expected_day1": "0d6e79888f09418cec2631d67dd398df22009c7a29260e1d7452df8615df2c8e",
+    "holdout_index_matches_day1": true,
+    "W_nonzero": 1942
+  },
+  "baselines_original": {
+    "itemknn": {
+      "p_at_10": 0.215312,
+      "recall_at_10": 0.7103,
+      "p_at_10_317": 0.21735,
+      "hits_total": 689,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 9,
+      "cold_p_at_10_20": 0.045,
+      "cold_hits_17": 9,
+      "cold_p_at_10_17": 0.052941,
+      "sec": 0.0
+    },
+    "mf": {
+      "p_at_10": 0.178125,
+      "recall_at_10": 0.5876,
+      "p_at_10_317": 0.179811,
+      "hits_total": 570,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 4,
+      "cold_p_at_10_20": 0.02,
+      "cold_hits_17": 4,
+      "cold_p_at_10_17": 0.023529,
+      "sec": 1.06
+    },
+    "socialmf": {
+      "p_at_10": 0.142187,
+      "recall_at_10": 0.4691,
+      "p_at_10_317": 0.143533,
+      "hits_total": 455,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 2,
+      "cold_p_at_10_20": 0.01,
+      "cold_hits_17": 2,
+      "cold_p_at_10_17": 0.011765,
+      "sec": 1.28
+    }
+  },
+  "variants": {
+    "original": {
+      "name": "original",
+      "description": "原版 SocialMF (F07 方向 bug，社交项 +；alpha=0.6)",
+      "p_at_10": 0.142187,
+      "recall_at_10": 0.4691,
+      "p_at_10_317": 0.143533,
+      "hits_total": 455,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 2,
+      "cold_p_at_10_20": 0.01,
+      "cold_hits_17": 2,
+      "cold_p_at_10_17": 0.011765,
+      "sec": 1.28
+    },
+    "fix_social": {
+      "name": "fix_social",
+      "description": "仅修正社交项方向: P_i -= lr*alpha*diff; alpha=0.6",
+      "p_at_10": 0.195,
+      "recall_at_10": 0.6433,
+      "p_at_10_317": 0.196845,
+      "hits_total": 624,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 6,
+      "cold_p_at_10_20": 0.03,
+      "cold_hits_17": 6,
+      "cold_p_at_10_17": 0.035294,
+      "sec": 1.28
+    },
+    "alpha0": {
+      "name": "alpha0",
+      "description": "alpha=0 (社交项关掉; 等价 MF)",
+      "p_at_10": 0.178125,
+      "recall_at_10": 0.5876,
+      "p_at_10_317": 0.179811,
+      "hits_total": 570,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 4,
+      "cold_p_at_10_20": 0.02,
+      "cold_hits_17": 4,
+      "cold_p_at_10_17": 0.023529,
+      "sec": 1.25
+    },
+    "cold_neighbor_score_avg": {
+      "name": "cold_neighbor_score_avg",
+      "description": "fix_social + 冷启动用户得分=社交邻居得分加权和 S_i=sum_k W[i,k]*S_fix[k]",
+      "p_at_10": 0.195937,
+      "recall_at_10": 0.6464,
+      "p_at_10_317": 0.197792,
+      "hits_total": 627,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 9,
+      "cold_p_at_10_20": 0.045,
+      "cold_hits_17": 9,
+      "cold_p_at_10_17": 0.052941,
+      "sec": 0.0
+    },
+    "cold_group_category_prior": {
+      "name": "cold_group_category_prior",
+      "description": "fix_social + 冷启动用户得分=同 group_id 群体类别计数先验",
+      "p_at_10": 0.196563,
+      "recall_at_10": 0.6485,
+      "p_at_10_317": 0.198423,
+      "hits_total": 629,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 11,
+      "cold_p_at_10_20": 0.055,
+      "cold_hits_17": 11,
+      "cold_p_at_10_17": 0.064706,
+      "sec": 0.0
+    }
+  },
+  "alpha0_equals_mf": true,
+  "original_module": {
+    "path": "reports/rec\\original\\recommend_original.py",
+    "sha256": "e2a66acd23b5a5bd594184b508dc3808296358d14f810660e394154b2828191a"
+  },
+  "elapsed_sec": 5.0
+}
