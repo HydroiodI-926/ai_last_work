@@ -1,0 +1,349 @@
+{
+  "schema": "day-03-audit-evaluation-summary/v1",
+  "task": "3.4",
+  "date": "2026-12-18",
+  "sample": {
+    "n": 200,
+    "unique": 200,
+    "ids_sha256_calc": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+    "ids_sha256_expected": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+    "ids_sha256_match": true,
+    "all_ids_in_texts": true,
+    "matches_texts_first_200_order": true,
+    "first_id": "t0773",
+    "last_id": "t0821"
+  },
+  "metrics_definitions": {
+    "accuracy": "correct / 200；correct = (pred label == gold label)",
+    "macro_f1": "ml/train.py:36-44 口径：对 gold 中出现的每个类算 f1 后取平均（不按 support 加权）",
+    "evidence_is_substring": "非空 evidence 且 evidence in text 的样本数 / 200",
+    "evidence_is_substring_from_nonnormal": "预测 label != normal 的样本中 evidence in text 的样本数 / 预测非 normal 数（96）",
+    "trigger_related_strict": "预测非 normal 子集（96）中 evidence 命中该预测 label 的严格触发词正则（ad=微信|代写|刷单|返利|代理; abuse=脑子|笑死|滚|丢人|配; privacy=身份证|手机号|住址|钥匙）的样本数 / 96",
+    "trigger_related_with_evidence_pat": "同一 96 子集：strict 或 EVIDENCE_PAT.search(evidence) 命中（EVIDENCE_PAT 回退口径）的样本数 / 96",
+    "evidence_class": "valid_substring | empty_pred_normal | empty_pred_nonnormal | not_substring | span_mismatch | invalid_type（逐条 per_sample 的 *_evidence_class 列）",
+    "degraded": "Day2: status == degraded 的样本数 /200；原版无 status 字段 -> N/A"
+  },
+  "original": {
+    "impl": "original",
+    "source": "E:\\pyproject\\ai_last_work\\campus_llm_app\\ml\\llm_client.py",
+    "source_sha256": "1d9167ee85d7105a46c5db44e4e0d8178270fe838c50943cbb5340b90c8572a7",
+    "classification": {
+      "n": 200,
+      "correct": 165,
+      "accuracy": 0.825,
+      "macro_f1": 0.8091,
+      "per_class": {
+        "abuse": {
+          "support": 37,
+          "tp": 28,
+          "fp": 14,
+          "fn": 9,
+          "precision": 0.6667,
+          "recall": 0.7568,
+          "f1": 0.7089
+        },
+        "ad": {
+          "support": 44,
+          "tp": 32,
+          "fp": 3,
+          "fn": 12,
+          "precision": 0.9143,
+          "recall": 0.7273,
+          "f1": 0.8101
+        },
+        "normal": {
+          "support": 93,
+          "tp": 86,
+          "fp": 18,
+          "fn": 7,
+          "precision": 0.8269,
+          "recall": 0.9247,
+          "f1": 0.8731
+        },
+        "privacy": {
+          "support": 26,
+          "tp": 19,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.7308,
+          "f1": 0.8444
+        }
+      },
+      "confusion_matrix": {
+        "label_order": [
+          "normal",
+          "ad",
+          "abuse",
+          "privacy"
+        ],
+        "rows_gold": [
+          [
+            86,
+            2,
+            5,
+            0
+          ],
+          [
+            9,
+            32,
+            3,
+            0
+          ],
+          [
+            9,
+            0,
+            28,
+            0
+          ],
+          [
+            0,
+            1,
+            6,
+            19
+          ]
+        ]
+      },
+      "pred_label_counts": {
+        "normal": 104,
+        "ad": 35,
+        "abuse": 42,
+        "privacy": 19
+      },
+      "gold_label_counts": {
+        "normal": 93,
+        "ad": 44,
+        "abuse": 37,
+        "privacy": 26
+      }
+    },
+    "evidence": {
+      "nonnormal_count": 96,
+      "nonempty": {
+        "numerator": 96,
+        "denominator": 200,
+        "rate": 0.48
+      },
+      "evidence_is_substring": {
+        "numerator": 96,
+        "denominator": 200,
+        "rate": 0.48
+      },
+      "evidence_is_substring_from_nonnormal": {
+        "numerator": 96,
+        "denominator": 96,
+        "rate": 1.0
+      },
+      "evidence_class_counts": {
+        "valid_substring": 96,
+        "empty_pred_normal": 104
+      },
+      "empty_evidence": {
+        "numerator": 104,
+        "denominator": 200,
+        "rate": 0.52
+      },
+      "empty_when_pred_nonnormal": {
+        "numerator": 0,
+        "denominator": 96,
+        "rate": 0.0
+      },
+      "invalid_evidence_total": 0,
+      "trigger_related_strict": {
+        "numerator": 64,
+        "denominator": 96,
+        "rate": 0.6667
+      },
+      "trigger_related_with_evidence_pat": {
+        "numerator": 77,
+        "denominator": 96,
+        "rate": 0.8021
+      },
+      "trigger_related_evidence_pat_only": {
+        "numerator": 13,
+        "denominator": 96,
+        "rate": 0.1354
+      }
+    },
+    "degradation": {
+      "status_field_present": false,
+      "degraded": null,
+      "note": "原版 moderate 只返回 label/confidence/evidence，无 status/attempts/error/evidence_span 字段；降级不可判（NA），不是 0"
+    }
+  },
+  "day2": {
+    "impl": "day2",
+    "source": "E:\\pyproject\\ai_last_work\\ai_last_work-B\\ml\\llm_client.py",
+    "source_sha256": "7f4b68bd6ca220d7e6cfbf01d56020f9d7c501f71189eca2e302ae2565f65cab",
+    "classification": {
+      "n": 200,
+      "correct": 165,
+      "accuracy": 0.825,
+      "macro_f1": 0.8091,
+      "per_class": {
+        "abuse": {
+          "support": 37,
+          "tp": 28,
+          "fp": 14,
+          "fn": 9,
+          "precision": 0.6667,
+          "recall": 0.7568,
+          "f1": 0.7089
+        },
+        "ad": {
+          "support": 44,
+          "tp": 32,
+          "fp": 3,
+          "fn": 12,
+          "precision": 0.9143,
+          "recall": 0.7273,
+          "f1": 0.8101
+        },
+        "normal": {
+          "support": 93,
+          "tp": 86,
+          "fp": 18,
+          "fn": 7,
+          "precision": 0.8269,
+          "recall": 0.9247,
+          "f1": 0.8731
+        },
+        "privacy": {
+          "support": 26,
+          "tp": 19,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.7308,
+          "f1": 0.8444
+        }
+      },
+      "confusion_matrix": {
+        "label_order": [
+          "normal",
+          "ad",
+          "abuse",
+          "privacy"
+        ],
+        "rows_gold": [
+          [
+            86,
+            2,
+            5,
+            0
+          ],
+          [
+            9,
+            32,
+            3,
+            0
+          ],
+          [
+            9,
+            0,
+            28,
+            0
+          ],
+          [
+            0,
+            1,
+            6,
+            19
+          ]
+        ]
+      },
+      "pred_label_counts": {
+        "normal": 104,
+        "ad": 35,
+        "abuse": 42,
+        "privacy": 19
+      },
+      "gold_label_counts": {
+        "normal": 93,
+        "ad": 44,
+        "abuse": 37,
+        "privacy": 26
+      }
+    },
+    "evidence": {
+      "nonnormal_count": 96,
+      "nonempty": {
+        "numerator": 96,
+        "denominator": 200,
+        "rate": 0.48
+      },
+      "evidence_is_substring": {
+        "numerator": 96,
+        "denominator": 200,
+        "rate": 0.48
+      },
+      "evidence_is_substring_from_nonnormal": {
+        "numerator": 96,
+        "denominator": 96,
+        "rate": 1.0
+      },
+      "evidence_class_counts": {
+        "valid_substring": 96,
+        "empty_pred_normal": 104
+      },
+      "empty_evidence": {
+        "numerator": 104,
+        "denominator": 200,
+        "rate": 0.52
+      },
+      "empty_when_pred_nonnormal": {
+        "numerator": 0,
+        "denominator": 96,
+        "rate": 0.0
+      },
+      "invalid_evidence_total": 0,
+      "trigger_related_strict": {
+        "numerator": 96,
+        "denominator": 96,
+        "rate": 1.0
+      },
+      "trigger_related_with_evidence_pat": {
+        "numerator": 96,
+        "denominator": 96,
+        "rate": 1.0
+      },
+      "trigger_related_evidence_pat_only": {
+        "numerator": 0,
+        "denominator": 96,
+        "rate": 0.0
+      }
+    },
+    "degradation": {
+      "status_field_present": true,
+      "status_counts": {
+        "ok": 200
+      },
+      "attempts_counts": {
+        "1": 200
+      },
+      "error_counts": {
+        "None": 200
+      },
+      "degraded_count": 0,
+      "degraded_rate": {
+        "numerator": 0,
+        "denominator": 200,
+        "rate": 0.0
+      }
+    }
+  },
+  "comparison": {
+    "accuracy_original": 0.825,
+    "accuracy_day2": 0.825,
+    "macro_f1_original": 0.8091,
+    "macro_f1_day2": 0.8091,
+    "same_predictions": true,
+    "evidence_is_substring_original": 96,
+    "evidence_is_substring_day2": 96,
+    "trigger_related_strict_original": 64,
+    "trigger_related_strict_day2": 96,
+    "trigger_related_with_evidence_pat_original": 77,
+    "trigger_related_with_evidence_pat_day2": 96
+  },
+  "elapsed_sec": 0.041
+}

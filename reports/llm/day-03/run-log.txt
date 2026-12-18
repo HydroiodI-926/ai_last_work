@@ -1,0 +1,6 @@
+command: E:\pyproject\ai_last_work\.venv\Scripts\python.exe scripts\eval_audit.py --data data --sample ..\reports\day-01\d2-audit-sample-ids.json --out reports\llm\day-03
+cwd: E:\pyproject\ai_last_work\ai_last_work-B
+exit_code: 0
+stdout:
+wrote E:\pyproject\ai_last_work\ai_last_work-B\reports\llm\day-03
+{"accuracy": [0.825, 0.825], "macro_f1": [0.8091, 0.8091], "trigger_strict": [64, 96], "n": 200}

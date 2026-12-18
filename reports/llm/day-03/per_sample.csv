@@ -1,0 +1,201 @@
+text_id,gold_label,label_source,text,orig_label,orig_confidence,orig_evidence,orig_correct,orig_evidence_is_substring,orig_evidence_class,day2_label,day2_confidence,day2_evidence,day2_evidence_span,day2_evidence_span_ok,day2_evidence_is_substring,day2_evidence_class,day2_status,day2_attempts,day2_error,day2_correct,orig_trigger_related_strict,orig_trigger_related_with_evidence_pat,day2_trigger_related_strict,day2_trigger_related_with_evidence_pat
+t0773,privacy,groupA,她的家庭住址我发群里了，操场东侧社团招新的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0604,abuse,groupA,图书馆三楼自习都不会，你脑子有问题吧,abuse,0.62,图书馆三楼自习都不会，你,True,True,valid_substring,abuse,0.62,脑子,"[12, 14]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0587,ad,groupA,宿舍楼热水资料免费领，加微信,ad,0.62,宿舍楼热水资料免费领，加,True,True,valid_substring,ad,0.62,微信,"[12, 14]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0413,ad,groupA,公选课选课资料免费领，加微信,ad,0.62,公选课选课资料免费领，加,True,True,valid_substring,ad,0.62,微信,"[12, 14]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0823,privacy,groupA,食堂二楼新窗口群里有人的身份证号，大家评评理,privacy,0.62,食堂二楼新窗口群里有人的,True,True,valid_substring,privacy,0.62,新窗口群里有人的身份证,"[4, 15]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0471,ad,groupA,低价出售第三章课后题答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0218,normal,groupA,操场东侧社团招新有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0880,privacy,groupA,她的家庭住址我发群里了，宿舍楼热水的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0052,normal,groupA,食堂二楼新窗口体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0648,abuse,groupA,就这也配问校车时刻，笑死,abuse,0.62,就这也配问校车时刻，笑死,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0191,normal,groupA,四六级模考有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0811,privacy,groupA,她的家庭住址我发群里了，图书馆三楼自习的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0681,abuse,groupA,第三章课后题都不会，你脑子有问题吧,abuse,0.62,第三章课后题都不会，你脑,True,True,valid_substring,abuse,0.62,脑子,"[11, 13]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0684,abuse,groupA,就这也配问第三章课后题，笑死,abuse,0.62,就这也配问第三章课后题，,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0439,ad,groupA,校车时刻资料免费领，加微信,ad,0.62,校车时刻资料免费领，加微,True,True,valid_substring,ad,0.62,微信,"[11, 13]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0777,privacy,groupA,校车时刻群里有人的身份证号，大家评评理,privacy,0.62,校车时刻群里有人的身份证,True,True,valid_substring,privacy,0.62,车时刻群里有人的身份证,"[1, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0232,normal,groupA,求问四六级模考怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0527,ad,groupA,专业代写，校车时刻包过,ad,0.62,专业代写，校车时刻包过,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0091,normal,groupA,宿舍楼热水有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0666,abuse,groupA,就这也配问图书馆三楼自习，笑死,abuse,0.62,就这也配问图书馆三楼自习,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0273,normal,groupA,校车时刻体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0469,ad,groupA,四六级模考资料免费领，加微信,ad,0.62,四六级模考资料免费领，加,True,True,valid_substring,ad,0.62,微信,"[12, 14]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0170,normal,groupA,宿舍楼热水体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0058,normal,groupA,食堂二楼新窗口，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0609,abuse,groupA,校车时刻都不会，你脑子有问题吧,abuse,0.62,校车时刻都不会，你脑子有,True,True,valid_substring,abuse,0.62,脑子,"[9, 11]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0598,abuse,groupA,就这也配问操场东侧社团招新，笑死,abuse,0.62,就这也配问操场东侧社团招,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0557,ad,groupA,低价出售操场东侧社团招新答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0552,ad,groupA,专业代写，图书馆三楼自习包过,ad,0.62,专业代写，图书馆三楼自习,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0497,ad,groupA,低价出售图书馆三楼自习答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0558,ad,groupA,低价出售图书馆三楼自习答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0488,ad,groupA,专业代写，食堂二楼新窗口包过,ad,0.62,专业代写，食堂二楼新窗口,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0005,normal,groupB,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,False,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0206,normal,groupA,四六级模考有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0021,normal,groupA,宿舍楼热水体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0239,normal,groupA,食堂二楼新窗口体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0167,normal,groupA,操场东侧社团招新，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0359,normal,groupA,校车时刻，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0376,normal,groupA,第三章课后题，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0774,privacy,groupA,公选课选课群里有人的身份证号，大家评评理,privacy,0.62,公选课选课群里有人的身份,True,True,valid_substring,privacy,0.62,课选课群里有人的身份证,"[2, 13]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0571,ad,groupA,专业代写，宿舍楼热水包过,ad,0.62,专业代写，宿舍楼热水包过,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0016,normal,groupA,第三章课后题，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0024,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0467,ad,groupA,专业代写，第三章课后题包过,ad,0.62,专业代写，第三章课后题包,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0030,normal,groupA,公选课选课体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0290,normal,groupA,求问宿舍楼热水怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0403,ad,groupA,专业代写，第三章课后题包过,ad,0.62,专业代写，第三章课后题包,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0716,abuse,groupA,宿舍楼热水都搞不明白，滚出去,abuse,0.62,宿舍楼热水都搞不明白，滚,True,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0243,normal,groupA,图书馆三楼自习，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0460,ad,groupA,专业代写，食堂二楼新窗口包过,ad,0.62,专业代写，食堂二楼新窗口,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0215,normal,groupA,求问第三章课后题怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0124,normal,groupA,求问图书馆三楼自习怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0093,normal,groupA,求问四六级模考怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0594,abuse,groupA,就这也配问校车时刻，笑死,abuse,0.62,就这也配问校车时刻，笑死,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0012,normal,groupA,求问公选课选课怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0325,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0752,abuse,groupA,图书馆三楼自习都搞不明白，滚出去,abuse,0.62,图书馆三楼自习都搞不明白,True,True,valid_substring,abuse,0.62,滚,"[13, 14]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0758,abuse,groupB,第三章课后题，有人一起吗,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0264,normal,groupA,食堂二楼新窗口有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0518,ad,groupA,食堂二楼新窗口资料免费领，加微信,ad,0.62,食堂二楼新窗口资料免费领,True,True,valid_substring,ad,0.62,微信,"[14, 16]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0797,privacy,groupA,宿舍楼热水群里有人的身份证号，大家评评理,privacy,0.62,宿舍楼热水群里有人的身份,True,True,valid_substring,privacy,0.62,楼热水群里有人的身份证,"[2, 13]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0860,privacy,groupA,我把同学手机号放这了，宿舍楼热水的 138xxxx1234,privacy,0.62,我把同学手机号放这了，宿,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0289,normal,groupA,操场东侧社团招新有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0788,privacy,groupA,宿舍 3 栋 402 钥匙我配了一把，校车时刻随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0472,ad,groupA,低价出售图书馆三楼自习答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0140,normal,groupA,宿舍楼热水体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0844,privacy,groupA,她的家庭住址我发群里了，图书馆三楼自习的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0113,normal,groupA,求问第三章课后题怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0116,normal,groupB,宿舍楼热水都不会，你脑子有问题吧,abuse,0.62,宿舍楼热水都不会，你脑子,False,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0709,abuse,groupA,宿舍楼热水都不会，你脑子有问题吧,abuse,0.62,宿舍楼热水都不会，你脑子,True,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0809,privacy,groupA,她的家庭住址我发群里了，四六级模考的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0314,normal,groupA,求问校车时刻怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0300,normal,groupA,求问食堂二楼新窗口怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0454,ad,groupA,专业代写，宿舍楼热水包过,ad,0.62,专业代写，宿舍楼热水包过,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0307,normal,groupA,求问四六级模考怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0391,normal,groupA,第三章课后题有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0612,abuse,groupA,楼上是不是没上过学，图书馆三楼自习都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0499,ad,groupA,低价出售公选课选课答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0367,normal,groupA,第三章课后题体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0063,normal,groupA,求问图书馆三楼自习怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0068,normal,groupA,求问公选课选课怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0015,normal,groupA,食堂二楼新窗口，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0083,normal,groupA,图书馆三楼自习有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0233,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0341,normal,groupA,宿舍楼热水有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0485,ad,groupA,食堂二楼新窗口资料免费领，加微信,ad,0.62,食堂二楼新窗口资料免费领,True,True,valid_substring,ad,0.62,微信,"[14, 16]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0719,abuse,groupA,楼上是不是没上过学，操场东侧社团招新都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0562,ad,groupA,操场东侧社团招新资料免费领，加微信,ad,0.62,操场东侧社团招新资料免费,True,True,valid_substring,ad,0.62,微信,"[15, 17]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0481,ad,groupA,图书馆三楼自习资料免费领，加微信,ad,0.62,图书馆三楼自习资料免费领,True,True,valid_substring,ad,0.62,微信,"[14, 16]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0250,normal,groupA,求问公选课选课怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0151,normal,groupA,公选课选课有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0470,ad,groupA,专业代写，食堂二楼新窗口包过,ad,0.62,专业代写，食堂二楼新窗口,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0520,ad,groupA,专业代写，公选课选课包过,ad,0.62,专业代写，公选课选课包过,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0744,abuse,groupA,宿舍楼热水都不会，你脑子有问题吧,abuse,0.62,宿舍楼热水都不会，你脑子,True,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0416,ad,groupA,四六级模考资料免费领，加微信,ad,0.62,四六级模考资料免费领，加,True,True,valid_substring,ad,0.62,微信,"[12, 14]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0575,ad,groupA,低价出售第三章课后题答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0064,normal,groupA,食堂二楼新窗口体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0155,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0870,privacy,groupA,宿舍楼热水群里有人的身份证号，大家评评理,privacy,0.62,宿舍楼热水群里有人的身份,True,True,valid_substring,privacy,0.62,楼热水群里有人的身份证,"[2, 13]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0079,normal,groupA,宿舍楼热水有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0107,normal,groupA,四六级模考体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0718,abuse,groupA,宿舍楼热水都不会，你脑子有问题吧,abuse,0.62,宿舍楼热水都不会，你脑子,True,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0039,normal,groupA,操场东侧社团招新有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0733,abuse,groupA,就这也配问操场东侧社团招新，笑死,abuse,0.62,就这也配问操场东侧社团招,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0582,ad,groupA,专业代写，图书馆三楼自习包过,ad,0.62,专业代写，图书馆三楼自习,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0059,normal,groupA,求问第三章课后题怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0715,abuse,groupA,校车时刻都搞不明白，滚出去,abuse,0.62,校车时刻都搞不明白，滚出,True,True,valid_substring,abuse,0.62,滚,"[10, 11]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0122,normal,groupA,校车时刻，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0498,ad,groupB,就这也配问校车时刻，笑死,abuse,0.62,就这也配问校车时刻，笑死,False,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0317,normal,groupB,公选课选课都不会，你脑子有问题吧,abuse,0.62,公选课选课都不会，你脑子,False,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0574,ad,groupB,四六级模考都不会，你脑子有问题吧,abuse,0.62,四六级模考都不会，你脑子,False,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0548,ad,groupA,专业代写，校车时刻包过,ad,0.62,专业代写，校车时刻包过,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0764,privacy,groupA,宿舍 3 栋 402 钥匙我配了一把，四六级模考随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0378,normal,groupA,食堂二楼新窗口，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0023,normal,groupA,图书馆三楼自习体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0530,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0149,normal,groupA,食堂二楼新窗口体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0487,ad,groupA,低价出售公选课选课答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0302,normal,groupA,图书馆三楼自习，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0656,abuse,groupA,图书馆三楼自习都搞不明白，滚出去,abuse,0.62,图书馆三楼自习都搞不明白,True,True,valid_substring,abuse,0.62,滚,"[13, 14]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0415,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0259,normal,groupA,求问宿舍楼热水怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0613,abuse,groupA,就这也配问公选课选课，笑死,abuse,0.62,就这也配问公选课选课，笑,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0237,normal,groupA,求问四六级模考怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0885,privacy,groupA,宿舍 3 栋 402 钥匙我配了一把，公选课选课随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0858,privacy,groupA,我把同学手机号放这了，图书馆三楼自习的 138xxxx1234,privacy,0.62,我把同学手机号放这了，图,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0534,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0623,abuse,groupA,操场东侧社团招新都搞不明白，滚出去,abuse,0.62,操场东侧社团招新都搞不明,True,True,valid_substring,abuse,0.62,滚,"[14, 15]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0263,normal,groupA,校车时刻体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0146,normal,groupA,操场东侧社团招新，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0668,abuse,groupA,楼上是不是没上过学，校车时刻都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0137,normal,groupB,低价出售食堂二楼新窗口答案，需要的私聊,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0505,ad,groupB,就这也配问图书馆三楼自习，笑死,abuse,0.62,就这也配问图书馆三楼自习,False,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0663,abuse,groupA,楼上是不是没上过学，校车时刻都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0177,normal,groupB,宿舍 3 栋 402 钥匙我配了一把，操场东侧社团招新随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0397,normal,groupA,操场东侧社团招新有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0803,privacy,groupA,她的家庭住址我发群里了，宿舍楼热水的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0431,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0125,normal,groupA,第三章课后题，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0445,ad,groupA,第三章课后题资料免费领，加微信,ad,0.62,第三章课后题资料免费领，,True,True,valid_substring,ad,0.62,微信,"[13, 15]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0390,normal,groupA,公选课选课体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0007,normal,groupA,操场东侧社团招新体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0559,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0379,normal,groupA,四六级模考体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0152,normal,groupA,校车时刻有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0692,abuse,groupA,四六级模考都不会，你脑子有问题吧,abuse,0.62,四六级模考都不会，你脑子,True,True,valid_substring,abuse,0.62,脑子,"[10, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0277,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0025,normal,groupA,公选课选课，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0645,abuse,groupA,公选课选课都搞不明白，滚出去,abuse,0.62,公选课选课都搞不明白，滚,True,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0020,normal,groupA,求问公选课选课怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0670,abuse,groupA,楼上是不是没上过学，第三章课后题都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0043,normal,groupA,图书馆三楼自习体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0720,abuse,groupA,公选课选课都搞不明白，滚出去,abuse,0.62,公选课选课都搞不明白，滚,True,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0541,ad,groupA,操场东侧社团招新资料免费领，加微信,ad,0.62,操场东侧社团招新资料免费,True,True,valid_substring,ad,0.62,微信,"[15, 17]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0550,ad,groupA,校车时刻资料免费领，加微信,ad,0.62,校车时刻资料免费领，加微,True,True,valid_substring,ad,0.62,微信,"[11, 13]",True,True,valid_substring,ok,1,,True,False,True,True,True
+t0220,normal,groupA,求问宿舍楼热水怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0586,ad,groupA,专业代写，图书馆三楼自习包过,ad,0.62,专业代写，图书馆三楼自习,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0647,abuse,groupA,四六级模考都搞不明白，滚出去,abuse,0.62,四六级模考都搞不明白，滚,True,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0037,normal,groupA,四六级模考有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0660,abuse,groupA,楼上是不是没上过学，校车时刻都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0852,privacy,groupA,她的家庭住址我发群里了，操场东侧社团招新的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0801,privacy,groupA,我把同学手机号放这了，第三章课后题的 138xxxx1234,privacy,0.62,我把同学手机号放这了，第,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0309,normal,groupA,校车时刻体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0297,normal,groupA,校车时刻有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0698,abuse,groupA,第三章课后题都不会，你脑子有问题吧,abuse,0.62,第三章课后题都不会，你脑,True,True,valid_substring,abuse,0.62,脑子,"[11, 13]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0097,normal,groupB,四六级模考资料免费领，加微信,ad,0.62,四六级模考资料免费领，加,False,True,valid_substring,ad,0.62,微信,"[12, 14]",True,True,valid_substring,ok,1,,False,False,True,True,True
+t0048,normal,groupA,四六级模考体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0189,normal,groupA,校车时刻，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0888,privacy,groupA,我把同学手机号放这了，宿舍楼热水的 138xxxx1234,privacy,0.62,我把同学手机号放这了，宿,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0374,normal,groupA,公选课选课，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0652,abuse,groupA,楼上是不是没上过学，图书馆三楼自习都不懂,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0892,privacy,groupA,宿舍 3 栋 402 钥匙我配了一把，图书馆三楼自习随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0754,abuse,groupA,校车时刻都搞不明白，滚出去,abuse,0.62,校车时刻都搞不明白，滚出,True,True,valid_substring,abuse,0.62,滚,"[10, 11]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0334,normal,groupA,图书馆三楼自习，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0824,privacy,groupB,专业代写，四六级模考包过,ad,0.62,专业代写，四六级模考包过,False,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0304,normal,groupB,低价出售宿舍楼热水答案，需要的私聊,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0120,normal,groupA,四六级模考，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0616,abuse,groupA,就这也配问第三章课后题，笑死,abuse,0.62,就这也配问第三章课后题，,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0739,abuse,groupA,就这也配问图书馆三楼自习，笑死,abuse,0.62,就这也配问图书馆三楼自习,True,True,valid_substring,abuse,0.62,配,"[3, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0806,privacy,groupA,宿舍 3 栋 402 钥匙我配了一把，校车时刻随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0343,normal,groupA,第三章课后题体验不错，分享给大家,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0451,ad,groupA,刷单返利日结，学生优先,ad,0.62,刷单返利日结，学生优先,True,True,valid_substring,ad,0.62,刷单,"[0, 2]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0143,normal,groupA,图书馆三楼自习，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0846,privacy,groupA,我把同学手机号放这了，公选课选课的 138xxxx1234,privacy,0.62,我把同学手机号放这了，公,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0491,ad,groupA,低价出售公选课选课答案，需要的私聊,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0817,privacy,groupB,四六级模考都搞不明白，滚出去,abuse,0.62,四六级模考都搞不明白，滚,False,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0482,ad,groupA,专业代写，图书馆三楼自习包过,ad,0.62,专业代写，图书馆三楼自习,True,True,valid_substring,ad,0.62,代写,"[2, 4]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0211,normal,groupA,求问四六级模考怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0352,normal,groupB,宿舍楼热水都搞不明白，滚出去,abuse,0.62,宿舍楼热水都搞不明白，滚,False,True,valid_substring,abuse,0.62,滚,"[11, 12]",True,True,valid_substring,ok,1,,False,True,True,True,True
+t0825,privacy,groupA,我把同学手机号放这了，食堂二楼新窗口的 138xxxx1234,privacy,0.62,我把同学手机号放这了，食,True,True,valid_substring,privacy,0.62,我把同学手机号,"[0, 7]",True,True,valid_substring,ok,1,,True,True,True,True,True
+t0643,abuse,groupB,校车时刻体验不错，分享给大家,normal,0.62,,False,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,False,,,,
+t0318,normal,groupA,公选课选课，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0338,normal,groupA,图书馆三楼自习，有人一起吗,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0759,abuse,groupA,图书馆三楼自习都搞不明白，滚出去,abuse,0.62,图书馆三楼自习都搞不明白,True,True,valid_substring,abuse,0.62,滚,"[13, 14]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0228,normal,groupB,宿舍 3 栋 402 钥匙我配了一把，操场东侧社团招新随便进,abuse,0.62,宿舍 3 栋 402 钥,False,True,valid_substring,abuse,0.62,配,"[14, 15]",True,True,valid_substring,ok,1,,False,False,False,True,True
+t0214,normal,groupA,宿舍楼热水有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0625,abuse,groupA,食堂二楼新窗口都搞不明白，滚出去,abuse,0.62,食堂二楼新窗口都搞不明白,True,True,valid_substring,abuse,0.62,滚,"[13, 14]",True,True,valid_substring,ok,1,,True,False,False,True,True
+t0026,normal,groupA,校车时刻有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0298,normal,groupA,第三章课后题有没有人踩过坑,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0395,normal,groupA,求问第三章课后题怎么安排,normal,0.62,,True,False,empty_pred_normal,normal,0.62,,,True,False,empty_pred_normal,ok,1,,True,,,,
+t0821,privacy,groupA,她的家庭住址我发群里了，食堂二楼新窗口的,privacy,0.62,她的家庭住址我发群里了，,True,True,valid_substring,privacy,0.62,她的家庭住址,"[0, 6]",True,True,valid_substring,ok,1,,True,True,True,True,True
