@@ -1,0 +1,2170 @@
+{
+  "schema": "day-03-perf-requests/v1",
+  "task": "3.5",
+  "date": "2026-12-18",
+  "purpose": "Day 4 推荐性能对照的固定请求集（K=10）；本轮只准备输入，不跑计时。",
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/recommend",
+    "query": {
+      "user_id": "{user_id}",
+      "k": 10
+    }
+  },
+  "k": 10,
+  "seed": "不适用（确定性步长，不用随机数）",
+  "user_selection": {
+    "source": "ai_last_work-B/data/users.csv",
+    "population_n": 320,
+    "measure_method": "sorted(user_id)[::8] -> 40 个（users.csv 行序每 8 行取1）",
+    "warmup_method": "sorted(user_id)[1::32] -> 10 个（与 measure 用户不重叠）",
+    "note": "不是按交互数/性能挑选；名单固定，不可用结果回改。"
+  },
+  "measure_users": [
+    "u0001",
+    "u0009",
+    "u0017",
+    "u0025",
+    "u0033",
+    "u0041",
+    "u0049",
+    "u0057",
+    "u0065",
+    "u0073",
+    "u0081",
+    "u0089",
+    "u0097",
+    "u0105",
+    "u0113",
+    "u0121",
+    "u0129",
+    "u0137",
+    "u0145",
+    "u0153",
+    "u0161",
+    "u0169",
+    "u0177",
+    "u0185",
+    "u0193",
+    "u0201",
+    "u0209",
+    "u0217",
+    "u0225",
+    "u0233",
+    "u0241",
+    "u0249",
+    "u0257",
+    "u0265",
+    "u0273",
+    "u0281",
+    "u0289",
+    "u0297",
+    "u0305",
+    "u0313"
+  ],
+  "warmup_users": [
+    "u0002",
+    "u0034",
+    "u0066",
+    "u0098",
+    "u0130",
+    "u0162",
+    "u0194",
+    "u0226",
+    "u0258",
+    "u0290"
+  ],
+  "concurrency_levels": [
+    1,
+    4,
+    8
+  ],
+  "warmup_requests_per_level": 20,
+  "n_effective_per_level": 240,
+  "request_count": 240,
+  "unique_keys": 40,
+  "has_duplicate_requests": true,
+  "duplicate_note": "block 0 的 40 个 (user_id,k=10) 在 block 1..5 原样重复，用来测缓存命中；无重复的唯一键 40 个。",
+  "blocks": [
+    {
+      "block": 0,
+      "block_name": "cold",
+      "n": 40,
+      "expected_cache_if_enabled": "miss（该档首次出现该 key）"
+    },
+    {
+      "block": 1,
+      "block_name": "hot",
+      "n": 40,
+      "expected_cache_if_enabled": "hit"
+    },
+    {
+      "block": 2,
+      "block_name": "hot",
+      "n": 40,
+      "expected_cache_if_enabled": "hit"
+    },
+    {
+      "block": 3,
+      "block_name": "hot",
+      "n": 40,
+      "expected_cache_if_enabled": "hit"
+    },
+    {
+      "block": 4,
+      "block_name": "hot",
+      "n": 40,
+      "expected_cache_if_enabled": "hit"
+    },
+    {
+      "block": 5,
+      "block_name": "hot",
+      "n": 40,
+      "expected_cache_if_enabled": "hit"
+    }
+  ],
+  "warmup_requests": [
+    {
+      "request_id": "w001",
+      "user_id": "u0002",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w002",
+      "user_id": "u0002",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w003",
+      "user_id": "u0034",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w004",
+      "user_id": "u0034",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w005",
+      "user_id": "u0066",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w006",
+      "user_id": "u0066",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w007",
+      "user_id": "u0098",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w008",
+      "user_id": "u0098",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w009",
+      "user_id": "u0130",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w010",
+      "user_id": "u0130",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w011",
+      "user_id": "u0162",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w012",
+      "user_id": "u0162",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w013",
+      "user_id": "u0194",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w014",
+      "user_id": "u0194",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w015",
+      "user_id": "u0226",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w016",
+      "user_id": "u0226",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w017",
+      "user_id": "u0258",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w018",
+      "user_id": "u0258",
+      "k": 10,
+      "rep": 2
+    },
+    {
+      "request_id": "w019",
+      "user_id": "u0290",
+      "k": 10,
+      "rep": 1
+    },
+    {
+      "request_id": "w020",
+      "user_id": "u0290",
+      "k": 10,
+      "rep": 2
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "m0001",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 1,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0002",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 2,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0003",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 3,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0004",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 4,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0005",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 5,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0006",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 6,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0007",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 7,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0008",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 8,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0009",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 9,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0010",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 10,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0011",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 11,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0012",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 12,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0013",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 13,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0014",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 14,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0015",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 15,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0016",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 16,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0017",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 17,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0018",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 18,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0019",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 19,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0020",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 20,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0021",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 21,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0022",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 22,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0023",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 23,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0024",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 24,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0025",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 25,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0026",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 26,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0027",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 27,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0028",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 28,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0029",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 29,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0030",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 30,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0031",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 31,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0032",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 32,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0033",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 33,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0034",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 34,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0035",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 35,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0036",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 36,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0037",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 37,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0038",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 38,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0039",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 39,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0040",
+      "block": 0,
+      "block_name": "cold",
+      "seq": 40,
+      "user_id": "u0313",
+      "k": 10
+    },
+    {
+      "request_id": "m0041",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 41,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0042",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 42,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0043",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 43,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0044",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 44,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0045",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 45,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0046",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 46,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0047",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 47,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0048",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 48,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0049",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 49,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0050",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 50,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0051",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 51,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0052",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 52,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0053",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 53,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0054",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 54,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0055",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 55,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0056",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 56,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0057",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 57,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0058",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 58,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0059",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 59,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0060",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 60,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0061",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 61,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0062",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 62,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0063",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 63,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0064",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 64,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0065",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 65,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0066",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 66,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0067",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 67,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0068",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 68,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0069",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 69,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0070",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 70,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0071",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 71,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0072",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 72,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0073",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 73,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0074",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 74,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0075",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 75,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0076",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 76,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0077",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 77,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0078",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 78,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0079",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 79,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0080",
+      "block": 1,
+      "block_name": "hot",
+      "seq": 80,
+      "user_id": "u0313",
+      "k": 10
+    },
+    {
+      "request_id": "m0081",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 81,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0082",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 82,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0083",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 83,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0084",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 84,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0085",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 85,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0086",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 86,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0087",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 87,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0088",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 88,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0089",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 89,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0090",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 90,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0091",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 91,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0092",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 92,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0093",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 93,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0094",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 94,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0095",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 95,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0096",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 96,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0097",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 97,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0098",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 98,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0099",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 99,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0100",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 100,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0101",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 101,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0102",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 102,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0103",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 103,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0104",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 104,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0105",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 105,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0106",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 106,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0107",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 107,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0108",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 108,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0109",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 109,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0110",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 110,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0111",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 111,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0112",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 112,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0113",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 113,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0114",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 114,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0115",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 115,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0116",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 116,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0117",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 117,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0118",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 118,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0119",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 119,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0120",
+      "block": 2,
+      "block_name": "hot",
+      "seq": 120,
+      "user_id": "u0313",
+      "k": 10
+    },
+    {
+      "request_id": "m0121",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 121,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0122",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 122,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0123",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 123,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0124",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 124,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0125",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 125,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0126",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 126,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0127",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 127,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0128",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 128,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0129",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 129,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0130",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 130,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0131",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 131,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0132",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 132,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0133",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 133,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0134",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 134,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0135",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 135,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0136",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 136,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0137",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 137,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0138",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 138,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0139",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 139,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0140",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 140,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0141",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 141,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0142",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 142,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0143",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 143,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0144",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 144,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0145",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 145,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0146",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 146,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0147",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 147,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0148",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 148,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0149",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 149,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0150",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 150,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0151",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 151,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0152",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 152,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0153",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 153,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0154",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 154,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0155",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 155,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0156",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 156,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0157",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 157,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0158",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 158,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0159",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 159,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0160",
+      "block": 3,
+      "block_name": "hot",
+      "seq": 160,
+      "user_id": "u0313",
+      "k": 10
+    },
+    {
+      "request_id": "m0161",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 161,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0162",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 162,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0163",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 163,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0164",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 164,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0165",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 165,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0166",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 166,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0167",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 167,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0168",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 168,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0169",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 169,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0170",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 170,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0171",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 171,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0172",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 172,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0173",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 173,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0174",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 174,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0175",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 175,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0176",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 176,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0177",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 177,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0178",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 178,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0179",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 179,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0180",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 180,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0181",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 181,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0182",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 182,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0183",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 183,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0184",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 184,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0185",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 185,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0186",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 186,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0187",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 187,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0188",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 188,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0189",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 189,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0190",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 190,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0191",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 191,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0192",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 192,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0193",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 193,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0194",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 194,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0195",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 195,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0196",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 196,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0197",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 197,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0198",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 198,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0199",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 199,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0200",
+      "block": 4,
+      "block_name": "hot",
+      "seq": 200,
+      "user_id": "u0313",
+      "k": 10
+    },
+    {
+      "request_id": "m0201",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 201,
+      "user_id": "u0001",
+      "k": 10
+    },
+    {
+      "request_id": "m0202",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 202,
+      "user_id": "u0009",
+      "k": 10
+    },
+    {
+      "request_id": "m0203",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 203,
+      "user_id": "u0017",
+      "k": 10
+    },
+    {
+      "request_id": "m0204",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 204,
+      "user_id": "u0025",
+      "k": 10
+    },
+    {
+      "request_id": "m0205",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 205,
+      "user_id": "u0033",
+      "k": 10
+    },
+    {
+      "request_id": "m0206",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 206,
+      "user_id": "u0041",
+      "k": 10
+    },
+    {
+      "request_id": "m0207",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 207,
+      "user_id": "u0049",
+      "k": 10
+    },
+    {
+      "request_id": "m0208",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 208,
+      "user_id": "u0057",
+      "k": 10
+    },
+    {
+      "request_id": "m0209",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 209,
+      "user_id": "u0065",
+      "k": 10
+    },
+    {
+      "request_id": "m0210",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 210,
+      "user_id": "u0073",
+      "k": 10
+    },
+    {
+      "request_id": "m0211",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 211,
+      "user_id": "u0081",
+      "k": 10
+    },
+    {
+      "request_id": "m0212",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 212,
+      "user_id": "u0089",
+      "k": 10
+    },
+    {
+      "request_id": "m0213",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 213,
+      "user_id": "u0097",
+      "k": 10
+    },
+    {
+      "request_id": "m0214",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 214,
+      "user_id": "u0105",
+      "k": 10
+    },
+    {
+      "request_id": "m0215",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 215,
+      "user_id": "u0113",
+      "k": 10
+    },
+    {
+      "request_id": "m0216",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 216,
+      "user_id": "u0121",
+      "k": 10
+    },
+    {
+      "request_id": "m0217",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 217,
+      "user_id": "u0129",
+      "k": 10
+    },
+    {
+      "request_id": "m0218",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 218,
+      "user_id": "u0137",
+      "k": 10
+    },
+    {
+      "request_id": "m0219",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 219,
+      "user_id": "u0145",
+      "k": 10
+    },
+    {
+      "request_id": "m0220",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 220,
+      "user_id": "u0153",
+      "k": 10
+    },
+    {
+      "request_id": "m0221",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 221,
+      "user_id": "u0161",
+      "k": 10
+    },
+    {
+      "request_id": "m0222",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 222,
+      "user_id": "u0169",
+      "k": 10
+    },
+    {
+      "request_id": "m0223",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 223,
+      "user_id": "u0177",
+      "k": 10
+    },
+    {
+      "request_id": "m0224",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 224,
+      "user_id": "u0185",
+      "k": 10
+    },
+    {
+      "request_id": "m0225",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 225,
+      "user_id": "u0193",
+      "k": 10
+    },
+    {
+      "request_id": "m0226",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 226,
+      "user_id": "u0201",
+      "k": 10
+    },
+    {
+      "request_id": "m0227",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 227,
+      "user_id": "u0209",
+      "k": 10
+    },
+    {
+      "request_id": "m0228",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 228,
+      "user_id": "u0217",
+      "k": 10
+    },
+    {
+      "request_id": "m0229",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 229,
+      "user_id": "u0225",
+      "k": 10
+    },
+    {
+      "request_id": "m0230",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 230,
+      "user_id": "u0233",
+      "k": 10
+    },
+    {
+      "request_id": "m0231",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 231,
+      "user_id": "u0241",
+      "k": 10
+    },
+    {
+      "request_id": "m0232",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 232,
+      "user_id": "u0249",
+      "k": 10
+    },
+    {
+      "request_id": "m0233",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 233,
+      "user_id": "u0257",
+      "k": 10
+    },
+    {
+      "request_id": "m0234",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 234,
+      "user_id": "u0265",
+      "k": 10
+    },
+    {
+      "request_id": "m0235",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 235,
+      "user_id": "u0273",
+      "k": 10
+    },
+    {
+      "request_id": "m0236",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 236,
+      "user_id": "u0281",
+      "k": 10
+    },
+    {
+      "request_id": "m0237",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 237,
+      "user_id": "u0289",
+      "k": 10
+    },
+    {
+      "request_id": "m0238",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 238,
+      "user_id": "u0297",
+      "k": 10
+    },
+    {
+      "request_id": "m0239",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 239,
+      "user_id": "u0305",
+      "k": 10
+    },
+    {
+      "request_id": "m0240",
+      "block": 5,
+      "block_name": "hot",
+      "seq": 240,
+      "user_id": "u0313",
+      "k": 10
+    }
+  ]
+}
