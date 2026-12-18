@@ -1,0 +1,50 @@
+{
+  "schema": "day-03-audit-eval-run-metadata/v1",
+  "task": "3.4",
+  "date": "2026-12-18",
+  "command": "python scripts/eval_audit.py --data data --sample ../reports/day-01/d2-audit-sample-ids.json --out reports/llm/day-03",
+  "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B",
+  "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+  "python_version": "3.9.9",
+  "numpy_version": "2.0.2",
+  "LLM_BACKEND": "mock",
+  "inputs": {
+    "texts_csv": {
+      "path": "E:\\pyproject\\ai_last_work\\ai_last_work-B\\data\\texts.csv",
+      "sha256": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815"
+    },
+    "sample_ids": {
+      "path": "E:\\pyproject\\ai_last_work\\reports\\day-01\\d2-audit-sample-ids.json",
+      "sha256": "a40fdcd75ee7ff21223bcb4c18921326d7e24d27385b6152e810c709e7dae47c",
+      "ids_sha256": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+      "ids_sha256_expected": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+      "ids_sha256_match": true
+    },
+    "original_llm_client": {
+      "path": "E:\\pyproject\\ai_last_work\\campus_llm_app\\ml\\llm_client.py",
+      "sha256": "1d9167ee85d7105a46c5db44e4e0d8178270fe838c50943cbb5340b90c8572a7"
+    },
+    "day2_llm_client": {
+      "path": "E:\\pyproject\\ai_last_work\\ai_last_work-B\\ml\\llm_client.py",
+      "sha256": "7f4b68bd6ca220d7e6cfbf01d56020f9d7c501f71189eca2e302ae2565f65cab"
+    }
+  },
+  "outputs": [
+    "per_sample.json",
+    "per_sample.csv",
+    "summary.json",
+    "summary.md"
+  ],
+  "sample_validation": {
+    "n": 200,
+    "unique": 200,
+    "ids_sha256_calc": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+    "ids_sha256_expected": "7ac53242ec97b47eb5aba3ddca9943b39d3a426448dfff8874c172c0a0761030",
+    "ids_sha256_match": true,
+    "all_ids_in_texts": true,
+    "matches_texts_first_200_order": true,
+    "first_id": "t0773",
+    "last_id": "t0821"
+  },
+  "elapsed_sec": 0.041
+}
