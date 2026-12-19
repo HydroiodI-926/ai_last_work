@@ -1,0 +1,37 @@
+{
+  "schema": "day-04-same-semantic/v1",
+  "generated_at": "2026-12-19T23:23:43+08:00",
+  "method": "for every request_id (240): response_sha256 identical across all 18 files (9 per variant) + G1 vs G2",
+  "n_request_ids": 240,
+  "n_match": 240,
+  "n_mismatch": 0,
+  "all_match": true,
+  "by_block": {
+    "0": {
+      "n": 40,
+      "n_match": 40
+    },
+    "1": {
+      "n": 40,
+      "n_match": 40
+    },
+    "2": {
+      "n": 40,
+      "n_match": 40
+    },
+    "3": {
+      "n": 40,
+      "n_match": 40
+    },
+    "4": {
+      "n": 40,
+      "n_match": 40
+    },
+    "5": {
+      "n": 40,
+      "n_match": 40
+    }
+  },
+  "g1_g2_match_240": true,
+  "note": "protocol §1.6 same-semantic guard; float64 scoring + N04 reason"
+}

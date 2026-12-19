@@ -1,0 +1,70 @@
+{
+  "schema": "day-04-raw-self-check/v1",
+  "generated_at": "2026-12-19T23:23:43+08:00",
+  "round": "round4 (N04 reasons; float64 scoring; service sha 6fa88c5e…)",
+  "expected": {
+    "variants": [
+      "day4-opt-off",
+      "day4-opt-on"
+    ],
+    "levels": [
+      1,
+      4,
+      8
+    ],
+    "repeats": [
+      1,
+      2,
+      3
+    ],
+    "files": 18,
+    "lines_per_file": 240,
+    "total_lines": 4320
+  },
+  "observed": {
+    "files": 18,
+    "files_expected": 18,
+    "missing_files": [],
+    "lines_total": 4320,
+    "all_lines_240": true,
+    "http_200": 4320,
+    "n_error": 0,
+    "n_non_200": 0,
+    "content_version": {
+      "0": 4320
+    },
+    "cache_hit": {
+      "day4-opt-off|False": 2160,
+      "day4-opt-on|False": 360,
+      "day4-opt-on|True": 1800
+    },
+    "g1_cache_hit_true": 0,
+    "g2_block0_cache_hit_false_all": true,
+    "g2_block1_5_cache_hit_true_all": true,
+    "g2_hit_rows_explain_calls_nonzero": 0,
+    "g1_explain_calls_sum": 20142,
+    "g2_explain_calls_sum": 3357,
+    "g1_explain_zero_rows": 108,
+    "g1_explain_zero_all_empty": true,
+    "g1_empty_response_rows": 108,
+    "g2_explain_zero_rows": 1818,
+    "server_total_ms_null": 0,
+    "stage_null": 0,
+    "n_request_ids": 240,
+    "n_request_ids_all_18_same": 240,
+    "n_request_ids_mismatch": 0
+  },
+  "checks": {
+    "18_files": true,
+    "4320_lines": true,
+    "all_http_200": true,
+    "zero_error": true,
+    "content_version_0": true,
+    "g1_no_cache_hit": true,
+    "g2_block0_miss_block1_5_hit": true,
+    "hit_explain_zero": true,
+    "explain_zero_only_empty": true,
+    "same_semantic_240": true
+  },
+  "result": "PASS"
+}
