@@ -1,16 +1,18 @@
 {
   "schema": "day-03-perf-manifest/v1",
   "date": "2026-12-18",
+  "updated": "2026-12-19",
+  "update_note": "N04 重生成 single/batch_response_sample.json 与 make_samples.py（mock explain 恒等 + 冻结文案 + float64 评分）；protocol.md §10 同步字节/sha。",
   "task": "3.5",
-  "note": "本轮只写协议与输入；未运行 bench，未产生任何计时数字。",
+  "note": "Day3 只写协议与输入；Day4 N04 仅重生成样例并更新 sha/大小，未运行计时。",
   "files": [
-    {"name": "protocol.md", "bytes": 16336, "sha256": "e32ada9f59637139d75aa38f5eda70dafcd9793e5cb8f713b0a5740b42bf4199"},
+    {"name": "protocol.md", "bytes": 16890, "sha256": "24c44b26dfb3c68664fbff4c597bd4af8e80ac1513bb33276662c0eadbac8fd6"},
     {"name": "requests.json", "bytes": 41433, "sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d"},
-    {"name": "single_response_sample.json", "bytes": 42583, "sha256": "70d0957231883812cacca26050a7d9f723a497609728526e215c6907f968807c"},
-    {"name": "batch_response_sample.json", "bytes": 100548, "sha256": "94c5c17d31e30a2253250c457f3ec50a15dc0cc19f6310d1cea9d7e98f972792"},
-    {"name": "make_requests.py", "bytes": 3723, "sha256": "90250440cd080c91dbdba1d6910181b2013ed9b2e2d95fa06ee2d4456fcdf107"},
-    {"name": "make_samples.py", "bytes": 5024, "sha256": "58566b63bd8fe893a4fd6f788df7f16ce083db96e942f830795fce2c9227622a"},
-    {"name": "README.md", "bytes": 2126, "sha256": "19811181397903f41f4d95e0264d7cd2cc6253d5c4a8e442e9ded1aac6a6501a"}
+    {"name": "single_response_sample.json", "bytes": 42692, "sha256": "a907fc7980895a39b32b503674c3fa7bbae8b3ba57b613647a19912770449cfb"},
+    {"name": "batch_response_sample.json", "bytes": 100765, "sha256": "707e5d2a99d74c0758dc9890914ae9b04860e188cd5dc6f61baede4b0b490691"},
+    {"name": "make_requests.py", "bytes": 3812, "sha256": "f8f02fa23da3410429e213d092ecd40aabcd3071c6ccacf042456c539e2211b0"},
+    {"name": "make_samples.py", "bytes": 5528, "sha256": "9d163984068a74adee5820c6ea75b9aed293adb75468c1db9943526fd875abdf"},
+    {"name": "README.md", "bytes": 2152, "sha256": "605c91b4acd3a1757d8bfc56cf73ac1bb97a606312185aac095ce99d5c4255bc"}
   ],
   "requests_checks": {
     "request_count": 240,

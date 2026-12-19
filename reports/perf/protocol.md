@@ -143,11 +143,11 @@ python scripts/bench_recommend.py ... --variant teacher-original-reference --out
 | 文件 | 字节 | sha256 | 说明 |
 | --- | ---: | --- | --- |
 | `protocol.md` | （本文件） | — | 本协议 |
-| `requests.json` | 41433 | `3c2a16dd...3acc2d` | 固定请求集，可被脚本读 |
-| `single_response_sample.json` | 42583 | `70d09572...6807c` | 单条响应提案样例 |
-| `batch_response_sample.json` | 100548 | `94c5c17d...972792` | 批量响应提案样例 |
-| `make_requests.py` | 3723 | `90250440...df107` | 请求集生成器（确定性） |
-| `make_samples.py` | 5024 | `58566b63...7622a` | 响应样例生成器 |
-| `README.md` | — | — | 交接索引 |
+| `requests.json` | 41433 | `3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d` | 固定请求集，可被脚本读 |
+| `single_response_sample.json` | 42692 | `a907fc7980895a39b32b503674c3fa7bbae8b3ba57b613647a19912770449cfb` | 单条响应提案样例（N04 重生成 2026-12-19） |
+| `batch_response_sample.json` | 100765 | `707e5d2a99d74c0758dc9890914ae9b04860e188cd5dc6f61baede4b0b490691` | 批量响应提案样例（N04 重生成 2026-12-19） |
+| `make_requests.py` | 3812 | `f8f02fa23da3410429e213d092ecd40aabcd3071c6ccacf042456c539e2211b0` | 请求集生成器（确定性） |
+| `make_samples.py` | 5528 | `9d163984068a74adee5820c6ea75b9aed293adb75468c1db9943526fd875abdf` | 响应样例生成器（N04 冻结文案；float64 评分） |
+| `README.md` | 2152 | `605c91b4acd3a1757d8bfc56cf73ac1bb97a606312185aac095ce99d5c4255bc` | 交接索引 |
 
 （表中 sha256 为缩写；完整值见 `reports/perf/MANIFEST.json`。）

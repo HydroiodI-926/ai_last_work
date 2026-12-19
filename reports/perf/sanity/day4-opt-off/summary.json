@@ -1,0 +1,109 @@
+{
+  "schema": "day-04-bench-summary/v1",
+  "variant": "day4-opt-off",
+  "started_at": "2026-12-19T20:11:03+08:00",
+  "finished_at": "2026-12-19T20:11:08+08:00",
+  "command": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe scripts\\bench_recommend.py --requests reports\\perf\\requests.json --base-url http://127.0.0.1:8000 --concurrency 1 --warmup 20 --n 240 --repeat 1 --variant day4-opt-off --out reports\\perf\\sanity\\day4-opt-off",
+  "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B",
+  "environment": {
+    "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "python_version": "3.9.9",
+    "sys_platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "2.0.2"
+  },
+  "requests_file": "E:\\pyproject\\ai_last_work\\ai_last_work-B\\reports\\perf\\requests.json",
+  "requests_sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_expected": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_match": true,
+  "request_count": 240,
+  "warmup_count": 20,
+  "n": 240,
+  "warmup": 20,
+  "repeat": 1,
+  "concurrency_levels": [
+    1
+  ],
+  "levels": [
+    {
+      "n": 240,
+      "n_success": 240,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 240,
+        "min": 10.326,
+        "mean": 16.946,
+        "p50": 14.932,
+        "p90": 28.075,
+        "p95": 32.058,
+        "p99": 39.492,
+        "max": 42.711
+      },
+      "server_total_ms": {
+        "n": 240,
+        "min": 1.871,
+        "mean": 5.6,
+        "p50": 5.653,
+        "p90": 6.933,
+        "p95": 7.602,
+        "p99": 9.14,
+        "max": 9.419
+      },
+      "client_total_ms_cold": {
+        "n": 40,
+        "min": 11.212,
+        "mean": 14.969,
+        "p50": 14.904,
+        "p90": 16.984,
+        "p95": 17.732,
+        "p99": 18.689,
+        "max": 19.281
+      },
+      "client_total_ms_hot": {
+        "n": 200,
+        "min": 10.326,
+        "mean": 17.342,
+        "p50": 14.976,
+        "p90": 30.325,
+        "p95": 32.563,
+        "p99": 40.365,
+        "max": 42.711
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.0,
+        "stage_score_ms": 2.475,
+        "stage_rank_ms": 0.23,
+        "stage_reason_ms": 3.741,
+        "stage_serialize_ms": 1.816,
+        "stage_other_ms": 0.288
+      },
+      "cache_hit_count": 0,
+      "cache_hit_count_all": 0,
+      "explain_calls_sum": 2238,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 1,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "reports\\perf\\sanity\\day4-opt-off\\c1_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 10.326,
+            "mean": 16.946,
+            "p50": 14.932,
+            "p90": 28.075,
+            "p95": 32.058,
+            "p99": 39.492,
+            "max": 42.711
+          }
+        }
+      ]
+    }
+  ],
+  "total_n": 240,
+  "total_errors": 0
+}
