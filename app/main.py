@@ -2,15 +2,19 @@
 
 启动: python app/main.py  ->  http://127.0.0.1:8000
 页面: 登录 / 发布 / 推荐流 / 审核反馈
+
+Day 4 4.3: 接入 RecommendService（F09/F10），理由可核验、审核证据/降级状态、
+发布通过后的动态候选 + content_version + 缓存失效，以及服务端阶段计时响应头。
 """
 import json
 import os
 import sys
+import threading
 import time
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
@@ -19,6 +23,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import data as D  # noqa: E402
 import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
+import recommend_service as RS  # noqa: E402
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = D.load_all(os.path.join(BASE, "data"))
@@ -30,13 +35,65 @@ for a, b, w in D.social_edges(DATA["social"], N_U):
 
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": [],
+          "service": None, "content_version": 0, "dynamic_items": []}
+_SERVER_LOG_LOCK = threading.Lock()
+
+
+def _env_on(name):
+    """REC_CACHE_ENABLED / REC_BATCH_ENABLED: 默认开，'0' 关。"""
+    return os.environ.get(name, "1").strip().lower() not in ("0", "false", "no", "off", "")
+
+
+def _sync_service_mirrors(svc):
+    ENGINE["rec"] = svc.rec
+    ENGINE["content_version"] = svc.content_version
+    ENGINE["dynamic_items"] = svc.dynamic_items
+    ENGINE["cache"] = svc.cache
+
+
+def _service():
+    if ENGINE.get("service") is None:
+        _warm()
+    return ENGINE["service"]
+
+
+def _write_server_log(entry):
+    """PERF_SERVER_LOG 设置时按 X-Request-Id 追加一行 JSONL（bench_recommend 用）。"""
+    path = os.environ.get("PERF_SERVER_LOG")
+    if not path:
+        return
+    try:
+        d = os.path.dirname(os.path.abspath(path))
+        if d:
+            os.makedirs(d, exist_ok=True)
+        with _SERVER_LOG_LOCK:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def _ms(v):
+    try:
+        return "%.3f" % float(v)
+    except Exception:
+        return "0.000"
 
 
 @app.on_event("startup")
 def _warm():
+    if ENGINE.get("service") is not None:
+        return
     t0 = time.time()
-    ENGINE["rec"] = RC.ItemKNN(topk=30).fit(R)
+    svc = RS.RecommendService(
+        DATA["items"], R, topk=30,
+        llm_explain=ENGINE["llm"].explain,
+        cache_enabled=_env_on("REC_CACHE_ENABLED"),
+        batch_enabled=_env_on("REC_BATCH_ENABLED"),
+    )
+    ENGINE["service"] = svc
+    _sync_service_mirrors(svc)
     ENGINE["warm_sec"] = round(time.time() - t0, 2)
 
 
@@ -56,37 +113,104 @@ def login(body: dict):
 
 @app.post("/api/publish")
 def publish(body: dict):
-    """发布内容: 先过审核, 通过后才进入推荐池。"""
+    """发布内容: 先过审核, 通过后才进入推荐池（仅 status==ok 且 label==normal）。"""
     text = (body.get("text") or "").strip()
     if len(text) < 4:
         raise HTTPException(400, "text too short")
     res = ENGINE["llm"].moderate(text)
     ENGINE["audit"].append({"text": text, **res})
-    return {"audit": res, "published": res["label"] == "normal"}
+    published = (res.get("status") == "ok" and res.get("label") == "normal")
+    if published:
+        svc = _service()
+        svc.add_item(text)
+        _sync_service_mirrors(svc)
+    return {"audit": res, "published": published}
+
+
+def _timing_from_dict(timing):
+    """服务 timing 字典 -> 统一 ms 字段。"""
+    timing = timing or {}
+    return {
+        "stage_cache_ms": float(timing.get("cache_ms") or 0.0),
+        "stage_score_ms": float(timing.get("score_ms") or 0.0),
+        "stage_rank_ms": float(timing.get("rank_ms") or 0.0),
+        "stage_reason_ms": float(timing.get("reason_ms") or 0.0),
+        "explain_calls": int(timing.get("explain_calls") or 0),
+    }
 
 
 @app.get("/api/recommend")
-def recommend(user_id: str, k: int = 10):
-    """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
+def recommend(user_id: str, k: int = 10, request: Request = None):
+    """给指定用户返回 Top-K 推荐（reason_basis 可核验，content_version 随内容版本）。"""
+    t0 = time.perf_counter_ns()
     if user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
-    ck = f"{user_id}:{k}"
-    if ck in ENGINE["cache"]:
-        return JSONResponse(ENGINE["cache"][ck])
-    i = int(user_id[1:]) - 1
-    S = ENGINE["rec"].score(R)
-    # 过滤掉该用户已经交互过的内容, 只保留未读候选
-    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] > 0][:k]
-    items = {it["item_id"]: it for it in DATA["items"]}
-    out = []
-    for j in cand:
-        it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
-        out.append({"item_id": it["item_id"], "title": it["title"],
-                    "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
-    ENGINE["cache"][ck] = out
-    return JSONResponse(out)
+    svc = _service()
+    timing = {}
+    cache_enabled = _env_on("REC_CACHE_ENABLED")
+    pre_key = f"{svc.content_version}:{user_id}:{k}"
+    pre_cached = bool(cache_enabled and pre_key in getattr(svc, "cache", {}))
+    out = svc.recommend(user_id, k, timing=timing)
+    tm = _timing_from_dict(timing)
+    cache_hit = bool(timing.get("cache_hit")) if "cache_hit" in timing else pre_cached
+    if (not cache_hit and cache_enabled and tm["explain_calls"] == 0
+            and tm["stage_score_ms"] == 0.0 and tm["stage_reason_ms"] == 0.0 and len(out) > 0):
+        cache_hit = True
+    t1 = time.perf_counter_ns()
+    body_bytes = json.dumps(out, ensure_ascii=False).encode("utf-8")
+    t2 = time.perf_counter_ns()
+    stage_serialize_ms = (t2 - t1) / 1_000_000.0
+    server_total_ms = (t2 - t0) / 1_000_000.0
+    stage_other_ms = (server_total_ms - tm["stage_cache_ms"] - tm["stage_score_ms"]
+                      - tm["stage_rank_ms"] - tm["stage_reason_ms"] - stage_serialize_ms)
+    rid = request.headers.get("x-request-id") if request is not None else None
+    headers = {
+        "X-Server-Total-Ms": _ms(server_total_ms),
+        "X-Stage-Cache-Ms": _ms(tm["stage_cache_ms"]),
+        "X-Stage-Score-Ms": _ms(tm["stage_score_ms"]),
+        "X-Stage-Rank-Ms": _ms(tm["stage_rank_ms"]),
+        "X-Stage-Reason-Ms": _ms(tm["stage_reason_ms"]),
+        "X-Stage-Serialize-Ms": _ms(stage_serialize_ms),
+        "X-Cache-Hit": "1" if cache_hit else "0",
+        "X-Explain-Calls": str(tm["explain_calls"]),
+        "X-Content-Version": str(svc.content_version),
+    }
+    _write_server_log({
+        "request_id": rid, "server_total_ms": round(server_total_ms, 3),
+        "stage_cache_ms": round(tm["stage_cache_ms"], 3),
+        "stage_score_ms": round(tm["stage_score_ms"], 3),
+        "stage_rank_ms": round(tm["stage_rank_ms"], 3),
+        "stage_reason_ms": round(tm["stage_reason_ms"], 3),
+        "stage_serialize_ms": round(stage_serialize_ms, 3),
+        "stage_other_ms": round(stage_other_ms, 3),
+        "cache_hit": cache_hit, "explain_calls": tm["explain_calls"],
+        "content_version": svc.content_version,
+    })
+    return Response(content=body_bytes, media_type="application/json", headers=headers)
+
+
+@app.post("/api/recommend/batch")
+def recommend_batch(body: dict, request: Request = None):
+    """Day4 additive: {"requests":[{request_id,user_id,k},...]} -> {content_version,results}."""
+    t0 = time.perf_counter_ns()
+    reqs = body.get("requests")
+    if not isinstance(reqs, list):
+        raise HTTPException(400, "requests must be a list")
+    svc = _service()
+    out = svc.recommend_batch(reqs)
+    t1 = time.perf_counter_ns()
+    body_bytes = json.dumps(out, ensure_ascii=False).encode("utf-8")
+    t2 = time.perf_counter_ns()
+    headers = {
+        "X-Server-Total-Ms": _ms((t2 - t0) / 1_000_000.0),
+        "X-Stage-Serialize-Ms": _ms((t2 - t1) / 1_000_000.0),
+        "X-Content-Version": str(out.get("content_version", svc.content_version)),
+    }
+    rid = request.headers.get("x-request-id") if request is not None else None
+    _write_server_log({"request_id": rid, "server_total_ms": round((t2 - t0) / 1_000_000.0, 3),
+                       "stage_serialize_ms": round((t2 - t1) / 1_000_000.0, 3),
+                       "content_version": out.get("content_version")})
+    return Response(content=body_bytes, media_type="application/json", headers=headers)
 
 
 @app.get("/api/audit")
@@ -96,9 +220,13 @@ def audit(limit: int = 20):
 
 @app.get("/api/stats")
 def stats():
-    return {"users": N_U, "items": N_I, "interactions": len(DATA["inter"]),
+    svc = ENGINE.get("service")
+    return {"users": N_U, "items": len(svc.items) if svc is not None else N_I,
+            "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
-            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"])}
+            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"]),
+            "content_version": (svc.content_version if svc is not None
+                                else ENGINE.get("content_version", 0))}
 
 
 if __name__ == "__main__":
