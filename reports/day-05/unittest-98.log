@@ -1,0 +1,126 @@
+{"status": "blocked", "candidate_annotation_files": [], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
+{"status": "ready", "candidate_annotation_files": ["C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-K2Xt01\\la_status_s6g254yy\\annotator_X.csv", "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-K2Xt01\\la_status_s6g254yy\\annotator_Y.csv"], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
+test_batch_rejects_malformed_entries (test_app_integration.AppIntegrationTest) ... ok
+test_batch_rejects_missing_request_id (test_app_integration.AppIntegrationTest) ... ok
+test_batch_rejects_negative_k (test_app_integration.AppIntegrationTest) ... ok
+test_batch_rejects_unknown_user_with_400 (test_app_integration.AppIntegrationTest)
+batch 里未知用户统一 400（与单条路由的 404 区分：整批请求体不合法）。 ... ok
+test_blocked_publishes_do_not_change_candidates_or_version (test_app_integration.AppIntegrationTest) ... ok
+test_cache_hit_headers_and_cache_disabled_same_semantics (test_app_integration.AppIntegrationTest) ... ok
+test_degraded_normal_audit_does_not_publish (test_app_integration.AppIntegrationTest) ... ok
+test_explain_handles_newline_in_reason (test_app_integration.AppIntegrationTest) ... ok
+test_explain_identity_for_all_five_templates (test_app_integration.AppIntegrationTest)
+五种冻结文案（N04）在 mock 下都必须逐字恒等。 ... ok
+test_explain_ignores_injected_reason_in_title (test_app_integration.AppIntegrationTest) ... ok
+test_explain_mock_is_identity_mapping (test_app_integration.AppIntegrationTest) ... ok
+test_explain_returns_reason_verbatim_for_fallback_with_injection_title (test_app_integration.AppIntegrationTest)
+D5-V1 回归：fallback reason 内嵌了含 `依据: ` 的标题，不能被 rsplit 截断。 ... ok
+test_publish_injected_title_then_recommend_reason_not_truncated (test_app_integration.AppIntegrationTest)
+HTTP 级（函数级直调路由）：发布含 `依据: ` 的正常文本 -> 推荐首条 reason 完整。 ... ok
+test_publish_normal_adds_dynamic_candidate_bumps_version_clears_cache (test_app_integration.AppIntegrationTest) ... ok
+test_recommend_batch_equals_single_mixed_users_k (test_app_integration.AppIntegrationTest) ... ok
+test_recommend_candidates_are_uninteracted_and_reason_basis_real (test_app_integration.AppIntegrationTest) ... ok
+test_recommend_negative_k_is_400 (test_app_integration.AppIntegrationTest) ... ok
+test_short_text_still_400_before_audit (test_app_integration.AppIntegrationTest) ... ok
+test_stats_has_content_version (test_app_integration.AppIntegrationTest) ... ok
+test_all_200_fixed_sample_returns_seven_field_contract (test_audit.AuditContractTest)
+200 条固定样本（docs/schema.md 的 D2 前 200）全部满足 audit-result v1。 ... ok
+test_confidence_out_of_range_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_empty_response_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_evidence_span_mismatch_is_invalid_evidence (test_audit.AuditContractTest) ... ok
+test_invalid_evidence_not_substring_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_invalid_json_retries_three_times_then_degrades (test_audit.AuditContractTest) ... ok
+test_invalid_label_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_missing_field_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_mock_normal_ok (test_audit.AuditContractTest) ... ok
+test_retry_then_success_attempts_two (test_audit.AuditContractTest) ... ok
+test_success_first_attempt_attempts_one (test_audit.AuditContractTest) ... ok
+test_top_level_json_array_is_invalid_json (test_audit.AuditContractTest)
+残遗留 bug 回归：顶层 JSON 数组 [ {...} ] 不能被切片成对象当 ok。 ... ok
+test_top_level_json_array_with_prose_is_invalid_json (test_audit.AuditContractTest) ... ok
+test_transport_error_retries_then_degrades (test_audit.AuditContractTest) ... ok
+test_trigger_after_twelfth_char_evidence_covers_trigger (test_audit.AuditContractTest)
+F08 核心回归：触发词「微信」在第 12 字之后，证据必须覆盖它。 ... ok
+test_f05_first_step_matches_mean_gradient_not_sum (test_hparam.F05GradientScaleTest) ... ok
+test_f05_loss_history_is_per_epoch (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_and_bias_same_scale (test_hparam.F05GradientScaleTest) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (test_hparam.F05GradientScaleTest) ... ok
+test_f06_choose_k_fits_each_k_once (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_history_records_actual_iterations (test_hparam.F06FirstIterationTest) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (test_hparam.F06FirstIterationTest) ... ok
+test_cohen_kappa_known_small_example (test_hparam.LabelAgreementMethodTest) ... ok
+test_status_blocked_then_ready_in_temp_dir (test_hparam.LabelAgreementMethodTest)
+status() 的返回码用临时目录验证，不依赖仓库当前是否已有标注。 ... ok
+test_template_files_shape_and_labels (test_hparam.LabelAgreementMethodTest)
+空白存档（blank/）必须仍是 200 行、两列、label 全空； ... ok
+test_config_has_seeds_and_grids (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_curves_exist_and_match_n_iter (test_hparam.SearchArtifactsTest) ... ok
+test_kmeans_log_covers_all_k_and_seeds (test_hparam.SearchArtifactsTest) ... ok
+test_lr_curve_file_each_combo (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_covers_full_grid (test_hparam.SearchArtifactsTest) ... ok
+test_lr_log_has_required_columns (test_hparam.SearchArtifactsTest) ... ok
+test_selection_uses_sealed_test_once (test_hparam.SearchArtifactsTest) ... ok
+test_add_item_clears_old_cache_version (test_recommend_service.BatchCacheExplainTest) ... ok
+test_batch_enabled_uses_score_matrix_cache_for_unique_users (test_recommend_service.BatchCacheExplainTest) ... ok
+test_batch_mixed_users_and_k (test_recommend_service.BatchCacheExplainTest) ... ok
+test_cache_disabled_leaves_cache_empty (test_recommend_service.BatchCacheExplainTest) ... ok
+test_cache_hit_does_not_recompute (test_recommend_service.BatchCacheExplainTest) ... ok
+test_explain_calls_count (test_recommend_service.BatchCacheExplainTest) ... ok
+test_explain_calls_with_cache_disabled_every_time (test_recommend_service.BatchCacheExplainTest) ... ok
+test_four_switch_combinations_same_semantics (test_recommend_service.BatchCacheExplainTest) ... ok
+test_single_vs_batch_same_user_same_k (test_recommend_service.BatchCacheExplainTest) ... ok
+test_u0225_score_same_for_all_switch_combinations (test_recommend_service.BatchCacheExplainTest)
+回归：曾出现 batch False/True 时 u0225 的 i0051 score 3.9801 vs 3.9802（float32 行点积误差）。 ... ok
+test_mutating_hit_result_does_not_pollute_cache (test_recommend_service.CacheIsolationTest) ... ok
+test_mutating_miss_result_does_not_pollute_cache (test_recommend_service.CacheIsolationTest) ... ok
+test_returned_objects_are_not_shared (test_recommend_service.CacheIsolationTest) ... ok
+test_add_item_state_and_extension (test_recommend_service.DynamicFallbackTest) ... ok
+test_multiple_add_and_cache_invalidation (test_recommend_service.DynamicFallbackTest) ... ok
+test_new_item_fallback_fields_and_recompute (test_recommend_service.DynamicFallbackTest) ... ok
+test_new_item_visible_in_top10_for_all_users (test_recommend_service.DynamicFallbackTest) ... ok
+test_u0320_new_item_source_null (test_recommend_service.DynamicFallbackTest) ... ok
+test_all_users_no_interacted_candidate (test_recommend_service.F09CandidateFilterTest) ... ok
+test_candidates_are_uninteracted (test_recommend_service.F09CandidateFilterTest) ... ok
+test_order_membership_unchanged_for_three_users (test_recommend_service.F09CandidateFilterTest)
+N05 说明：只改顺序，top10 成员不变（第 10 名附近没有新的同分替换）。 ... ok
+test_order_regression_u0175_u0192_u0300 (test_recommend_service.F09CandidateFilterTest)
+N05 回归：修复前这三个用户的 4 位同分项未按 item_id 升序。 ... ok
+test_order_uses_rounded_score_then_item_id (test_recommend_service.F09CandidateFilterTest)
+N05：排序键必须是「返回给用户的 4 位 score」再 tie-break item_id。 ... ok
+test_original_f09_predicate_would_return_all_interacted (test_recommend_service.F09CandidateFilterTest)
+对照原版 app/main.py:79 的 `R[i,j] > 0`：u0001 的 10 条全是已交互（F09 症状）。 ... ok
+test_rank_helper_tie_break_item_id_asc (test_recommend_service.F09CandidateFilterTest) ... ok
+test_rank_helper_uses_rounded_score (test_recommend_service.F09CandidateFilterTest)
+N06-4：rank_candidates 与对外语义一致 —— 按 round(score,4) 排序。 ... ok
+test_returned_order_is_score_desc_then_item_id (test_recommend_service.F09CandidateFilterTest) ... ok
+test_u0001_fully_interacted_has_no_candidate (test_recommend_service.F09CandidateFilterTest)
+u0001 的 R 行 60/60 全交互 -> F09 修好后候选空 []（原版 F09 会给 10 条已交互）。 ... ok
+test_huge_k_returns_all_candidates (test_recommend_service.KArgumentTest) ... ok
+test_k_upper_bound_is_candidate_count (test_recommend_service.KArgumentTest) ... ok
+test_negative_k_raises (test_recommend_service.KArgumentTest) ... ok
+test_zero_k_returns_empty (test_recommend_service.KArgumentTest) ... ok
+test_all_users_top10_contribution_sum_within_1e6 (test_recommend_service.ReasonBasisTest)
+V1 验收：全部用户 top-10（3079 项）的 sum(contribution) 与 float(score) 差 ≤1e-6，0 违规。 ... ok
+test_g1_g2_paths_byte_identical_for_all_requests (test_recommend_service.ReasonBasisTest)
+same-semantic：cache/batch 四组合对同一请求的输出逐项（含 score/reason_basis）完全一致。 ... ok
+test_no_history_user_u0320_basis_is_null_source (test_recommend_service.ReasonBasisTest) ... ok
+test_reason_basis_recompute (test_recommend_service.ReasonBasisTest) ... ok
+test_reason_has_no_duplicated_punctuation_or_template (test_recommend_service.ReasonBasisTest)
+N04: itemknn(多/单) / fallback(有源/无源) / no-history 五类 reason 都是冻结格式且只有一个「。」。 ... ok
+test_u0025_matches_single_response_sample_except_reason_redaction (test_recommend_service.ReasonBasisTest)
+N04: 与 sample 的 item_id/score/reason_basis 一致；reason 必须等于冻结的 N04 新格式。 ... ok
+test_baseline_values_are_reproduced (test_recommendation.EvalArtifactsTest) ... ok
+test_comparison_three_columns_present (test_recommendation.EvalArtifactsTest) ... ok
+test_eval_summary_has_required_numbers (test_recommendation.EvalArtifactsTest) ... ok
+test_per_user_hits_recompute_p_at_10 (test_recommendation.EvalArtifactsTest) ... ok
+test_variants_include_required_controls (test_recommendation.EvalArtifactsTest) ... ok
+test_f07_distance_not_become_larger_case (test_recommendation.F07SocialTermDirectionTest)
+原版 bug 的典型值 0.20545 不允许再出现（fix 后）。 ... ok
+test_f07_two_user_distance_after_one_epoch_decreases (test_recommendation.F07SocialTermDirectionTest) ... ok
+test_holdout_index_sha_matches_day1 (test_recommendation.SplitReproductionTest) ... ok
+test_split_numbers_match_day1 (test_recommendation.SplitReproductionTest) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 0.849s
+
+OK

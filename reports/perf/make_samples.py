@@ -34,8 +34,9 @@ def build(d):
     n_u, n_i = len(d["users"]), len(d["items"])
     R = D.build_matrix(d["inter"], n_u, n_i)
     rec = RC.ItemKNN(topk=30).fit(R)
-    S = rec.score(R)
     S2 = masked_similarity(rec)
+    # N03/N04 对齐 RecommendService：float64 精确累加，reason 用 N04 冻结文案
+    S = R.astype(np.float64) @ S2.astype(np.float64)
     return R, rec, S, S2
 
 
@@ -55,8 +56,12 @@ def items_for_user(d, R, rec, S, S2, user_id, k=10, content_version=0):
             "contribution": float(S2[x, j]),
         } for x in ks]
         top = ks[0]
-        reason = ("你互动过的《%s》等 %d 条历史内容与它相似（最高相似度 %.4f），"
-                  "支持这条推荐。" % (d["items"][top]["title"], len(ks), float(S2[top, j])))
+        if len(ks) >= 2:
+            reason = ("你互动过的《%s》等 %d 条历史内容与《%s》相似（最高相似度 %.4f），因此为你推荐。"
+                      % (d["items"][top]["title"], len(ks), it["title"], float(S2[top, j])))
+        else:
+            reason = ("你互动过的《%s》与《%s》相似（相似度 %.4f），因此为你推荐。"
+                      % (d["items"][top]["title"], it["title"], float(S2[top, j])))
         out.append({
             "item_id": it["item_id"], "title": it["title"], "category": it["category"],
             "score": round(float(S[i, j]), 4), "reason": reason,
@@ -71,10 +76,10 @@ def main():
     uid = "u0025"  # requests.json measure_users 之一（候选 26 个，过滤 R==0 后可取 10）
     items = items_for_user(d, R, rec, S, S2, uid, 10, 0)
 
-    # 自检：每条 basis contribution 求和 ~= 未舍入 score（float32 求和误差 <=2e-6）
+    # 自检：每条 basis contribution 求和 ~= 未舍入 score（float64 精确累加，容差 1e-6）
     for it in items:
         j = next(x for x, row in enumerate(d["items"]) if row["item_id"] == it["item_id"])
-        assert abs(sum(b["contribution"] for b in it["reason_basis"]) - float(S[int(uid[1:]) - 1, j])) <= 2e-6
+        assert abs(sum(b["contribution"] for b in it["reason_basis"]) - float(S[int(uid[1:]) - 1, j])) <= 1e-6
         assert all(R[int(uid[1:]) - 1, j] == 0 for j in
                    [next(x for x, row in enumerate(d["items"]) if row["item_id"] == it["item_id"])])
     assert [x["score"] for x in items] == sorted([x["score"] for x in items], reverse=True)

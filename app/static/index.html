@@ -23,6 +23,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)
 .card .t{font-weight:600;margin-bottom:4px}
 .card .m{font-size:12px;color:var(--dim)}
 .card .r{font-size:13px;margin-top:8px;color:#cfd6e2;border-left:2px solid var(--acc);padding-left:8px}
+.card .b{font-size:11px;color:var(--dim);margin-top:6px;padding-left:8px;border-left:2px dashed var(--line);white-space:pre-wrap}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--dim);font-weight:600}
@@ -30,6 +31,8 @@ th{color:var(--dim);font-weight:600}
 .tag.normal{color:var(--ok);border-color:var(--ok)}
 .tag.ad{color:var(--warn);border-color:var(--warn)}
 .tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.degraded{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
 </style>
 </head>
@@ -62,25 +65,28 @@ th{color:var(--dim);font-weight:600}
     <div class="row" style="margin-bottom:12px">
       <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
       <button onclick="rec()">刷新推荐</button>
-      <span class="muted">每条推荐都附带可核验的理由</span>
+      <span class="muted">每条推荐都附带可核验的理由与 reason_basis</span>
     </div>
     <div class="cards" id="recs"></div>
   </section>
 
   <section>
     <h2>审核记录</h2>
-    <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th></tr></thead>
+    <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th><th>证据位置</th><th>状态</th><th>尝试</th><th>错误</th><th>发布</th></tr></thead>
     <tbody id="logs"></tbody></table>
   </section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
+const esc=s=>String(s===null||s===undefined?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
+async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model} · content_version ${s.content_version}`;}
 async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence} · 证据「${r.audit.evidence}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('');}
+function auditText(a){return `<span class="tag ${esc(a.label)}">${esc(a.label)}</span> 置信度 ${esc(a.confidence)} · 证据「${esc(a.evidence)}」 · evidence_span ${esc(JSON.stringify(a.evidence_span))} · <span class="tag ${esc(a.status)}">${esc(a.status)}</span> · attempts ${esc(a.attempts)} · error ${esc(a.error===null||a.error===undefined?'无':a.error)}`;}
+async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 ${auditText(r.audit)} · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();if(r.published)rec();}catch(e){alert(e.message);}}
+function fmtBasis(x){const bs=(x.reason_basis||[]).map(b=>{if(b.type==='itemknn_similarity')return `↳ ${esc(b.source_item_id)} ${esc(b.source_title||'')} · similarity ${esc(b.similarity)} · contribution ${esc(b.contribution)}`;if(b.type==='new_item_fallback')return `↳ 回退 ${esc(b.fallback_rule||'')} · fallback_score ${esc(b.fallback_score)}`;return `↳ ${esc(b.type||'')}`;}).join('<br>');return bs||'<span class="muted">（无 reason_basis）</span>';}
+async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)} · content_version ${esc(x.content_version)}</div><div class="r">${esc(x.reason)}</div><div class="b">${fmtBasis(x)}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${esc(e.message)}</div>`;}}
+async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${esc(x.text.slice(0,26))}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td class="muted">${esc(JSON.stringify(x.evidence_span))}</td><td><span class="tag ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.attempts)}</td><td class="muted">${esc(x.error===null||x.error===undefined?'':x.error)}</td><td>${(x.status==='ok'&&x.label==='normal')?'已发布':'已拦截'}</td></tr>`).join('');}
 stats();logs();setInterval(stats,15000);
 </script>
 </body>

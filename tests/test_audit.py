@@ -112,6 +112,25 @@ class AuditContractTest(unittest.TestCase):
         self.assertEqual(r["error"], "invalid_json")
         self.assertEqual(r["attempts"], 3)
 
+    def test_top_level_json_array_is_invalid_json(self):
+        """残遗留 bug 回归：顶层 JSON 数组 [ {...} ] 不能被切片成对象当 ok。"""
+        arr = json.dumps([{"label": "normal", "confidence": 0.5, "evidence": ""}],
+                         ensure_ascii=False)
+        r, n = self._scripted([arr] * 3)
+        assert_contract(self, r, "今天天气不错")
+        self.assertEqual(n, 3)
+        self.assertEqual((r["status"], r["error"], r["attempts"]),
+                         ("degraded", "invalid_json", 3))
+
+    def test_top_level_json_array_with_prose_is_invalid_json(self):
+        arr = "结果如下：[" + json.dumps({"label": "normal", "confidence": 0.5,
+                                           "evidence": ""}, ensure_ascii=False) + "]"
+        r, n = self._scripted([arr] * 3)
+        assert_contract(self, r, "今天天气不错")
+        self.assertEqual(n, 3)
+        self.assertEqual((r["status"], r["error"], r["attempts"]),
+                         ("degraded", "invalid_json", 3))
+
     def test_invalid_label_retries_then_degrades(self):
         bad = json.dumps({"label": "spam", "confidence": 0.5, "evidence": "微信"},
                          ensure_ascii=False)

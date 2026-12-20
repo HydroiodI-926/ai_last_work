@@ -1,0 +1,109 @@
+{
+  "schema": "day-04-bench-summary/v1",
+  "variant": "day4-opt-on",
+  "started_at": "2026-12-19T20:10:42+08:00",
+  "finished_at": "2026-12-19T20:10:46+08:00",
+  "command": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe scripts\\bench_recommend.py --requests reports\\perf\\requests.json --base-url http://127.0.0.1:8000 --concurrency 1 --warmup 20 --n 240 --repeat 1 --variant day4-opt-on --out reports\\perf\\sanity\\day4-opt-on",
+  "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B",
+  "environment": {
+    "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "python_version": "3.9.9",
+    "sys_platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "2.0.2"
+  },
+  "requests_file": "E:\\pyproject\\ai_last_work\\ai_last_work-B\\reports\\perf\\requests.json",
+  "requests_sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_expected": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_match": true,
+  "request_count": 240,
+  "warmup_count": 20,
+  "n": 240,
+  "warmup": 20,
+  "repeat": 1,
+  "concurrency_levels": [
+    1
+  ],
+  "levels": [
+    {
+      "n": 240,
+      "n_success": 240,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 240,
+        "min": 7.905,
+        "mean": 14.381,
+        "p50": 11.473,
+        "p90": 28.618,
+        "p95": 31.639,
+        "p99": 35.849,
+        "max": 39.353
+      },
+      "server_total_ms": {
+        "n": 240,
+        "min": 0.153,
+        "mean": 1.586,
+        "p50": 1.367,
+        "p90": 2.851,
+        "p95": 3.586,
+        "p99": 4.65,
+        "max": 5.129
+      },
+      "client_total_ms_cold": {
+        "n": 40,
+        "min": 9.773,
+        "mean": 17.54,
+        "p50": 12.988,
+        "p90": 31.423,
+        "p95": 32.872,
+        "p99": 38.562,
+        "max": 39.353
+      },
+      "client_total_ms_hot": {
+        "n": 200,
+        "min": 7.905,
+        "mean": 13.749,
+        "p50": 11.282,
+        "p90": 25.476,
+        "p95": 30.969,
+        "p99": 35.334,
+        "max": 36.139
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.01,
+        "stage_score_ms": 0.083,
+        "stage_rank_ms": 0.208,
+        "stage_reason_ms": 1.488,
+        "stage_serialize_ms": 2.176,
+        "stage_other_ms": 0.286
+      },
+      "cache_hit_count": 200,
+      "cache_hit_count_all": 200,
+      "explain_calls_sum": 373,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 1,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "reports\\perf\\sanity\\day4-opt-on\\c1_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 7.905,
+            "mean": 14.381,
+            "p50": 11.473,
+            "p90": 28.618,
+            "p95": 31.639,
+            "p99": 35.849,
+            "max": 39.353
+          }
+        }
+      ]
+    }
+  ],
+  "total_n": 240,
+  "total_errors": 0
+}

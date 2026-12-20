@@ -137,6 +137,27 @@ def _validate_candidate(text, obj):
     return None, (label, confidence, evidence, span)
 
 
+def _parse_json_reply(raw):
+    """把 chat 文本解析为 JSON；顶层为数组时原样返回 list，再由 _validate_candidate 判 invalid_json。
+
+    先尝试整段 json.loads；失败才在文本中找最外层 JSON 片段（兼容代码块/前后缀）。
+    不能先用 s.index("{")..rindex("}") 切片（顶层数组 [ {...} ] 会被切成对象 → 旧 bug）。
+    """
+    s = str(raw).strip()
+    try:
+        return json.loads(s)
+    except (ValueError, json.JSONDecodeError):
+        pass
+    starts = [p for p in (s.find("{"), s.find("[")) if p >= 0]
+    if not starts:
+        raise ValueError("no JSON found")
+    start = min(starts)
+    end = (s.rfind("]") if s[start] == "[" else s.rfind("}")) + 1
+    if end <= start:
+        raise ValueError("unbalanced JSON")
+    return json.loads(s[start:end])
+
+
 class LLMClient:
     def __init__(self, backend=None, base_url=None, model=None, api_key=None):
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
@@ -165,8 +186,12 @@ class LLMClient:
         system = messages[0]["content"] if messages else ""
         text = messages[-1]["content"]
         if "解释生成器" in system:
-            m = re.search(r"依据: (.+)$", text)
-            return f"因为你关注{m.group(1) if m else '相关内容'}，所以为你推荐。"
+            # N04/N06-5/N06-6/D5-V1：mock 下 explain 是恒等映射，且**不应从 messages 里解析**。
+            # 历史坑：`re.search(r"依据: (.+)$")` 遇换行返回空串（N06-5）；取第一个 `依据: `
+            # 会被标题注入（N06-6）；改取最后一个 `依据: ` 又会截断「依据句本身含 `依据: `」
+            # 的真实依据（D5-V1，fallback reason 里嵌了含 `依据: ` 的标题）。
+            # 结论：explain() 直接把入参 reason 交给这里，不再猜模板。
+            return text.strip()
         label = "ad" if re.search(r"微信|代写|刷单|返利|代理", text) else \
                 "abuse" if re.search(r"脑子|笑死|滚|丢人|配", text) else \
                 "privacy" if re.search(r"身份证|手机号|住址|钥匙", text) else "normal"
@@ -197,8 +222,7 @@ class LLMClient:
                 last_error = "empty_response"
                 continue
             try:
-                s = str(raw)
-                obj = json.loads(s[s.index("{"): s.rindex("}") + 1])
+                obj = _parse_json_reply(raw)
             except (ValueError, json.JSONDecodeError):
                 last_error = "invalid_json"
                 continue
@@ -233,9 +257,14 @@ class LLMClient:
 
     def explain(self, user_id, item_title, reason):
         """把推荐依据改写成一句面向用户的解释。"""
+        # mock 的语义就是「不做改写」：直接返回入参 reason，最诚实，也彻底消除注入面
+        # （不再从 messages 里提取任何东西）。真实后端仍走 chat() 改写路径。
+        if self.backend == "mock":
+            return (reason or "").strip()
         raw = self.chat([
-            {"role": "system", "content": "你是推荐系统解释生成器, 用一句中文说明推荐理由, "
-                                          "不超过 40 字, 不要编造事实。"},
+            {"role": "system", "content": "你是推荐系统解释生成器。依据已完整给出，请只做通顺改写："
+                                          "保留所有书名号内容与数字，不要添加『因为…所以』等重复结构，"
+                                          "不要新增依据里没有的事实，输出一句中文、不超过 60 字、以句号结尾。"},
             {"role": "user", "content": f"用户 {user_id} 被推荐《{item_title}》, 依据: {reason}"},
         ], max_tokens=64)
         return raw.strip().strip('"')
