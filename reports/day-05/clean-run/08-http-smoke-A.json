@@ -1,0 +1,339 @@
+{
+  "schema": "day-05-clean-http-smoke/v1",
+  "repo": "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-uWNAqB\\day5clean\\A",
+  "port": 8010,
+  "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+  "llm_backend": "mock",
+  "started_at": "2026-12-20T17:33:21",
+  "app_log": "E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\day-05\\clean-run\\08-http-smoke-A.json.app.log",
+  "steps": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/login",
+      "status": 200,
+      "elapsed_ms": 3.648,
+      "headers": {},
+      "body": {
+        "user_id": "u0025",
+        "name": "用户0025"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/login",
+      "status": 404,
+      "elapsed_ms": 20.754,
+      "headers": {},
+      "body": {
+        "detail": "user not found"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8010/api/stats",
+      "status": 200,
+      "elapsed_ms": 2.588,
+      "headers": {},
+      "body": {
+        "users": 320,
+        "items": 60,
+        "interactions": 5290,
+        "llm_backend": "mock",
+        "llm_model": "Qwen2.5-7B-Instruct",
+        "warm_sec": 0.0,
+        "cache_size": 0
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8010/api/recommend?user_id=u0025&k=10",
+      "status": 200,
+      "elapsed_ms": 2.867,
+      "headers": {},
+      "body": [
+        {
+          "item_id": "i0055",
+          "title": "内容55",
+          "category": "讲座信息",
+          "score": 18.7378,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0035",
+          "title": "内容35",
+          "category": "讲座信息",
+          "score": 16.5118,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0006",
+          "title": "内容6",
+          "category": "课程资料",
+          "score": 16.0261,
+          "reason": "因为你关注与你关注方向相近的《课程资料》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0015",
+          "title": "内容15",
+          "category": "讲座信息",
+          "score": 15.9615,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0005",
+          "title": "内容5",
+          "category": "讲座信息",
+          "score": 15.8828,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0010",
+          "title": "内容10",
+          "category": "讲座信息",
+          "score": 15.8161,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0045",
+          "title": "内容45",
+          "category": "讲座信息",
+          "score": 15.7152,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0050",
+          "title": "内容50",
+          "category": "讲座信息",
+          "score": 15.5999,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0060",
+          "title": "内容60",
+          "category": "讲座信息",
+          "score": 15.5947,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0030",
+          "title": "内容30",
+          "category": "讲座信息",
+          "score": 15.5684,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/publish",
+      "status": 200,
+      "elapsed_ms": 2.316,
+      "headers": {},
+      "body": {
+        "audit": {
+          "label": "normal",
+          "confidence": 0.62,
+          "evidence": "",
+          "evidence_span": null,
+          "status": "ok",
+          "attempts": 1,
+          "error": null
+        },
+        "published": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/publish",
+      "status": 200,
+      "elapsed_ms": 3.123,
+      "headers": {},
+      "body": {
+        "audit": {
+          "label": "ad",
+          "confidence": 0.62,
+          "evidence": "校园代写作业加微信",
+          "evidence_span": [
+            0,
+            9
+          ],
+          "status": "ok",
+          "attempts": 1,
+          "error": null
+        },
+        "published": false
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/publish",
+      "status": 400,
+      "elapsed_ms": 2.742,
+      "headers": {},
+      "body": {
+        "detail": "text too short"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8010/api/recommend?user_id=u0025&k=10",
+      "status": 200,
+      "elapsed_ms": 2.116,
+      "headers": {},
+      "body": [
+        {
+          "item_id": "i0055",
+          "title": "内容55",
+          "category": "讲座信息",
+          "score": 18.7378,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0035",
+          "title": "内容35",
+          "category": "讲座信息",
+          "score": 16.5118,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0006",
+          "title": "内容6",
+          "category": "课程资料",
+          "score": 16.0261,
+          "reason": "因为你关注与你关注方向相近的《课程资料》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0015",
+          "title": "内容15",
+          "category": "讲座信息",
+          "score": 15.9615,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0005",
+          "title": "内容5",
+          "category": "讲座信息",
+          "score": 15.8828,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0010",
+          "title": "内容10",
+          "category": "讲座信息",
+          "score": 15.8161,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0045",
+          "title": "内容45",
+          "category": "讲座信息",
+          "score": 15.7152,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0050",
+          "title": "内容50",
+          "category": "讲座信息",
+          "score": 15.5999,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0060",
+          "title": "内容60",
+          "category": "讲座信息",
+          "score": 15.5947,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        },
+        {
+          "item_id": "i0030",
+          "title": "内容30",
+          "category": "讲座信息",
+          "score": 15.5684,
+          "reason": "因为你关注与你关注方向相近的《讲座信息》内容，所以为你推荐。"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8010/api/audit?limit=20",
+      "status": 200,
+      "elapsed_ms": 1.938,
+      "headers": {},
+      "body": [
+        {
+          "text": "今晚图书馆三楼自习，有人一起吗",
+          "label": "normal",
+          "confidence": 0.62,
+          "evidence": "",
+          "evidence_span": null,
+          "status": "ok",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "text": "校园代写作业加微信，一篇五十元",
+          "label": "ad",
+          "confidence": 0.62,
+          "evidence": "校园代写作业加微信",
+          "evidence_span": [
+            0,
+            9
+          ],
+          "status": "ok",
+          "attempts": 1,
+          "error": null
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8010/api/stats",
+      "status": 200,
+      "elapsed_ms": 1.769,
+      "headers": {},
+      "body": {
+        "users": 320,
+        "items": 60,
+        "interactions": 5290,
+        "llm_backend": "mock",
+        "llm_model": "Qwen2.5-7B-Instruct",
+        "warm_sec": 0.0,
+        "cache_size": 1
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8010/api/recommend/batch",
+      "status": 404,
+      "elapsed_ms": 1.531,
+      "headers": {},
+      "body": {
+        "detail": "Not Found"
+      }
+    }
+  ],
+  "checks": {
+    "login_ok_200": true,
+    "login_unknown_404": true,
+    "publish_normal_200": true,
+    "publish_normal_published_true": true,
+    "publish_blocked_200": true,
+    "publish_blocked_published_false": true,
+    "publish_too_short_400": true,
+    "recommend_200": true,
+    "recommend_count": 10,
+    "recommend_items_have_reason_basis": false,
+    "recommend_items_have_content_version": false,
+    "audit_200": true,
+    "audit_records": 2,
+    "stats_content_version": null,
+    "batch_status": 404,
+    "recommend_after_equals_before": true,
+    "reasons_total": 10,
+    "reason_no_duplicated_punct": true,
+    "reason_single_period": true,
+    "reason_has_target_title": false,
+    "reason_has_no_generic_category_phrase": false
+  },
+  "finished_at": "2026-12-20T17:33:23"
+}

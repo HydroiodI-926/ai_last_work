@@ -1,0 +1,1 @@
+﻿users=320 items=60 social=971 interactions=5290 texts=900

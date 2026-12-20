@@ -1,0 +1,362 @@
+{
+  "schema": "day-04-bench-summary/v1",
+  "variant": "day4-opt-off",
+  "generated_by": "reports/day-04/sampling/run_sampling.py",
+  "generated_at": "2026-12-20T17:59:09+08:00",
+  "source_files": [
+    "reports/perf/raw/day4-opt-off/c1_r1.jsonl",
+    "reports/perf/raw/day4-opt-off/c1_r2.jsonl",
+    "reports/perf/raw/day4-opt-off/c1_r3.jsonl",
+    "reports/perf/raw/day4-opt-off/c4_r1.jsonl",
+    "reports/perf/raw/day4-opt-off/c4_r2.jsonl",
+    "reports/perf/raw/day4-opt-off/c4_r3.jsonl",
+    "reports/perf/raw/day4-opt-off/c8_r1.jsonl",
+    "reports/perf/raw/day4-opt-off/c8_r2.jsonl",
+    "reports/perf/raw/day4-opt-off/c8_r3.jsonl"
+  ],
+  "request_count": 240,
+  "warmup_count": 20,
+  "repeat": 3,
+  "concurrency_levels": [
+    1,
+    4,
+    8
+  ],
+  "levels": [
+    {
+      "n": 720,
+      "n_success": 720,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 720,
+        "min": 2.895,
+        "mean": 7.65,
+        "p50": 4.085,
+        "p90": 20.296,
+        "p95": 26.275,
+        "p99": 29.304,
+        "max": 31.432
+      },
+      "server_total_ms": {
+        "n": 720,
+        "min": 0.402,
+        "mean": 1.011,
+        "p50": 0.964,
+        "p90": 1.425,
+        "p95": 1.573,
+        "p99": 1.886,
+        "max": 3.233
+      },
+      "client_total_ms_cold": {
+        "n": 120,
+        "min": 3.203,
+        "mean": 7.882,
+        "p50": 4.228,
+        "p90": 21.76,
+        "p95": 26.325,
+        "p99": 29.438,
+        "max": 31.432
+      },
+      "client_total_ms_hot": {
+        "n": 600,
+        "min": 2.895,
+        "mean": 7.603,
+        "p50": 4.069,
+        "p90": 20.196,
+        "p95": 26.126,
+        "p99": 28.971,
+        "max": 31.05
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.0,
+        "stage_score_ms": 0.602,
+        "stage_rank_ms": 0.084,
+        "stage_reason_ms": 0.415,
+        "stage_serialize_ms": 0.462,
+        "stage_other_ms": 0.084
+      },
+      "cache_hit_count": 0,
+      "cache_hit_count_all": 0,
+      "explain_calls_sum": 6714,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 1,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "reports/perf/raw/day4-opt-off/c1_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 3.0,
+            "mean": 7.737,
+            "p50": 4.55,
+            "p90": 19.591,
+            "p95": 25.268,
+            "p99": 28.935,
+            "max": 31.432
+          }
+        },
+        {
+          "repeat": 2,
+          "file": "reports/perf/raw/day4-opt-off/c1_r2.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 2.895,
+            "mean": 7.425,
+            "p50": 3.967,
+            "p90": 21.76,
+            "p95": 27.142,
+            "p99": 29.592,
+            "max": 30.64
+          }
+        },
+        {
+          "repeat": 3,
+          "file": "reports/perf/raw/day4-opt-off/c1_r3.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 3.089,
+            "mean": 7.788,
+            "p50": 3.956,
+            "p90": 20.224,
+            "p95": 25.334,
+            "p99": 27.783,
+            "max": 30.075
+          }
+        }
+      ]
+    },
+    {
+      "n": 720,
+      "n_success": 720,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 720,
+        "min": 2.828,
+        "mean": 15.701,
+        "p50": 13.337,
+        "p90": 28.782,
+        "p95": 32.469,
+        "p99": 38.358,
+        "max": 42.319
+      },
+      "server_total_ms": {
+        "n": 720,
+        "min": 0.427,
+        "mean": 4.71,
+        "p50": 4.05,
+        "p90": 9.215,
+        "p95": 11.244,
+        "p99": 13.932,
+        "max": 18.352
+      },
+      "client_total_ms_cold": {
+        "n": 120,
+        "min": 3.172,
+        "mean": 15.437,
+        "p50": 13.286,
+        "p90": 23.753,
+        "p95": 32.302,
+        "p99": 35.377,
+        "max": 35.87
+      },
+      "client_total_ms_hot": {
+        "n": 600,
+        "min": 2.828,
+        "mean": 15.753,
+        "p50": 13.337,
+        "p90": 29.422,
+        "p95": 32.469,
+        "p99": 38.397,
+        "max": 42.319
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.0,
+        "stage_score_ms": 10.305,
+        "stage_rank_ms": 0.102,
+        "stage_reason_ms": 0.528,
+        "stage_serialize_ms": 0.565,
+        "stage_other_ms": 0.11
+      },
+      "cache_hit_count": 0,
+      "cache_hit_count_all": 0,
+      "explain_calls_sum": 6714,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 4,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "reports/perf/raw/day4-opt-off/c4_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 2.828,
+            "mean": 13.059,
+            "p50": 10.553,
+            "p90": 26.68,
+            "p95": 30.168,
+            "p99": 34.144,
+            "max": 35.385
+          }
+        },
+        {
+          "repeat": 2,
+          "file": "reports/perf/raw/day4-opt-off/c4_r2.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 4.537,
+            "mean": 20.476,
+            "p50": 19.28,
+            "p90": 30.7,
+            "p95": 37.334,
+            "p99": 40.795,
+            "max": 42.319
+          }
+        },
+        {
+          "repeat": 3,
+          "file": "reports/perf/raw/day4-opt-off/c4_r3.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 3.418,
+            "mean": 13.568,
+            "p50": 11.636,
+            "p90": 27.176,
+            "p95": 31.529,
+            "p99": 35.682,
+            "max": 36.508
+          }
+        }
+      ]
+    },
+    {
+      "n": 720,
+      "n_success": 720,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 720,
+        "min": 4.837,
+        "mean": 26.259,
+        "p50": 24.847,
+        "p90": 38.327,
+        "p95": 42.721,
+        "p99": 48.781,
+        "max": 52.305
+      },
+      "server_total_ms": {
+        "n": 720,
+        "min": 0.742,
+        "mean": 6.54,
+        "p50": 6.197,
+        "p90": 11.543,
+        "p95": 12.741,
+        "p99": 15.723,
+        "max": 20.742
+      },
+      "client_total_ms_cold": {
+        "n": 120,
+        "min": 4.837,
+        "mean": 24.692,
+        "p50": 23.381,
+        "p90": 36.649,
+        "p95": 40.463,
+        "p99": 46.679,
+        "max": 47.347
+      },
+      "client_total_ms_hot": {
+        "n": 600,
+        "min": 10.408,
+        "mean": 26.573,
+        "p50": 25.15,
+        "p90": 38.626,
+        "p95": 42.78,
+        "p99": 48.89,
+        "max": 52.305
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.0,
+        "stage_score_ms": 12.2,
+        "stage_rank_ms": 0.083,
+        "stage_reason_ms": 0.461,
+        "stage_serialize_ms": 0.52,
+        "stage_other_ms": 0.08
+      },
+      "cache_hit_count": 0,
+      "cache_hit_count_all": 0,
+      "explain_calls_sum": 6714,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 8,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "reports/perf/raw/day4-opt-off/c8_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 4.837,
+            "mean": 25.548,
+            "p50": 24.379,
+            "p90": 36.937,
+            "p95": 41.971,
+            "p99": 48.956,
+            "max": 49.658
+          }
+        },
+        {
+          "repeat": 2,
+          "file": "reports/perf/raw/day4-opt-off/c8_r2.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 10.408,
+            "mean": 26.762,
+            "p50": 24.858,
+            "p90": 40.759,
+            "p95": 43.788,
+            "p99": 48.822,
+            "max": 52.305
+          }
+        },
+        {
+          "repeat": 3,
+          "file": "reports/perf/raw/day4-opt-off/c8_r3.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 13.196,
+            "mean": 26.468,
+            "p50": 25.017,
+            "p90": 37.39,
+            "p95": 41.359,
+            "p99": 47.272,
+            "max": 49.414
+          }
+        }
+      ]
+    }
+  ],
+  "total_n": 2160,
+  "total_errors": 0
+}

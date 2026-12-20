@@ -1,0 +1,28 @@
+{
+  "schema": "day-04-raw-readme/v1",
+  "generated_at": "2026-12-20T17:59:10+08:00",
+  "round": "round5 = N05 rounded sort + N06 guards + N04 reasons + float64 scoring (service sha f00ee836...); ONLY valid round on disk",
+  "sampling_window": "2026-12-20 17:58:08 -> 17:59:09 +08:00 (18 runs, orchestrator 62.1s)",
+  "contents": {
+    "day4-opt-off": "G1 cache off (REC_CACHE_ENABLED=0 REC_BATCH_ENABLED=0)",
+    "day4-opt-on": "G2 cache on (=1/=1)",
+    "files": "18 x c<level>_r<rep>.jsonl = 240 lines each, total 4320",
+    "summary.json": "per variant: levels n=720 (3 reps), client/server/stage stats, cold vs hit",
+    "run-metadata.json": "python/numpy/platform/env/18 runs+app_pid/commands/times/requests sha/service sha",
+    "self_check.json": "18 files / 4320 lines / HTTP 200 / error0 / cache semantics / explain / same_semantic = PASS",
+    "same_semantic.json": "G1 vs G2 response_sha256: 240/240 match",
+    "server_logs/": "per-run server stage jsonl + app log",
+    "superseded_attempt.json": "round1, round2, round3, round4 = VOID (details inside)",
+    "_prev_round4_snapshot.json": "round4 per-request sha + files/summaries kept for void record",
+    "_prev_round3_snapshot.json": "round3 snapshot (older void record)",
+    "_prev_float32_snapshot.json": "round2 snapshot (float32, void)"
+  },
+  "payload_equivalence_vs_round4": {
+    "n_request_ids": 240,
+    "same": 240,
+    "changed": 0,
+    "changed_ids": [],
+    "conclusion": "N05 reorders ties only for u0175/u0192/u0300, none of which is a measure user; payload bytes therefore identical, only timing fields differ"
+  },
+  "do_not_use": "round1/2/3/4 numbers; do not mix timings across rounds"
+}
