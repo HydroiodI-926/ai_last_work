@@ -15,6 +15,7 @@
     （与 ItemKNN.score() 同一掩码，见 reports/perf/make_samples.py:21-30）；
   * 动态新内容走 new_item_fallback —— 规则名 new_item_priority（见 FALLBACK_RULE 与报告）。
 """
+import copy
 import time
 
 import numpy as np
@@ -41,9 +42,13 @@ def masked_similarity(rec):
 
 
 def rank_candidates(score_row, r_row, item_ids, k=DEFAULT_K):
-    """在 R[i,j]==0 的候选中，按 (score 降序, item_id 升序) 取前 k 的列下标。"""
+    """在 R[i,j]==0 的候选中，按 (round(score,4) 降序, item_id 升序) 取前 k 的列下标。
+
+    与 `docs/api.md:181` 的冻结契约字面一致：返回的 score 是 `round(...,4)`，
+    因此排序键也用 round 后的值；未舍入值只在 round 后相等时才退化为 item_id 比较。
+    """
     idx = [j for j in range(len(item_ids)) if r_row[j] == 0]
-    idx.sort(key=lambda j: (-float(score_row[j]), item_ids[j]))
+    idx.sort(key=lambda j: (-round(float(score_row[j]), 4), item_ids[j]))
     return idx[:max(0, int(k))]
 
 
@@ -200,6 +205,10 @@ class RecommendService:
         if i < 0 or i >= self.R.shape[0]:
             raise ValueError("unknown user_id: %r" % (user_id,))
         k = int(k)
+        # N06-1: k 必须 >= 0。原实现直接把 k 传给 cand[:k]，
+        # k=-1 会被 Python 负数切片解释为「去掉末尾 1 个」而返回错误条数（实测 25 条）。
+        if k < 0:
+            raise ValueError("k must be >= 0")
 
         cache_hit = False
         cache_ms = 0.0
@@ -214,7 +223,10 @@ class RecommendService:
                     timing.update({"cache_ms": round(cache_ms, 3), "score_ms": 0.0,
                                    "rank_ms": 0.0, "reason_ms": 0.0, "explain_calls": 0,
                                    "cache_hit": True, "content_version": self.content_version})
-                return hit
+                # N06-2: 缓存里存的是可变的 list[dict]（reason_basis 还是嵌套结构），
+                # 直接返回会让调用方改到缓存本体（实测把 score 改成 -999 会被持久化）。
+                # 命中时返回深拷贝，保证「调用方改返回值不影响缓存」。
+                return copy.deepcopy(hit)
 
         # score stage (float64 exact accumulation; also yields S2 used by reason_basis)
         ts = time.perf_counter()
@@ -229,7 +241,10 @@ class RecommendService:
         # effective scores: base rows use raw score; dynamic items use fallback_score
         eff = [float(Srow[j]) if j < self._n_base else float(fs) for j in range(n_now)]
         cand = [j for j in range(n_now) if self.R[i, j] == 0]
-        cand.sort(key=lambda j: (-eff[j], self.items[j]["item_id"]))
+        # 排序键 = 返回给用户的 4 位 score（docs/api.md:181「同分按 item_id 升序」；
+        # score 在同一契约里定义为 round(float(S[i,j]),4)）。若用未舍入 float64 排序，
+        # 会出现「返回的 4 位 score 相同却没按 item_id 升序」（N05：u0175/u0192/u0300）。
+        cand.sort(key=lambda j: (-round(eff[j], 4), self.items[j]["item_id"]))
         top = cand[:k]
         rank_ms = (time.perf_counter() - tr) * 1000.0
 
@@ -267,7 +282,9 @@ class RecommendService:
 
         if self.cache_enabled:
             tc = time.perf_counter()
-            self.cache[ckey] = out
+            # N06-2: 存快照而不是 out 本身；否则 miss 时返回的 out 与缓存是同一对象，
+            # 调用方改返回值仍会污染缓存（命中时的 deepcopy 只挡住了第二条路径）。
+            self.cache[ckey] = copy.deepcopy(out)
             cache_ms += (time.perf_counter() - tc) * 1000.0
 
         if timing is not None:

@@ -112,6 +112,131 @@ class F09CandidateFilterTest(unittest.TestCase):
             for j in rank_candidates(S[i], R[i], ids, 10):
                 self.assertEqual(R[i, j], 0)
 
+    def test_order_uses_rounded_score_then_item_id(self):
+        """N05：排序键必须是「返回给用户的 4 位 score」再 tie-break item_id。
+
+        `docs/api.md:181` 冻结「按 score 降序，同分按 item_id 升序」，而同文档把 score 定义为
+        `round(float(S[i,j]),4)`。若用未舍入 float64 排序，会出现「4 位 score 相同却没按 item_id 升序」。
+        修复前有 3 个用户违规：u0175 / u0192 / u0300。
+        """
+        d, R, _, _, _ = _base()
+        svc = _new_service()
+        bad = []
+        for i in range(R.shape[0]):
+            uid = "u%04d" % (i + 1)
+            out = svc.recommend(uid, 10)
+            keys = [(-x["score"], x["item_id"]) for x in out]
+            if keys != sorted(keys):
+                bad.append((uid, [k for k in keys]))
+        self.assertEqual(bad, [], "320 用户 top10 中排序违规：%r" % (bad[:5],))
+
+    def test_order_regression_u0175_u0192_u0300(self):
+        """N05 回归：修复前这三个用户的 4 位同分项未按 item_id 升序。
+
+        修复前（未舍入 float64 排序）：
+          u0175: i0029(7.350748→7.3507) 在 i0018(7.350733→7.3507) 之前
+          u0192: i0059(6.065322→6.0653) 在 i0049(6.065318→6.0653) 之前
+          u0300: i0028(2.652633→2.6526) 在 i0013(2.652594→2.6526) 之前
+        修复后：同分项按 item_id 升序（i0018 在 i0029 前、i0049 在 i0059 前、i0013 在 i0028 前）。
+        """
+        svc = _new_service()
+        expect_before = {
+            "u0175": ("i0029", "i0018"),
+            "u0192": ("i0059", "i0049"),
+            "u0300": ("i0028", "i0013"),
+        }
+        for uid, (first, second) in expect_before.items():
+            out = svc.recommend(uid, 10)
+            ids = [x["item_id"] for x in out]
+            self.assertIn(first, ids)
+            self.assertIn(second, ids)
+            # 两者 score 的 4 位值相同
+            s = {x["item_id"]: x["score"] for x in out}
+            self.assertEqual(s[first], s[second])
+            # 修复后：item_id 小的在前
+            self.assertLess(ids.index(second), ids.index(first),
+                            "%s: %s 应在 %s 前（N05）" % (uid, second, first))
+            keys = [(-x["score"], x["item_id"]) for x in out]
+            self.assertEqual(keys, sorted(keys))
+
+    def test_order_membership_unchanged_for_three_users(self):
+        """N05 说明：只改顺序，top10 成员不变（第 10 名附近没有新的同分替换）。"""
+        d, R, _, S, _ = _base()
+        ids = [it["item_id"] for it in d["items"]]
+        for uid in ("u0175", "u0192", "u0300"):
+            i = int(uid[1:]) - 1
+            cand = [j for j in range(len(ids)) if R[i, j] == 0]
+            old = [ids[j] for j in sorted(cand, key=lambda j: (-float(S[i, j]), ids[j]))[:10]]
+            new = [x["item_id"] for x in _new_service().recommend(uid, 10)]
+            self.assertEqual(set(old), set(new), "%s: 成员发生变化" % uid)
+
+    def test_rank_helper_uses_rounded_score(self):
+        """N06-4：rank_candidates 与对外语义一致 —— 按 round(score,4) 排序。"""
+        ids = ["i0001", "i0002"]
+        # 未舍入 1.00004 > 1.00003，但 round(...,4) 都是 1.0 -> 必须按 item_id 升序
+        score = np.array([1.00004, 1.00003])
+        r = np.zeros(2, dtype=np.float32)
+        got = [ids[j] for j in rank_candidates(score, r, ids, 2)]
+        self.assertEqual(got, ["i0001", "i0002"])
+
+
+class KArgumentTest(unittest.TestCase):
+    """N06-1：k 的边界。原实现 k=-1 会因 Python 负数切片返回错误条数（实测 25 条）。"""
+
+    def test_negative_k_raises(self):
+        svc = _new_service()
+        with self.assertRaises(ValueError):
+            svc.recommend("u0025", -1)
+
+    def test_zero_k_returns_empty(self):
+        self.assertEqual(_new_service().recommend("u0025", 0), [])
+
+    def test_huge_k_returns_all_candidates(self):
+        d, R, _, _, _ = _base()
+        i = 24  # u0025
+        n_cand = int((R[i] == 0).sum())
+        out = _new_service().recommend("u0025", 1000)
+        self.assertEqual(len(out), n_cand)
+        self.assertGreater(len(out), 10)
+
+    def test_k_upper_bound_is_candidate_count(self):
+        d, R, _, _, _ = _base()
+        i = 24
+        n_cand = int((R[i] == 0).sum())
+        self.assertEqual(len(_new_service().recommend("u0025", n_cand)), n_cand)
+
+
+class CacheIsolationTest(unittest.TestCase):
+    """N06-2：缓存不能把可变对象直接交给调用方（改返回值不能污染缓存）。"""
+
+    def test_mutating_miss_result_does_not_pollute_cache(self):
+        svc = _new_service()
+        out = svc.recommend("u0025", 5)          # miss，返回新构造的 list
+        baseline_score = out[0]["score"]
+        out[0]["score"] = -999
+        out[0]["item_id"] = "HACK"
+        out[0]["reason_basis"][0]["contribution"] = -1
+        again = svc.recommend("u0025", 5)        # hit
+        self.assertEqual(again[0]["score"], baseline_score)
+        self.assertNotEqual(again[0]["item_id"], "HACK")
+        self.assertGreater(again[0]["reason_basis"][0]["contribution"], 0)
+
+    def test_mutating_hit_result_does_not_pollute_cache(self):
+        svc = _new_service()
+        svc.recommend("u0025", 5)
+        hit = svc.recommend("u0025", 5)
+        baseline = hit[0]["score"]
+        hit[0]["score"] = -777
+        self.assertEqual(svc.recommend("u0025", 5)[0]["score"], baseline)
+
+    def test_returned_objects_are_not_shared(self):
+        svc = _new_service()
+        a = svc.recommend("u0033", 5)
+        b = svc.recommend("u0033", 5)
+        self.assertIsNot(a, b)
+        self.assertIsNot(a[0], b[0])
+        self.assertEqual(a, b)                   # 内容仍相等
+
 
 class ReasonBasisTest(unittest.TestCase):
 
