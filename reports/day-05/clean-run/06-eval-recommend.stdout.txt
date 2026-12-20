@@ -1,0 +1,10 @@
+﻿eval_recommend: split train=4320 test=970 users_with_test=317 cold=20 cold17=17
+  baseline itemknn   p@10=0.215312 recall@10=0.7103 cold20=0.0450 cold17=0.0529
+  baseline mf        p@10=0.178125 recall@10=0.5876 cold20=0.0200 cold17=0.0235
+  baseline socialmf  p@10=0.142187 recall@10=0.4691 cold20=0.0100 cold17=0.0118
+  variant original                   p@10=0.142187 cold20=0.0100 cold17=0.0118
+  variant fix_social                 p@10=0.195000 cold20=0.0300 cold17=0.0353
+  variant alpha0                     p@10=0.178125 cold20=0.0200 cold17=0.0235
+  variant cold_neighbor_score_avg    p@10=0.195937 cold20=0.0450 cold17=0.0529
+  variant cold_group_category_prior  p@10=0.196563 cold20=0.0550 cold17=0.0647
+elapsed 6.1s -> reports/rec

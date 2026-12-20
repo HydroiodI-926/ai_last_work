@@ -1,0 +1,30 @@
+{
+  "schema": "day-05-clean-run-meta/v1",
+  "task": "5.1",
+  "date": "2026-12-20",
+  "executor": "ML Engineer",
+  "source_repo": "E:\\pyproject\\ai_last_work\\ai_last_work-A",
+  "source_branch": "feat/ml",
+  "source_head": "6100f430fb73e040d6f18a1ac62ea2f4cf8729c8",
+  "source_status_short": "(empty; clean at start)",
+  "source_tracked_files": 284,
+  "clean_copy": {
+    "requested_path": "C:\\Users\\10556\\AppData\\Local\\Temp\\day5clean\\A",
+    "actual_path": "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-uWNAqB\\day5clean\\A",
+    "path_note": "请求的 Temp\\day5clean 被沙箱拒绝（PermissionError）；改用本会话可写的 TEMP 根（dsh-uWNAqB），同属系统临时目录，语义等价。",
+    "method": "robocopy /E /XD .git __pycache__ reports\\perf\\raw reports\\day-05 /XF *.pyc",
+    "excluded": [".git", "__pycache__", "reports/perf/raw", "reports/day-05", "*.pyc"],
+    "raw_leftover_note": "robocopy 的 /XD 对深层 reports\\perf\\raw 未生效（复制了 86 个 raw 文件），已手动删除该目录后重跑；最终副本无 raw。",
+    "files": 198,
+    "bytes": 2317941,
+    "has_git": false,
+    "has_pycache": false,
+    "has_perf_raw": false,
+    "has_day01_reports": false,
+    "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "python_version": "3.9.9",
+    "numpy": "2.0.2",
+    "llm_backend": "mock"
+  },
+  "note": "候选副本 A 的 app/main.py 仍是基线原版（F09 `R[i,j] > 0`、无 reason_basis、无 content_version）；集成版在 B（feat/app @ 97201aa）。四区 HTTP 因此对 A 与 B 各跑一次，A 记录基线行为、B 记录集成行为。"
+}

@@ -1,0 +1,2 @@
+﻿wrote C:\Users\10556\AppData\Local\Temp\dsh-uWNAqB\day5clean\A\reports\llm\day-03
+{"accuracy": [0.825, 0.825], "macro_f1": [0.8091, 0.8091], "trigger_strict": [64, 96], "n": 200}

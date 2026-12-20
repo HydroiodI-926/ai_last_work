@@ -1,0 +1,32 @@
+{
+  "generated_dir": "C:\\Users\\10556\\AppData\\Local\\Temp\\dsh-uWNAqB\\day5clean\\A\\data",
+  "files": {
+    "users.csv": {
+      "bytes": 11202,
+      "sha256": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341"
+    },
+    "items.csv": {
+      "bytes": 2466,
+      "sha256": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0"
+    },
+    "social.csv": {
+      "bytes": 18366,
+      "sha256": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392"
+    },
+    "interactions.csv": {
+      "bytes": 279584,
+      "sha256": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360"
+    },
+    "texts.csv": {
+      "bytes": 60110,
+      "sha256": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815"
+    },
+    "context.csv": {
+      "bytes": 120032,
+      "sha256": "67708ff7f4120ab428987fe3d02fad854794716631f2e0b43dbcf677c5cf4196"
+    }
+  },
+  "snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+  "day1_snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+  "snapshot_match": true
+}

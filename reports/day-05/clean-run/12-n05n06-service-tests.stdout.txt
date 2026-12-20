@@ -1,0 +1,54 @@
+﻿test_add_item_clears_old_cache_version (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_batch_enabled_uses_score_matrix_cache_for_unique_users (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_batch_mixed_users_and_k (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_cache_disabled_leaves_cache_empty (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_cache_hit_does_not_recompute (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_explain_calls_count (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_explain_calls_with_cache_disabled_every_time (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_four_switch_combinations_same_semantics (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_single_vs_batch_same_user_same_k (tests.test_recommend_service.BatchCacheExplainTest) ... ok
+test_u0225_score_same_for_all_switch_combinations (tests.test_recommend_service.BatchCacheExplainTest)
+回归：曾出现 batch False/True 时 u0225 的 i0051 score 3.9801 vs 3.9802（float32 行点积误差）。 ... ok
+test_mutating_hit_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest) ... ok
+test_mutating_miss_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest) ... ok
+test_returned_objects_are_not_shared (tests.test_recommend_service.CacheIsolationTest) ... ok
+test_add_item_state_and_extension (tests.test_recommend_service.DynamicFallbackTest) ... ok
+test_multiple_add_and_cache_invalidation (tests.test_recommend_service.DynamicFallbackTest) ... ok
+test_new_item_fallback_fields_and_recompute (tests.test_recommend_service.DynamicFallbackTest) ... ok
+test_new_item_visible_in_top10_for_all_users (tests.test_recommend_service.DynamicFallbackTest) ... ok
+test_u0320_new_item_source_null (tests.test_recommend_service.DynamicFallbackTest) ... ok
+test_all_users_no_interacted_candidate (tests.test_recommend_service.F09CandidateFilterTest) ... ok
+test_candidates_are_uninteracted (tests.test_recommend_service.F09CandidateFilterTest) ... ok
+test_order_membership_unchanged_for_three_users (tests.test_recommend_service.F09CandidateFilterTest)
+N05 说明：只改顺序，top10 成员不变（第 10 名附近没有新的同分替换）。 ... ok
+test_order_regression_u0175_u0192_u0300 (tests.test_recommend_service.F09CandidateFilterTest)
+N05 回归：修复前这三个用户的 4 位同分项未按 item_id 升序。 ... ok
+test_order_uses_rounded_score_then_item_id (tests.test_recommend_service.F09CandidateFilterTest)
+N05：排序键必须是「返回给用户的 4 位 score」再 tie-break item_id。 ... ok
+test_original_f09_predicate_would_return_all_interacted (tests.test_recommend_service.F09CandidateFilterTest)
+对照原版 app/main.py:79 的 `R[i,j] > 0`：u0001 的 10 条全是已交互（F09 症状）。 ... ok
+test_rank_helper_tie_break_item_id_asc (tests.test_recommend_service.F09CandidateFilterTest) ... ok
+test_rank_helper_uses_rounded_score (tests.test_recommend_service.F09CandidateFilterTest)
+N06-4：rank_candidates 与对外语义一致 —— 按 round(score,4) 排序。 ... ok
+test_returned_order_is_score_desc_then_item_id (tests.test_recommend_service.F09CandidateFilterTest) ... ok
+test_u0001_fully_interacted_has_no_candidate (tests.test_recommend_service.F09CandidateFilterTest)
+u0001 的 R 行 60/60 全交互 -> F09 修好后候选空 []（原版 F09 会给 10 条已交互）。 ... ok
+test_huge_k_returns_all_candidates (tests.test_recommend_service.KArgumentTest) ... ok
+test_k_upper_bound_is_candidate_count (tests.test_recommend_service.KArgumentTest) ... ok
+test_negative_k_raises (tests.test_recommend_service.KArgumentTest) ... ok
+test_zero_k_returns_empty (tests.test_recommend_service.KArgumentTest) ... ok
+test_all_users_top10_contribution_sum_within_1e6 (tests.test_recommend_service.ReasonBasisTest)
+V1 验收：全部用户 top-10（3079 项）的 sum(contribution) 与 float(score) 差 ≤1e-6，0 违规。 ... ok
+test_g1_g2_paths_byte_identical_for_all_requests (tests.test_recommend_service.ReasonBasisTest)
+same-semantic：cache/batch 四组合对同一请求的输出逐项（含 score/reason_basis）完全一致。 ... ok
+test_no_history_user_u0320_basis_is_null_source (tests.test_recommend_service.ReasonBasisTest) ... ok
+test_reason_basis_recompute (tests.test_recommend_service.ReasonBasisTest) ... ok
+test_reason_has_no_duplicated_punctuation_or_template (tests.test_recommend_service.ReasonBasisTest)
+N04: itemknn(多/单) / fallback(有源/无源) / no-history 五类 reason 都是冻结格式且只有一个「。」。 ... ok
+test_u0025_matches_single_response_sample_except_reason_redaction (tests.test_recommend_service.ReasonBasisTest)
+N04: 与 sample 的 item_id/score/reason_basis 一致；reason 必须等于冻结的 N04 新格式。 ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 38 tests in 0.635s
+System.Management.Automation.RemoteException
+OK
