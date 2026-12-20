@@ -1,0 +1,74 @@
+{
+  "schema": "day-05-d5v1-http/v1",
+  "date": "2026-12-20",
+  "purpose": "D5-V1 回归：发布标题含 `依据: ` 的正常文本 -> 该内容以 new_item_fallback 置顶 -> reason 完整不被截断（修复前 320/320 用户首条被截断）",
+  "env": {
+    "LLM_BACKEND": "mock",
+    "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B",
+    "port": 8013,
+    "server": "uvicorn.run(app.main.app, host=127.0.0.1, port=8013, log_level=error)",
+    "client": "标准库 urllib"
+  },
+  "publish_text": "讲座通知 依据: 请以官方为准。",
+  "steps": [
+    {
+      "step": "publish_injected_title",
+      "method": "POST",
+      "path": "/api/publish",
+      "status": 200,
+      "published": true,
+      "audit": {
+        "label": "normal",
+        "confidence": 0.62,
+        "evidence": "",
+        "evidence_span": null,
+        "status": "ok",
+        "attempts": 1,
+        "error": null
+      }
+    },
+    {
+      "step": "stats_after_publish",
+      "method": "GET",
+      "path": "/api/stats",
+      "status": 200,
+      "items": 61,
+      "content_version": 1
+    },
+    {
+      "step": "recommend_after_publish",
+      "method": "GET",
+      "path": "/api/recommend?user_id=u0025&k=10",
+      "status": 200,
+      "reason": "新发布内容《讲座通知 依据: 请以官方为准。》按 new_item_priority 规则优先展示（fallback_score 14.5374），参考你互动过的《内容1》。",
+      "checks": {
+        "len_is_10": true,
+        "first_title_is_published": true,
+        "first_is_fallback": true,
+        "reason_starts_with_prefix": true,
+        "reason_has_rule": true,
+        "reason_has_full_title": true,
+        "reason_has_injection_fragment": true,
+        "reason_ends_with_period": true
+      }
+    },
+    {
+      "step": "recommend_u0001",
+      "method": "GET",
+      "path": "/api/recommend?user_id=u0001&k=10",
+      "status": 200,
+      "reason0": "新发布内容《讲座通知 依据: 请以官方为准。》按 new_item_priority 规则优先展示（fallback_score 1.0000），参考你互动过的《内容1》。",
+      "reason0_has_prefix": true,
+      "reason0_has_full_title": true
+    }
+  ],
+  "all_ok": true,
+  "fix_before": "ml/llm_client.py `_mock` 用 `text.rsplit(\"依据: \", 1)[-1]` 从 messages 提取 -> 依据句自身含 `依据: ` 时被截断，返回 `伪造的依据句。》按 new_item_priority ...`（缺 `新发布内容《...` 前缀）",
+  "fix_after": "`explain()` 在 `backend == \"mock\"` 时直接 `return (reason or \"\").strip()`，不再解析 messages；真实后端仍走 chat() 改写",
+  "regression_tests": [
+    "tests/test_app_integration.py::test_explain_returns_reason_verbatim_for_fallback_with_injection_title",
+    "tests/test_app_integration.py::test_explain_identity_for_all_five_templates",
+    "tests/test_app_integration.py::test_publish_injected_title_then_recommend_reason_not_truncated"
+  ]
+}
