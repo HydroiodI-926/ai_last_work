@@ -12,9 +12,8 @@ import sys
 import threading
 import time
 
-import numpy as np
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
@@ -22,16 +21,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import data as D  # noqa: E402
 import llm_client  # noqa: E402
-import recommend as RC  # noqa: E402
 import recommend_service as RS  # noqa: E402
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = D.load_all(os.path.join(BASE, "data"))
 N_U, N_I = len(DATA["users"]), len(DATA["items"])
 R = D.build_matrix(DATA["inter"], N_U, N_I)
-W = np.zeros((N_U, N_U), dtype=np.float32)
-for a, b, w in D.social_edges(DATA["social"], N_U):
-    W[a, b] = W[b, a] = w
 
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
@@ -145,12 +140,18 @@ def recommend(user_id: str, k: int = 10, request: Request = None):
     t0 = time.perf_counter_ns()
     if user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
+    # N06-8：k 为负由核心抛 ValueError；路由层转 400，避免 500。
+    if k < 0:
+        raise HTTPException(400, "k must be >= 0")
     svc = _service()
     timing = {}
     cache_enabled = _env_on("REC_CACHE_ENABLED")
     pre_key = f"{svc.content_version}:{user_id}:{k}"
     pre_cached = bool(cache_enabled and pre_key in getattr(svc, "cache", {}))
-    out = svc.recommend(user_id, k, timing=timing)
+    try:
+        out = svc.recommend(user_id, k, timing=timing)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
     tm = _timing_from_dict(timing)
     cache_hit = bool(timing.get("cache_hit")) if "cache_hit" in timing else pre_cached
     if (not cache_hit and cache_enabled and tm["explain_calls"] == 0
@@ -189,6 +190,38 @@ def recommend(user_id: str, k: int = 10, request: Request = None):
     return Response(content=body_bytes, media_type="application/json", headers=headers)
 
 
+_KNOWN_USERS = {u["user_id"] for u in DATA["users"]}
+
+
+def _validate_batch_requests(reqs):
+    """N06-9：逐项校验 batch 请求，任何不合法都转 400（而非 KeyError/ValueError 500）。
+
+    规则（与 docs/api.md §3.5 的字段一致）：
+      - 每个元素必须是 dict；
+      - `request_id` 必须是 str 且非空（缺省或 null 一律 400，不再静默返回 null）；
+      - `user_id` 必须是 str 且为已知用户（未知用户 400，与单条路由的 404 区分：batch 里
+        一条坏数据会让整批失败，故用 400 表示「请求体不合法」）；
+      - `k` 若给出必须是 int（非 bool）且 >= 0；缺省允许（核心默认 DEFAULT_K）。
+    """
+    for idx, q in enumerate(reqs):
+        if not isinstance(q, dict):
+            raise HTTPException(400, "requests[%d] must be an object" % idx)
+        rid = q.get("request_id")
+        if not isinstance(rid, str) or not rid.strip():
+            raise HTTPException(400, "requests[%d].request_id must be a non-empty string" % idx)
+        uid = q.get("user_id")
+        if not isinstance(uid, str) or not uid.strip():
+            raise HTTPException(400, "requests[%d].user_id must be a non-empty string" % idx)
+        if uid not in _KNOWN_USERS:
+            raise HTTPException(400, "requests[%d].user_id not found: %r" % (idx, uid))
+        if "k" in q and q["k"] is not None:
+            k = q["k"]
+            if isinstance(k, bool) or not isinstance(k, int):
+                raise HTTPException(400, "requests[%d].k must be an integer" % idx)
+            if k < 0:
+                raise HTTPException(400, "requests[%d].k must be >= 0" % idx)
+
+
 @app.post("/api/recommend/batch")
 def recommend_batch(body: dict, request: Request = None):
     """Day4 additive: {"requests":[{request_id,user_id,k},...]} -> {content_version,results}."""
@@ -196,8 +229,12 @@ def recommend_batch(body: dict, request: Request = None):
     reqs = body.get("requests")
     if not isinstance(reqs, list):
         raise HTTPException(400, "requests must be a list")
+    _validate_batch_requests(reqs)
     svc = _service()
-    out = svc.recommend_batch(reqs)
+    try:
+        out = svc.recommend_batch(reqs)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
     t1 = time.perf_counter_ns()
     body_bytes = json.dumps(out, ensure_ascii=False).encode("utf-8")
     t2 = time.perf_counter_ns()

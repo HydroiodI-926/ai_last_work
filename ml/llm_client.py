@@ -186,10 +186,12 @@ class LLMClient:
         system = messages[0]["content"] if messages else ""
         text = messages[-1]["content"]
         if "解释生成器" in system:
-            m = re.search(r"依据: (.+)$", text)
-            # N04：依据句已完整、以句号结尾；mock 下 explain 必须是恒等映射，
-            # 不能再套「因为你关注…所以为你推荐。」造成重复标点/语义。
-            return m.group(1).strip() if m else ""
+            # N04/N06-5/N06-6/D5-V1：mock 下 explain 是恒等映射，且**不应从 messages 里解析**。
+            # 历史坑：`re.search(r"依据: (.+)$")` 遇换行返回空串（N06-5）；取第一个 `依据: `
+            # 会被标题注入（N06-6）；改取最后一个 `依据: ` 又会截断「依据句本身含 `依据: `」
+            # 的真实依据（D5-V1，fallback reason 里嵌了含 `依据: ` 的标题）。
+            # 结论：explain() 直接把入参 reason 交给这里，不再猜模板。
+            return text.strip()
         label = "ad" if re.search(r"微信|代写|刷单|返利|代理", text) else \
                 "abuse" if re.search(r"脑子|笑死|滚|丢人|配", text) else \
                 "privacy" if re.search(r"身份证|手机号|住址|钥匙", text) else "normal"
@@ -255,6 +257,10 @@ class LLMClient:
 
     def explain(self, user_id, item_title, reason):
         """把推荐依据改写成一句面向用户的解释。"""
+        # mock 的语义就是「不做改写」：直接返回入参 reason，最诚实，也彻底消除注入面
+        # （不再从 messages 里提取任何东西）。真实后端仍走 chat() 改写路径。
+        if self.backend == "mock":
+            return (reason or "").strip()
         raw = self.chat([
             {"role": "system", "content": "你是推荐系统解释生成器。依据已完整给出，请只做通顺改写："
                                           "保留所有书名号内容与数字，不要添加『因为…所以』等重复结构，"
