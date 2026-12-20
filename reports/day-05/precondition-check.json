@@ -1,0 +1,82 @@
+{
+  "task": "Day 5 / 5.1–5.5 precondition check",
+  "checked_at": "2026-12-20T17:20:00+08:00",
+  "checked_by": "lead (main agent)",
+  "baseline_human_review": {
+    "status": "passed",
+    "source": "user said at 2026-12-16 20:58: 审核完成；Day 2/3/4 已按此执行"
+  },
+  "repos": {
+    "ai_last_work-A": {
+      "branch": "feat/ml",
+      "head": "6100f430fb73e040d6f18a1ac62ea2f4cf8729c8",
+      "status_short_lines": 0,
+      "clean": true,
+      "remote_head": "6100f430fb73e040d6f18a1ac62ea2f4cf8729c8",
+      "pushed": true
+    },
+    "ai_last_work-B": {
+      "branch": "feat/app",
+      "head": "97201aaf018037ad47de696bea65ad2856ed61e2",
+      "status_short_lines": 0,
+      "clean": true,
+      "remote_head": "97201aaf018037ad47de696bea65ad2856ed61e2",
+      "pushed": true
+    }
+  },
+  "merge_state": {
+    "origin_main": "1f9a689ed2a739794ab61efaa7977ec381be3bc3",
+    "day4_pushed": true,
+    "day4_merged_to_main": false,
+    "pr8": {
+      "head": "6100f430fb73e040d6f18a1ac62ea2f4cf8729c8",
+      "merge_ref": "59de8bb8415b4e546144b03b3a225c61bb64a0bb",
+      "files_changed": 88,
+      "conflict_markers": 0
+    },
+    "pr9": {
+      "head": "97201aaf018037ad47de696bea65ad2856ed61e2",
+      "merge_ref": "78c17927f4d998c8184ecd102bc62e64efb11207",
+      "files_changed": 22,
+      "conflict_markers": 0
+    },
+    "action_required": "人类需在 GitHub 合并 PR #8 与 #9（Create a merge commit）；合并后 origin/main 才含 Day 4 内容"
+  },
+  "runtime": {
+    "project_python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "python_version": "3.9.9",
+    "numpy": "2.0.2",
+    "fastapi": "0.115.6",
+    "uvicorn": "0.34.0",
+    "llm_backend": "mock",
+    "doc_python": "C:\\Users\\10556\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe",
+    "doc_libs": {
+      "python-docx": "1.2.0",
+      "python-pptx": "1.0.2",
+      "openpyxl": "3.1.5",
+      "Pillow": "12.3.0",
+      "pypdf": "6.21.4"
+    },
+    "ffmpeg": "C:\\tools\\ffmpeg-master-latest-win64-gpl-shared\\bin\\ffmpeg.exe",
+    "soffice": null
+  },
+  "commit_history": {
+    "non_merge_total": 28,
+    "by_author": {"HydroiodI-926": 16, "CooperseaMeter": 12},
+    "requirement": "至少 40 次两人账号交错提交（tasks/README.md:87）",
+    "gap": "非 merge 差 12；合并 PR #8/#9 后含 merge 总提交约 37，差 3"
+  },
+  "known_blockers": {
+    "screenshots": "Windows 沙箱拒绝 BrowserSkill daemon 与 Chrome headless（0x5）；需在普通环境补拍",
+    "real_llm": "全程 LLM_BACKEND=mock，真实外部 LLM 后端未验证",
+    "semantic_relevance": "发布文本→语义相关推荐 未实现（用户已确认留 Day 5 讨论；items.csv 无正文是数据限制）"
+  },
+  "inputs_present": {
+    "day4_verification_report": true,
+    "day4_p95": true,
+    "defect_ledger": true,
+    "evidence_index": true,
+    "data_snapshot_id": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+    "reports_day_01_to_04": true
+  }
+}
