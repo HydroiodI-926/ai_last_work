@@ -1,8 +1,8 @@
 {
   "schema": "day-04-bench-summary/v1",
   "variant": "day4-opt-on",
-  "started_at": "2026-12-19T23:23:34+08:00",
-  "finished_at": "2026-12-19T23:23:35+08:00",
+  "started_at": "2026-12-20T17:59:02+08:00",
+  "finished_at": "2026-12-20T17:59:03+08:00",
   "command": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe E:\\pyproject\\ai_last_work\\ai_last_work-B\\scripts\\bench_recommend.py --requests E:\\pyproject\\ai_last_work\\ai_last_work-B\\reports\\perf\\requests.json --base-url http://127.0.0.1:8000 --concurrency 8 --warmup 20 --n 240 --repeat 1 --variant day4-opt-on --out E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\perf\\raw\\_tmp_runs\\day4-opt-on-c8-r1 --server-log E:\\pyproject\\ai_last_work\\ai_last_work-A\\reports\\perf\\raw\\server_logs\\day4-opt-on_c8_r1.server.jsonl",
   "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B",
   "environment": {
@@ -31,51 +31,51 @@
       "n_non_200": 0,
       "client_total_ms": {
         "n": 240,
-        "min": 7.668,
-        "mean": 24.869,
-        "p50": 24.227,
-        "p90": 35.133,
-        "p95": 40.778,
-        "p99": 47.021,
-        "max": 49.337
+        "min": 14.219,
+        "mean": 28.581,
+        "p50": 27.607,
+        "p90": 38.679,
+        "p95": 41.39,
+        "p99": 45.745,
+        "max": 49.995
       },
       "server_total_ms": {
         "n": 240,
-        "min": 0.056,
-        "mean": 0.455,
-        "p50": 0.414,
-        "p90": 0.749,
-        "p95": 0.829,
-        "p99": 1.08,
-        "max": 1.241
+        "min": 0.083,
+        "mean": 1.163,
+        "p50": 1.041,
+        "p90": 1.923,
+        "p95": 2.273,
+        "p99": 2.635,
+        "max": 2.853
       },
       "client_total_ms_cold": {
         "n": 40,
-        "min": 7.668,
-        "mean": 25.375,
-        "p50": 23.881,
-        "p90": 40.873,
-        "p95": 43.293,
-        "p99": 49.014,
-        "max": 49.337
+        "min": 18.184,
+        "mean": 31.489,
+        "p50": 30.237,
+        "p90": 41.64,
+        "p95": 42.896,
+        "p99": 43.65,
+        "max": 43.799
       },
       "client_total_ms_hot": {
         "n": 200,
-        "min": 9.286,
-        "mean": 24.768,
-        "p50": 24.261,
-        "p90": 33.694,
-        "p95": 40.23,
-        "p99": 43.498,
-        "max": 47.545
+        "min": 14.219,
+        "mean": 27.999,
+        "p50": 27.146,
+        "p90": 38.209,
+        "p95": 40.482,
+        "p99": 46.606,
+        "max": 49.995
       },
       "stage_p95": {
-        "stage_cache_ms": 0.004,
-        "stage_score_ms": 0.006,
-        "stage_rank_ms": 0.041,
-        "stage_reason_ms": 0.279,
-        "stage_serialize_ms": 0.625,
-        "stage_other_ms": 0.14
+        "stage_cache_ms": 0.841,
+        "stage_score_ms": 0.007,
+        "stage_rank_ms": 0.096,
+        "stage_reason_ms": 0.484,
+        "stage_serialize_ms": 0.727,
+        "stage_other_ms": 1.198
       },
       "cache_hit_count": 200,
       "cache_hit_count_all": 200,
@@ -92,13 +92,13 @@
           "n_error": 0,
           "client_total_ms": {
             "n": 240,
-            "min": 7.668,
-            "mean": 24.869,
-            "p50": 24.227,
-            "p90": 35.133,
-            "p95": 40.778,
-            "p99": 47.021,
-            "max": 49.337
+            "min": 14.219,
+            "mean": 28.581,
+            "p50": 27.607,
+            "p90": 38.679,
+            "p95": 41.39,
+            "p99": 45.745,
+            "max": 49.995
           }
         }
       ]

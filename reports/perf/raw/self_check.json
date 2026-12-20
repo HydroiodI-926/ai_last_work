@@ -1,7 +1,7 @@
 {
   "schema": "day-04-raw-self-check/v1",
-  "generated_at": "2026-12-19T23:23:43+08:00",
-  "round": "round4 (N04 reasons; float64 scoring; service sha 6fa88c5e…)",
+  "generated_at": "2026-12-20T17:59:10+08:00",
+  "round": "round5 (N05 rounded sort + N06 k/cache guards; N04 reasons; float64 scoring; service sha f00ee836…)",
   "expected": {
     "variants": [
       "day4-opt-off",

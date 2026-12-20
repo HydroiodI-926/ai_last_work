@@ -1,38 +1,38 @@
-﻿[23:22:29] START day4-opt-off-c1-r1
-[23:22:33] DONE day4-opt-off-c1-r1 bench_exit=0 lines=240 n_error=0 elapsed=4.3s
-[23:22:34] START day4-opt-off-c1-r2
-[23:22:39] DONE day4-opt-off-c1-r2 bench_exit=0 lines=240 n_error=0 elapsed=5.1s
-[23:22:39] START day4-opt-off-c1-r3
-[23:22:44] DONE day4-opt-off-c1-r3 bench_exit=0 lines=240 n_error=0 elapsed=4.9s
-[23:22:45] START day4-opt-off-c4-r1
-[23:22:48] DONE day4-opt-off-c4-r1 bench_exit=0 lines=240 n_error=0 elapsed=3.0s
-[23:22:48] START day4-opt-off-c4-r2
-[23:22:51] DONE day4-opt-off-c4-r2 bench_exit=0 lines=240 n_error=0 elapsed=3.1s
-[23:22:52] START day4-opt-off-c4-r3
-[23:22:55] DONE day4-opt-off-c4-r3 bench_exit=0 lines=240 n_error=0 elapsed=3.1s
-[23:22:56] START day4-opt-off-c8-r1
-[23:22:59] DONE day4-opt-off-c8-r1 bench_exit=0 lines=240 n_error=0 elapsed=3.7s
-[23:23:00] START day4-opt-off-c8-r2
-[23:23:03] DONE day4-opt-off-c8-r2 bench_exit=0 lines=240 n_error=0 elapsed=3.1s
-[23:23:03] START day4-opt-off-c8-r3
-[23:23:07] DONE day4-opt-off-c8-r3 bench_exit=0 lines=240 n_error=0 elapsed=3.2s
-[23:23:07] START day4-opt-on-c1-r1
-[23:23:12] DONE day4-opt-on-c1-r1 bench_exit=0 lines=240 n_error=0 elapsed=4.5s
-[23:23:12] START day4-opt-on-c1-r2
-[23:23:17] DONE day4-opt-on-c1-r2 bench_exit=0 lines=240 n_error=0 elapsed=4.8s
-[23:23:18] START day4-opt-on-c1-r3
-[23:23:22] DONE day4-opt-on-c1-r3 bench_exit=0 lines=240 n_error=0 elapsed=4.3s
-[23:23:22] START day4-opt-on-c4-r1
-[23:23:25] DONE day4-opt-on-c4-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.8s
-[23:23:26] START day4-opt-on-c4-r2
-[23:23:29] DONE day4-opt-on-c4-r2 bench_exit=0 lines=240 n_error=0 elapsed=2.9s
-[23:23:29] START day4-opt-on-c4-r3
-[23:23:32] DONE day4-opt-on-c4-r3 bench_exit=0 lines=240 n_error=0 elapsed=3.3s
-[23:23:33] START day4-opt-on-c8-r1
-[23:23:36] DONE day4-opt-on-c8-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.6s
-[23:23:36] START day4-opt-on-c8-r2
-[23:23:39] DONE day4-opt-on-c8-r2 bench_exit=0 lines=240 n_error=0 elapsed=2.8s
-[23:23:39] START day4-opt-on-c8-r3
-[23:23:42] DONE day4-opt-on-c8-r3 bench_exit=0 lines=240 n_error=0 elapsed=2.8s
-[23:23:43] ALL DONE: runs=18 total_lines=4320 total_errors=0
-[23:23:43] WARN cannot write E:\pyproject\ai_last_work\reports\day-04\sampling\run-sampling.log: PermissionError(13, 'Permission denied')
+﻿[17:58:08] START day4-opt-off-c1-r1
+[17:58:12] DONE day4-opt-off-c1-r1 bench_exit=0 lines=240 n_error=0 elapsed=3.7s
+[17:58:12] START day4-opt-off-c1-r2
+[17:58:16] DONE day4-opt-off-c1-r2 bench_exit=0 lines=240 n_error=0 elapsed=3.6s
+[17:58:16] START day4-opt-off-c1-r3
+[17:58:20] DONE day4-opt-off-c1-r3 bench_exit=0 lines=240 n_error=0 elapsed=3.7s
+[17:58:20] START day4-opt-off-c4-r1
+[17:58:23] DONE day4-opt-off-c4-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.4s
+[17:58:23] START day4-opt-off-c4-r2
+[17:58:26] DONE day4-opt-off-c4-r2 bench_exit=0 lines=240 n_error=0 elapsed=3.3s
+[17:58:27] START day4-opt-off-c4-r3
+[17:58:29] DONE day4-opt-off-c4-r3 bench_exit=0 lines=240 n_error=0 elapsed=1.8s
+[17:58:29] START day4-opt-off-c8-r1
+[17:58:32] DONE day4-opt-off-c8-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.4s
+[17:58:32] START day4-opt-off-c8-r2
+[17:58:35] DONE day4-opt-off-c8-r2 bench_exit=0 lines=240 n_error=0 elapsed=2.5s
+[17:58:35] START day4-opt-off-c8-r3
+[17:58:38] DONE day4-opt-off-c8-r3 bench_exit=0 lines=240 n_error=0 elapsed=2.5s
+[17:58:38] START day4-opt-on-c1-r1
+[17:58:42] DONE day4-opt-on-c1-r1 bench_exit=0 lines=240 n_error=0 elapsed=3.9s
+[17:58:43] START day4-opt-on-c1-r2
+[17:58:46] DONE day4-opt-on-c1-r2 bench_exit=0 lines=240 n_error=0 elapsed=3.5s
+[17:58:47] START day4-opt-on-c1-r3
+[17:58:50] DONE day4-opt-on-c1-r3 bench_exit=0 lines=240 n_error=0 elapsed=3.5s
+[17:58:51] START day4-opt-on-c4-r1
+[17:58:53] DONE day4-opt-on-c4-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.3s
+[17:58:54] START day4-opt-on-c4-r2
+[17:58:56] DONE day4-opt-on-c4-r2 bench_exit=0 lines=240 n_error=0 elapsed=2.7s
+[17:58:57] START day4-opt-on-c4-r3
+[17:59:00] DONE day4-opt-on-c4-r3 bench_exit=0 lines=240 n_error=0 elapsed=2.9s
+[17:59:00] START day4-opt-on-c8-r1
+[17:59:03] DONE day4-opt-on-c8-r1 bench_exit=0 lines=240 n_error=0 elapsed=2.8s
+[17:59:04] START day4-opt-on-c8-r2
+[17:59:06] DONE day4-opt-on-c8-r2 bench_exit=0 lines=240 n_error=0 elapsed=2.6s
+[17:59:07] START day4-opt-on-c8-r3
+[17:59:09] DONE day4-opt-on-c8-r3 bench_exit=0 lines=240 n_error=0 elapsed=2.3s
+[17:59:10] ALL DONE: runs=18 total_lines=4320 total_errors=0
+[17:59:10] WARN cannot write E:\pyproject\ai_last_work\reports\day-04\sampling\run-sampling.log: PermissionError(13, 'Permission denied')
