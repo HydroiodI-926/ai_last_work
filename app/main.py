@@ -261,6 +261,9 @@ def stats():
     return {"users": N_U, "items": len(svc.items) if svc is not None else N_I,
             "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
+            # C04：页面据此把 mock 标成「离线规则后端」，不冒充在线大模型。
+            "llm_is_mock": bool(getattr(ENGINE["llm"], "is_mock",
+                                        ENGINE["llm"].backend == "mock")),
             "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"]),
             "content_version": (svc.content_version if svc is not None
                                 else ENGINE.get("content_version", 0))}
