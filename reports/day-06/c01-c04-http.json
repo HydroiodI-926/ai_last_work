@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "day": "day-06",
+    "case": "C01-C04",
+    "kind": "http",
+    "repo": "ai_last_work-B",
+    "base_commit": "3119d93",
+    "server": "真实 uvicorn（127.0.0.1:8021）+ urllib",
+    "llm_backend": "mock",
+    "python": "3.9.9",
+    "numpy": "2.0.2",
+    "script": "reports/day-06/http_smoke.py",
+    "command": "python reports/day-06/http_smoke.py",
+    "exit_code": 0,
+    "network": "仅本机回环；未访问任何外部服务"
+  },
+  "c04_page": {
+    "status": 200,
+    "has_llm_is_mock": true,
+    "has_offline_label": true,
+    "has_audit_full_text": true,
+    "has_span_warning": true,
+    "has_old_26_char_slice": false
+  },
+  "c04_stats": {
+    "llm_backend": "mock",
+    "llm_model": "mock-rules(离线规则, 非真实大模型)",
+    "llm_is_mock": true,
+    "items": 60,
+    "content_version": 0
+  },
+  "c04_long_text": {
+    "text": "同学你好，这里是校园互助群：我把同学的手机号发你了，有事直接联系他本人。",
+    "text_len": 36,
+    "label": "privacy",
+    "status": "ok",
+    "evidence": "我把同学的手机号",
+    "evidence_span": [14, 22],
+    "slice_matches_evidence": true,
+    "span_in_range": true
+  },
+  "c04_audit_api": {
+    "entries": 1,
+    "last_text_full": "同学你好，这里是校园互助群：我把同学的手机号发你了，有事直接联系他本人。",
+    "last_text_not_truncated": true,
+    "last_span": [14, 22]
+  },
+  "c01_http": {
+    "all_published": true,
+    "published_count": 11,
+    "top10_ids": ["i0071", "i0070", "i0007", "i0017", "i0022", "i0019", "i0032", "i0042", "i0012", "i0052"],
+    "top10_scores": [14.5474, 14.5464, 13.5374, 10.8132, 10.6645, 9.4476, 9.3007, 8.4795, 8.0533, 6.8844],
+    "latest_item_id": "i0071",
+    "latest_in_top10": true,
+    "dynamic_slots": 2,
+    "personalized_slots": 8,
+    "content_version": 11,
+    "first_reason": "新发布内容《今晚八点篮球场约球第11场，欢迎一起来》按 new_item_priority 规则优先展示（fallback_score 14.5474），参考你互动过的《内容1》。",
+    "first_basis_type": "new_item_fallback"
+  },
+  "c01_batch": [
+    {"user_id": "u0025", "latest_in_top10": true, "dynamic_slots": 2},
+    {"user_id": "u0033", "latest_in_top10": true, "dynamic_slots": 2},
+    {"user_id": "u0320", "latest_in_top10": true, "dynamic_slots": 2}
+  ],
+  "c02_http": {
+    "u0066_items": 25,
+    "u0066_last_item": "i0029",
+    "u0066_last_score": 0.4524,
+    "u0066_last_reason": "你互动过的《内容42》与《内容29》相似（相似度 0.4524），因此为你推荐。",
+    "u0066_misreports_no_history": false,
+    "u0320_reason": "新发布内容《今晚八点篮球场约球第11场，欢迎一起来》按 new_item_priority 规则优先展示（fallback_score 1.0100）。",
+    "u0320_source_item_id": null
+  },
+  "c03_http": {
+    "status": 200,
+    "items": 5,
+    "all_have_reason": true,
+    "all_have_basis": true,
+    "single_period": true,
+    "negative_k_status": 400,
+    "negative_k_detail": "{\"detail\":\"k must be >= 0\"}"
+  }
+}

@@ -220,6 +220,51 @@
 - 审核降级（`status:"degraded"`）一律 `published:false`（即使降级 label 为 normal），并在 audit 对象上保留 `error` 与 `attempts` 供查。
 - 对比：拦截不 bump 版本、不 invalidate；只有通过且 `status=="ok"` 的发布才执行 §3.5。
 
+### 3.7 Day 6 修复项 C01–C04（交接文档「第三轮剩余代码问题」）
+
+本节记录 `3119d93` 之上按 `项目问题修改交接.md` §5 完成的四项代码修复。**全部为纯内存态行为，不改 `data/*.csv`，`snapshot_id` 不变；基础 60 条内容的 top-10 逐项不变（320/320 用户复算 0 偏差）。**
+
+#### C01 新投稿有界曝光（`ml/recommend_service.py`）
+
+- **问题**：连续投稿时所有动态内容回退分相同（`round(max+1.0, 4)`），排序退化为 `item_id` 升序，因此**最新一条排在最后**，11 条投稿后第 11 条进不了前十（实测动态占 10/10、个性化 0/10）。
+- **修复**：回退分按「越新越高」加步长——第 `t` 条动态内容（`t` 从 0 起，越大越新）为
+  `fallback_score = round(基准分 + DYNAMIC_SCORE_STEP * t, 4)`，`DYNAMIC_SCORE_STEP = 0.001`。
+  同时单次返回里动态内容最多占 `MAX_DYNAMIC_SLOTS = 2` 个位置，保证个性化候选不被连续投稿挤空。
+- **性质**：`t = 0`（只有 1 条动态内容）时与旧口径**逐位相同**，既有样例与断言不受影响。
+- **验收**：u0025 追加 11 条投稿 → top-10 为 `i0071, i0070, i0007, i0017, i0022, i0019, i0032, i0042, i0012, i0052`；最新 `i0071` 第 1 位、动态占 2 位、个性化 8 位。320 用户全量：`missing_latest = []`、`dynamic_slots_over_limit = []`。回退分序列 `14.5374 → 14.5474` 严格单调，`t=0` 等于旧实现。
+
+#### C02 有历史但零贡献的解释（`ml/recommend_service.py`）
+
+- **问题**：`_itemknn_basis` 只保留 `S2[:, j] > 0` 的历史项。用户**有历史**、但目标内容与任何历史条目都没有正相似贡献时，`basis` 为空，代码误走「无历史用户」分支，输出 `你还没有历史互动记录，暂按内容编号顺序推荐。`（实测 `u0066`、`k=25` 的第 25 条）。
+- **修复**：新增 `_has_history(i)` 判别，把两种情形分开：
+  - 真的无历史（`R[i].sum() == 0`，如 `u0320`）→ 维持原 `_no_history_basis()` 与原文案；
+  - 有历史但零贡献 → `_zero_contribution_basis(i)`：`source_item_id` 取该用户真实交互过的条目（`R[i,x]==1`，`item_id` 最小者，确定性），`similarity = contribution = 0.0`，理由为
+    `你互动过的《{source}》与《{target}》暂无正向相似贡献（相似度 0.0000），按内容编号顺序展示。`
+- **验收**：`u0066` k=25 第 25 条 → `i0004 / score 0.0 / source i0005`，`misreports_no_history = false`；`u0320` 三条仍为原文案且 `source_item_id = null`；320 用户 × k=25 全量扫描：**有历史却误报「没有历史互动记录」的用户 0 个**，零贡献分支命中 1 条（即 u0066）。
+
+#### C03 推理服务故障不拖垮推荐（`ml/recommend_service.py`）
+
+- **问题**：`reason = self.llm_explain(...)` 无保护，解释器抛异常会让整条 `/api/recommend` 500；返回 `None`/空串则把空理由写进响应。
+- **修复**：`llm_explain` 调用包 try/except，异常或非字符串/空白结果一律**保留已生成的规则理由**（`base_reason`）；`explain_calls` 仍按实际调用计次。
+- **验收**：解释器 `raise OSError` / 返回 `None` / 返回 `"   "` 三种情形，u0025 top-5 的 `reason` 与无解释器时**逐字相同**，`reason_basis` 完整，句末仍只有一个「。」。审核侧故障路径：`_post_json` 全程抛 `OSError`（不发出外网请求）→ `post_json_calls = 3`（最多三次含首次）、`status = degraded`、`attempts = 3`、`error = transport_error`、`published = false`，`content_version` 与 `items` 均不变。
+
+#### C04 后端披露与证据可核对（`ml/llm_client.py`、`app/main.py`、`app/static/index.html`）
+
+- **问题一（后端冒充）**：`PROFILES` 里没有 `mock` 键，`LLMClient.__init__` 回退到 `PROFILES["local"]`，于是 `/api/stats` 在 `LLM_BACKEND=mock` 下返回 `llm_model = "Qwen2.5-7B-Instruct"`，页头也照此显示，容易让人误认为真的调用了在线模型。
+  - **修复**：`PROFILES` 新增 `"mock": ("", "mock-rules(离线规则, 非真实大模型)")`，回退目标改为 `PROFILES["mock"]`；新增 `LLMClient.is_mock` 属性；`/api/stats` 新增 `llm_is_mock` 布尔字段；页面按该字段显示「后端 mock（离线规则，非真实大模型）」，非 mock 时显示 `后端 {backend} · 模型 {model}`。
+- **问题二（证据位置不可核对）**：审核记录表只显示 `text.slice(0,26)` 截断内容，长文本无法人工比对 `evidence_span`。
+  - **修复**：`app/static/index.html` 新增 `auditFullText(text, span)`，完整显示原文并按 `evidence_span` 高亮切片，标注 `证据位置 [a, b) · 长度 n / 原文 m`；span 缺失或越界时明确提示，不做静默拼接。
+- **验收**：`/api/stats` → `{llm_backend: "mock", llm_model: "mock-rules(离线规则, 非真实大模型)", llm_is_mock: true}`；900 条 `texts.csv` 全量审核：有证据 422 条、带 span 422 条，**`span` 越界/形状非法 0 条、`text[span[0]:span[1]] != evidence` 0 条**。
+
+#### 回归边界（以上四项的共同约束）
+
+| 检查 | 结果 |
+| --- | --- |
+| 320 用户基础 top-10 与 `round(S,4)` + `item_id` 排序逐项比对 | **0 偏差** |
+| `cache_enabled × batch_enabled` 四组合输出 | **逐项一致** |
+| `data/*.csv` | **未修改**，`snapshot_id` 不变 |
+| 测试 | A **112 OK** / B **112 OK**（原 98 → +14：`test_recommend_service` +8、`test_app_integration` +6） |
+
 ---
 
 ## 4. 样例与证据（均可追溯）
