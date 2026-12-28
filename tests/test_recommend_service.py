@@ -695,5 +695,112 @@ class BatchCacheExplainTest(unittest.TestCase):
         self.assertNotIn("i0061", [x["item_id"] for x in old])
 
 
+class C01BoundedExposureTest(unittest.TestCase):
+    """C01（交接文档 §5）：连续投稿后最新内容必须进前十，同时保留个性化候选。"""
+
+    def test_latest_publish_in_top10_after_11_submissions(self):
+        svc = _new_service()
+        for n in range(1, 12):
+            svc.add_item("投稿内容%02d" % n)
+        out = svc.recommend("u0025", 10)
+        ids = [x["item_id"] for x in out]
+        self.assertEqual(len(out), 10)
+        self.assertIn("i0071", ids)                       # 最新一条必进前十
+        dyn = [i for i in ids if i >= "i0061"]
+        self.assertLessEqual(len(dyn), 2)                 # 动态占位有界
+        self.assertGreaterEqual(len(ids) - len(dyn), 8)    # 个性化候选保留
+
+    def test_fallback_score_monotonic_by_recency(self):
+        d, R, _, S, _ = _base()
+        svc = _new_service()
+        for n in range(1, 12):
+            svc.add_item("投稿内容%02d" % n)
+        i = 24                                            # u0025
+        base = round(max(float(S[i, j]) for j in range(60) if R[i, j] == 0) + 1.0, 4)
+        Srow, _ = svc._score_and_s2(i)
+        self.assertEqual(svc._fallback_score(i, Srow, 0), base)   # 第 0 条与旧口径逐位相同
+        self.assertEqual(svc._fallback_score(i, Srow, 10), round(base + 0.01, 4))
+        seq = [svc._fallback_score(i, Srow, n) for n in range(11)]
+        self.assertEqual(seq, sorted(seq))                # 越新分越高
+        self.assertEqual(len(set(seq)), 11)
+        # 返回结果里两条动态内容的分值与上式一致
+        got = {x["item_id"]: x["score"] for x in svc.recommend("u0025", 10)}
+        dyn = [k for k in got if k >= "i0061"]
+        self.assertEqual(len(dyn), 2)
+        for k in dyn:
+            self.assertEqual(got[k], seq[int(k[1:]) - 61])
+
+
+class C02ZeroContributionTest(unittest.TestCase):
+    """C02（交接文档 §5）：有历史但目标内容无正相似贡献时，不得误报「无历史」。"""
+
+    def test_u0066_k25_last_item_uses_zero_contribution_reason(self):
+        d, R, _, _, _ = _base()
+        i = int("u0066"[1:]) - 1
+        self.assertGreater(int(R[i].sum()), 0)
+        last = _new_service().recommend("u0066", 25)[-1]
+        self.assertEqual(last["score"], 0.0)
+        self.assertEqual(len(last["reason_basis"]), 1)
+        z = last["reason_basis"][0]
+        self.assertEqual(z["type"], "itemknn_similarity")
+        self.assertIsNotNone(z["source_item_id"])        # 有历史 -> source 必须是真实历史
+        self.assertEqual(int(R[i, _jid(z["source_item_id"])]), 1)
+        self.assertEqual(z["similarity"], 0.0)
+        self.assertEqual(z["contribution"], 0.0)
+        self.assertNotIn("没有历史互动记录", last["reason"])
+        self.assertIn(z["source_title"], last["reason"])
+        self.assertIn(last["title"], last["reason"])
+        self.assertEqual(last["reason"].count("。"), 1)
+
+    def test_u0320_no_history_reason_unchanged(self):
+        for x in _new_service().recommend("u0320", 3):
+            self.assertEqual(x["reason"], "你还没有历史互动记录，暂按内容编号顺序推荐。")
+            self.assertIsNone(x["reason_basis"][0]["source_item_id"])
+
+    def test_no_user_with_history_gets_no_history_reason(self):
+        d, R, _, _, _ = _base()
+        svc = _new_service()
+        bad, zero_hits = [], 0
+        for i in range(R.shape[0]):
+            uid = "u%04d" % (i + 1)
+            hist = int(R[i].sum())
+            for x in svc.recommend(uid, 25):
+                if hist > 0 and "没有历史互动记录" in x["reason"]:
+                    bad.append((uid, x["item_id"]))
+                if "暂无正向相似贡献" in x["reason"]:
+                    zero_hits += 1
+        self.assertEqual(bad, [])
+        self.assertGreaterEqual(zero_hits, 1)             # 用例确实覆盖到该分支
+
+
+class C03ExplainFailureTest(unittest.TestCase):
+    """C03（交接文档 §5）：理由改写失败时保留规则理由，推荐不整体失败。"""
+
+    def test_explain_exception_falls_back_to_rule_reason(self):
+        def boom(uid, title, reason):
+            raise OSError("explain backend down")
+
+        ref = [x["reason"] for x in _new_service().recommend("u0025", 5)]
+        svc = _new_service(llm_explain=boom)
+        t = {}
+        out = svc.recommend("u0025", 5, timing=t)
+        self.assertEqual([x["reason"] for x in out], ref)
+        self.assertEqual(t["explain_calls"], 5)
+        for x in out:
+            self.assertTrue(x["reason_basis"])
+            self.assertEqual(x["reason"].count("。"), 1)
+
+    def test_explain_none_or_blank_falls_back(self):
+        ref = [x["reason"] for x in _new_service().recommend("u0025", 3)]
+        for ret in (None, "", "   "):
+            svc = _new_service(llm_explain=lambda u, ti, r, _r=ret: _r)
+            self.assertEqual([x["reason"] for x in svc.recommend("u0025", 3)], ref)
+
+    def test_explain_success_still_used(self):
+        svc = _new_service(llm_explain=lambda u, ti, r: "改写：" + r)
+        for x in svc.recommend("u0025", 3):
+            self.assertTrue(x["reason"].startswith("改写："))
+
+
 if __name__ == "__main__":
     unittest.main()
