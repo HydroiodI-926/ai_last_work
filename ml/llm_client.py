@@ -18,6 +18,10 @@ import urllib.error
 import urllib.request
 
 PROFILES = {
+    # C04：mock 是离线规则后端，不是在线大模型。必须给出可识别的名字，
+    # 否则 stats 会把「mock + PROFILES['local'] 回退」显示成 Qwen2.5-7B-Instruct，
+    # 让人误以为真的调用了在线模型（交接文档 §5 C04）。
+    "mock": ("", "mock-rules(离线规则, 非真实大模型)"),
     "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen2.5-7b-instruct"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-9b-chat"),
@@ -161,11 +165,16 @@ def _parse_json_reply(raw):
 class LLMClient:
     def __init__(self, backend=None, base_url=None, model=None, api_key=None):
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
-        default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"] if "mock" in PROFILES else PROFILES["local"])
+        default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"])
         self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
         self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
+
+    @property
+    def is_mock(self):
+        """C04：页面/接口据此标注「离线规则后端」，不冒充真实模型。"""
+        return self.backend == "mock"
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512):

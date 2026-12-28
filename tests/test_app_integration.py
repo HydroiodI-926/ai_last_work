@@ -366,5 +366,101 @@ class AppIntegrationTest(unittest.TestCase):
 
 
 
+class C03FaultPathTest(unittest.TestCase):
+    """C03（交接文档 §5）：推理服务故障时保留规则理由，审核按降级策略拦截（全程不联网）。"""
+
+    def setUp(self):
+        self._reset_state()
+
+    def _reset_state(self):
+        os.environ["REC_CACHE_ENABLED"] = "1"
+        os.environ["REC_BATCH_ENABLED"] = "1"
+        M.ENGINE["service"] = None
+        M.ENGINE["cache"] = {}
+        M.ENGINE["content_version"] = 0
+        M.ENGINE["dynamic_items"] = []
+        M.ENGINE["audit"].clear()
+        M._warm()
+
+    def test_recommend_keeps_rule_reason_when_explain_raises(self):
+        """解释器抛 OSError 时推荐仍返回 200，且理由就是规则依据句（不是空串/异常）。"""
+        ref = _body(M.recommend("u0025", 5))
+        self._reset_state()
+        with mock.patch.object(M.ENGINE["llm"], "explain", side_effect=OSError("explain down")):
+            M.ENGINE["service"] = None
+            M._warm()                      # service 持有被 patch 后的 explain
+            got = _body(M.recommend("u0025", 5))
+        self.assertEqual([x["item_id"] for x in got], [x["item_id"] for x in ref])
+        self.assertEqual([x["score"] for x in got], [x["score"] for x in ref])
+        self.assertEqual([x["reason"] for x in got], [x["reason"] for x in ref])
+        for x in got:
+            self.assertTrue(x["reason"].strip())
+            self.assertTrue(x["reason_basis"])
+            self.assertEqual(x["reason"].count("。"), 1)
+
+    def _transport_dead_client(self):
+        """真实 LLMClient，但 _post_json 全部抛 OSError（不发出任何外网请求）。"""
+        import llm_client as LC             # app.main 已把 ml/ 加入 sys.path
+        return LC, LC.LLMClient(backend="local", base_url="http://127.0.0.1:9/v1")
+
+    def test_moderate_degrades_after_three_attempts_without_network(self):
+        LC, client = self._transport_dead_client()
+        with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")) as p:
+            res = client.moderate("今晚七点图书馆自习，有人一起吗")
+        self.assertEqual(p.call_count, 3)                  # 最多三次，含首次
+        self.assertEqual(res["status"], "degraded")
+        self.assertEqual(res["attempts"], 3)
+        self.assertEqual(res["error"], "transport_error")
+        self.assertTrue(AUDIT_FIELDS <= set(res))
+
+    def test_publish_blocks_when_transport_fails(self):
+        """审核传输失败 -> 即使降级标签是 normal，也 published=false 且不动内容版本。"""
+        LC, client = self._transport_dead_client()
+        svc = M.ENGINE["service"]
+        old = M.ENGINE["llm"]
+        try:
+            M.ENGINE["llm"] = client
+            with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")):
+                r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"})
+        finally:
+            M.ENGINE["llm"] = old
+        self.assertIs(r["published"], False)
+        self.assertEqual(r["audit"]["status"], "degraded")
+        self.assertEqual(r["audit"]["attempts"], 3)
+        self.assertEqual(r["audit"]["error"], "transport_error")
+        self.assertEqual(svc.content_version, 0)
+        self.assertEqual(len(svc.dynamic_items), 0)
+        self.assertEqual(len(svc.items), 60)
+
+
+class C04BackendDisclosureTest(unittest.TestCase):
+    """C04（交接文档 §5）：页面/接口说清真实后端，长文本证据位置可人工核对。"""
+
+    def test_stats_discloses_mock_and_drops_qwen_name(self):
+        s = M.stats()
+        self.assertEqual(s["llm_backend"], "mock")
+        self.assertIs(s["llm_is_mock"], True)
+        self.assertNotIn("Qwen", s["llm_model"])
+        self.assertIn("mock", s["llm_model"])
+
+    def test_evidence_span_equals_verbatim_slice_for_long_text(self):
+        llm = M.ENGINE["llm"]
+        text = "同学你好，我把同学的手机号发你，有事直接联系我。"
+        a = llm.moderate(text)
+        self.assertEqual(a["label"], "privacy")
+        sp = a["evidence_span"]
+        self.assertIsNotNone(sp)
+        self.assertTrue(0 <= sp[0] < sp[1] <= len(text))
+        self.assertEqual(text[sp[0]:sp[1]], a["evidence"])   # 页面高亮的就是这段切片
+
+    def test_static_page_renders_backend_and_highlights_span(self):
+        with open(os.path.join(ROOT, "app", "static", "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("llm_is_mock", html)                   # 页面按后端真伪分支
+        self.assertIn("离线规则", html)
+        self.assertIn("auditFullText", html)                 # 长文本 + 证据高亮
+        self.assertIn("evidence_span 越界", html)
+
+
 if __name__ == "__main__":
     unittest.main()
