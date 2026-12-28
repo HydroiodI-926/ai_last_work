@@ -14,6 +14,12 @@
   * 每个返回项带 reason_basis（>=1 条），来源为真实的 topk 掩码相似度 S2
     （与 ItemKNN.score() 同一掩码，见 reports/perf/make_samples.py:21-30）；
   * 动态新内容走 new_item_fallback —— 规则名 new_item_priority（见 FALLBACK_RULE 与报告）。
+
+C01–C03 补充（交接文档「第三轮剩余代码问题」）：
+  * C01 新投稿有界曝光：回退分随「越新」单调 +0.001，且单次返回里动态内容最多占
+    MAX_DYNAMIC_SLOTS 个位置 —— 最新投稿必进前十，个性化候选不被挤空；
+  * C02 有历史但无正相似贡献：不再误用「无历史用户」文案，改为可核验的 0 相似度 basis；
+  * C03 解释器失败降级：llm_explain 抛错/返回空时保留规则理由，不让推荐整体 500。
 """
 import copy
 import time
@@ -27,6 +33,13 @@ except ImportError:                  # imported as package: ml.recommend_service
 
 FALLBACK_RULE = "new_item_priority"
 DEFAULT_K = 10
+
+# C01：动态新内容的有界曝光。
+# 第 t 条动态内容（0 基，越新 t 越大）的回退分 = 基准分 + DYNAMIC_SCORE_STEP * t，
+# 保证最新投稿一定排在其它动态内容之前；t=0 时与旧实现逐位相同。
+# 单次返回里动态内容最多占 MAX_DYNAMIC_SLOTS 个位置，避免连续投稿把个性化候选整段挤掉。
+DYNAMIC_SCORE_STEP = 0.001
+MAX_DYNAMIC_SLOTS = 2
 
 
 def masked_similarity(rec):
@@ -122,11 +135,23 @@ class RecommendService:
         """兼容内部/测试入口：返回用户 i 的 float64 score 行。"""
         return self._score_and_s2(i)[0]
 
-    def _fallback_score(self, i, Srow):
-        """new_item_priority 的 fallback_score = round(max(基础候选未舍入 score) + 1.0, 4)."""
+    def _fallback_base_score(self, i, Srow):
+        """new_item_priority 的基准回退分 = round(max(基础候选未舍入 score) + 1.0, 4)。"""
         base = [j for j in range(self._n_base) if self.R[i, j] == 0]
         m = max(float(Srow[j]) for j in base) if base else 0.0
         return round(m + 1.0, 4)
+
+    def _fallback_score(self, i, Srow, ordinal=0):
+        """C01：第 ordinal 条动态内容（0 基，越新越大）的回退分 = 基准 + 0.001 * ordinal。
+
+        ordinal=0 与旧实现逐位相同（round(max + 1.0, 4)），既有样例与断言不受影响；
+        越新的内容分越高，避免「同分按 item_id 升序」把最新投稿挤到候选末尾。
+        """
+        return round(self._fallback_base_score(i, Srow) + DYNAMIC_SCORE_STEP * int(ordinal), 4)
+
+    def _has_history(self, i):
+        """该用户是否有任何历史交互（C02 用来区分「无历史」与「有历史但零贡献」）。"""
+        return bool(float(self.R[i].sum()) > 0.0)
 
     @staticmethod
     def _pick_source(i, R, items):
@@ -153,6 +178,22 @@ class RecommendService:
         # u0320 无任何历史交互时的合法退化 basis（contract 允许 source_item_id = null）
         return [{"type": "itemknn_similarity", "source_item_id": None, "source_title": None,
                  "similarity": 0.0, "contribution": 0.0}]
+
+    def _zero_contribution_basis(self, i):
+        """C02：用户有历史，但目标内容与任何历史条目都没有正相似贡献（score == 0.0）。
+
+        与「无历史用户」严格区分：source 必须是该用户真实交互过的条目（R[i,x]==1，
+        取 item_id 最小者，确定性），similarity/contribution 都是真实的 0.0，
+        理由不再复用「你还没有历史互动记录」这句（原实现把两种情形混为一谈）。
+        """
+        x = self._pick_source(i, self.R, self.items)
+        return [{
+            "type": "itemknn_similarity",
+            "source_item_id": self.items[x]["item_id"],
+            "source_title": self.items[x]["title"],
+            "similarity": 0.0,
+            "contribution": 0.0,
+        }]
 
     def _fallback_basis(self, i, j, fs):
         x = self._pick_source(i, self.R, self.items)
@@ -198,6 +239,13 @@ class RecommendService:
     def _reason_no_history():
         return "你还没有历史互动记录，暂按内容编号顺序推荐。"
 
+    @staticmethod
+    def _reason_zero_contribution(basis, target_title):
+        """C02 文案：句末只有一个「。」，点明「有历史、但该内容无正向相似贡献」。"""
+        top = basis[0]
+        return ("你互动过的《%s》与《%s》暂无正向相似贡献（相似度 %.4f），按内容编号顺序展示。"
+                % (top["source_title"], target_title, float(top["similarity"])))
+
     # ---------- public: recommend ----------
     def recommend(self, user_id, k=DEFAULT_K, timing=None):
         t_start = time.perf_counter()
@@ -237,15 +285,29 @@ class RecommendService:
         tr = time.perf_counter()
         n_now = len(self.items)
         has_dynamic = n_now > self._n_base
-        fs = self._fallback_score(i, Srow) if has_dynamic else None
+        # C01：动态内容按「越新分越高」的回退分参与排序；第 0 条与旧实现逐位相同。
+        fs_map = ({j: self._fallback_score(i, Srow, j - self._n_base)
+                   for j in range(self._n_base, n_now)} if has_dynamic else {})
         # effective scores: base rows use raw score; dynamic items use fallback_score
-        eff = [float(Srow[j]) if j < self._n_base else float(fs) for j in range(n_now)]
+        eff = [float(Srow[j]) if j < self._n_base else float(fs_map[j]) for j in range(n_now)]
         cand = [j for j in range(n_now) if self.R[i, j] == 0]
         # 排序键 = 返回给用户的 4 位 score（docs/api.md:181「同分按 item_id 升序」；
         # score 在同一契约里定义为 round(float(S[i,j]),4)）。若用未舍入 float64 排序，
         # 会出现「返回的 4 位 score 相同却没按 item_id 升序」（N05：u0175/u0192/u0300）。
         cand.sort(key=lambda j: (-round(eff[j], 4), self.items[j]["item_id"]))
-        top = cand[:k]
+        # C01：动态内容单次最多占 MAX_DYNAMIC_SLOTS 个位置。排序里最新投稿分最高，
+        # 因此配额内一定包含它；个性化候选不会被连续投稿整段挤掉。
+        top = []
+        dyn_used = 0
+        if k > 0:
+            for j in cand:
+                if j >= self._n_base:
+                    if dyn_used >= MAX_DYNAMIC_SLOTS:
+                        continue
+                    dyn_used += 1
+                top.append(j)
+                if len(top) >= k:
+                    break
         rank_ms = (time.perf_counter() - tr) * 1000.0
 
         # reason stage (basis + llm_explain)
@@ -254,21 +316,32 @@ class RecommendService:
         out = []
         for j in top:
             if j >= self._n_base:
-                basis = self._fallback_basis(i, j, fs)
+                basis = self._fallback_basis(i, j, fs_map[j])
                 base_reason = self._reason_fallback(self.items[j]["title"], basis)
-                sval = float(fs)
+                sval = float(fs_map[j])
             else:
                 basis = self._itemknn_basis(i, j, S2)
                 if basis:
                     base_reason = self._reason_itemknn(basis, self.items[j]["title"])
+                elif self._has_history(i):
+                    # C02：有历史、但目标内容与任何历史条目都无正相似贡献。
+                    # 原实现把它和「无历史用户」混为一谈，误报「你还没有历史互动记录」。
+                    basis = self._zero_contribution_basis(i)
+                    base_reason = self._reason_zero_contribution(basis, self.items[j]["title"])
                 else:  # 无历史交互（u0320）：合法退化 basis，source_item_id=null
                     basis = self._no_history_basis()
                     base_reason = self._reason_no_history()
                 sval = float(Srow[j])
             reason = base_reason
             if self.llm_explain is not None:
-                reason = self.llm_explain(user_id, self.items[j]["title"], base_reason)
+                # C03：解释器异常/空串不得让整条推荐失败，保留已生成的规则理由。
+                try:
+                    got = self.llm_explain(user_id, self.items[j]["title"], base_reason)
+                except Exception:
+                    got = None
                 explain_calls += 1
+                if isinstance(got, str) and got.strip():
+                    reason = got
             out.append({
                 "item_id": self.items[j]["item_id"],
                 "title": self.items[j]["title"],
