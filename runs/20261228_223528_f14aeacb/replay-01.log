@@ -1,0 +1,47 @@
+running exact-seed-20261217 fit 531 val 144
+running exact-seed-20261218 fit 542 val 133
+running exact-seed-20261219 fit 531 val 144
+running exact-seed-20261220 fit 559 val 116
+running exact-seed-20261221 fit 544 val 131
+running template-fold-0 fit 488 val 187
+running template-fold-1 fit 511 val 164
+running template-fold-2 fit 522 val 153
+running template-fold-3 fit 504 val 171
+{
+  "exact_text": {
+    "lr": 0.1,
+    "l2": 0.0001,
+    "val_macro_f1": {
+      "n": 5,
+      "mean": 0.899586,
+      "std_population": 0.011942,
+      "min": 0.880798,
+      "max": 0.913364
+    },
+    "val_accuracy": {
+      "n": 5,
+      "mean": 0.907159,
+      "std_population": 0.014959,
+      "min": 0.887218,
+      "max": 0.930556
+    }
+  },
+  "sentence_template": {
+    "lr": 0.1,
+    "l2": 0.0001,
+    "val_macro_f1": {
+      "n": 4,
+      "mean": 0.50345,
+      "std_population": 0.191638,
+      "min": 0.218748,
+      "max": 0.697627
+    },
+    "val_accuracy": {
+      "n": 4,
+      "mean": 0.562865,
+      "std_population": 0.170127,
+      "min": 0.365854,
+      "max": 0.760234
+    }
+  }
+}

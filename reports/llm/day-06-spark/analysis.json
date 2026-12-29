@@ -1,0 +1,539 @@
+{
+  "schema": "llm-moderation-derived-analysis/v1",
+  "derived_at": "2026-12-29T11:54:19.080707+08:00",
+  "source_directory": "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\llm\\day-06-spark",
+  "source_per_sample_sha256": "adfe55c8e55db3a702d0860481b1562b15178adbc14e34ce1c302d3075913a57",
+  "source_summary_sha256": "a6c1022e423637353639c6f32f6e20dfcdb34651e9b9a1ac520539f01ecb49d5",
+  "groups": {
+    "all": {
+      "system_all": {
+        "n": 200,
+        "accuracy": 0.715,
+        "macro_f1": 0.652096,
+        "per_label": {
+          "abuse": {
+            "tp": 28,
+            "fp": 46,
+            "fn": 9,
+            "precision": 0.378378,
+            "recall": 0.756757,
+            "f1": 0.504505
+          },
+          "ad": {
+            "tp": 20,
+            "fp": 2,
+            "fn": 24,
+            "precision": 0.909091,
+            "recall": 0.454545,
+            "f1": 0.606061
+          },
+          "normal": {
+            "tp": 84,
+            "fp": 9,
+            "fn": 9,
+            "precision": 0.903226,
+            "recall": 0.903226,
+            "f1": 0.903226
+          },
+          "privacy": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 15,
+            "precision": 1.0,
+            "recall": 0.423077,
+            "f1": 0.594595
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 192,
+          "denominator": 200,
+          "rate": 0.96
+        },
+        "strict_trigger_coverage": {
+          "numerator": 107,
+          "denominator": 107,
+          "rate": 1.0
+        },
+        "empty_evidence": 8,
+        "status": {
+          "degraded": 30,
+          "ok": 170
+        },
+        "attempts": {
+          "1": 162,
+          "2": 6,
+          "3": 32
+        },
+        "error": {
+          "None": 170,
+          "invalid_evidence": 30
+        }
+      },
+      "real_ok_only": {
+        "n": 170,
+        "accuracy": 0.717647,
+        "macro_f1": 0.523189,
+        "per_label": {
+          "abuse": {
+            "tp": 28,
+            "fp": 46,
+            "fn": 2,
+            "precision": 0.378378,
+            "recall": 0.933333,
+            "f1": 0.538462
+          },
+          "ad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 24,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "normal": {
+            "tp": 83,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.976471,
+            "recall": 0.912088,
+            "f1": 0.943182
+          },
+          "privacy": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 14,
+            "precision": 1.0,
+            "recall": 0.44,
+            "f1": 0.611111
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 170,
+          "denominator": 170,
+          "rate": 1.0
+        },
+        "strict_trigger_coverage": {
+          "numerator": 85,
+          "denominator": 85,
+          "rate": 1.0
+        },
+        "empty_evidence": 0,
+        "status": {
+          "ok": 170
+        },
+        "attempts": {
+          "1": 162,
+          "2": 6,
+          "3": 2
+        },
+        "error": {
+          "None": 170
+        }
+      },
+      "degraded_only": {
+        "n": 30,
+        "accuracy": 0.7,
+        "macro_f1": 0.288095,
+        "per_label": {
+          "abuse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ad": {
+            "tp": 20,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.909091,
+            "recall": 1.0,
+            "f1": 0.952381
+          },
+          "normal": {
+            "tp": 1,
+            "fp": 7,
+            "fn": 1,
+            "precision": 0.125,
+            "recall": 0.5,
+            "f1": 0.2
+          },
+          "privacy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 22,
+          "denominator": 30,
+          "rate": 0.733333
+        },
+        "strict_trigger_coverage": {
+          "numerator": 22,
+          "denominator": 22,
+          "rate": 1.0
+        },
+        "empty_evidence": 8,
+        "status": {
+          "degraded": 30
+        },
+        "attempts": {
+          "3": 30
+        },
+        "error": {
+          "invalid_evidence": 30
+        }
+      }
+    },
+    "groupA": {
+      "system_all": {
+        "n": 184,
+        "accuracy": 0.777174,
+        "macro_f1": 0.705407,
+        "per_label": {
+          "abuse": {
+            "tp": 28,
+            "fp": 34,
+            "fn": 7,
+            "precision": 0.451613,
+            "recall": 0.8,
+            "f1": 0.57732
+          },
+          "ad": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 21,
+            "precision": 1.0,
+            "recall": 0.487805,
+            "f1": 0.655738
+          },
+          "normal": {
+            "tp": 84,
+            "fp": 7,
+            "fn": 0,
+            "precision": 0.923077,
+            "recall": 1.0,
+            "f1": 0.96
+          },
+          "privacy": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 13,
+            "precision": 1.0,
+            "recall": 0.458333,
+            "f1": 0.628571
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 176,
+          "denominator": 184,
+          "rate": 0.956522
+        },
+        "strict_trigger_coverage": {
+          "numerator": 93,
+          "denominator": 93,
+          "rate": 1.0
+        },
+        "empty_evidence": 8,
+        "status": {
+          "degraded": 28,
+          "ok": 156
+        },
+        "attempts": {
+          "1": 150,
+          "2": 4,
+          "3": 30
+        },
+        "error": {
+          "None": 156,
+          "invalid_evidence": 28
+        }
+      },
+      "real_ok_only": {
+        "n": 156,
+        "accuracy": 0.782051,
+        "macro_f1": 0.562698,
+        "per_label": {
+          "abuse": {
+            "tp": 28,
+            "fp": 34,
+            "fn": 0,
+            "precision": 0.451613,
+            "recall": 1.0,
+            "f1": 0.622222
+          },
+          "ad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 21,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "normal": {
+            "tp": 83,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "privacy": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 13,
+            "precision": 1.0,
+            "recall": 0.458333,
+            "f1": 0.628571
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 156,
+          "denominator": 156,
+          "rate": 1.0
+        },
+        "strict_trigger_coverage": {
+          "numerator": 73,
+          "denominator": 73,
+          "rate": 1.0
+        },
+        "empty_evidence": 0,
+        "status": {
+          "ok": 156
+        },
+        "attempts": {
+          "1": 150,
+          "2": 4,
+          "3": 2
+        },
+        "error": {
+          "None": 156
+        }
+      },
+      "degraded_only": {
+        "n": 28,
+        "accuracy": 0.75,
+        "macro_f1": 0.407407,
+        "per_label": {
+          "abuse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ad": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "normal": {
+            "tp": 1,
+            "fp": 7,
+            "fn": 0,
+            "precision": 0.125,
+            "recall": 1.0,
+            "f1": 0.222222
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 20,
+          "denominator": 28,
+          "rate": 0.714286
+        },
+        "strict_trigger_coverage": {
+          "numerator": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "empty_evidence": 8,
+        "status": {
+          "degraded": 28
+        },
+        "attempts": {
+          "3": 28
+        },
+        "error": {
+          "invalid_evidence": 28
+        }
+      }
+    },
+    "groupB": {
+      "system_all": {
+        "n": 16,
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "per_label": {
+          "abuse": {
+            "tp": 0,
+            "fp": 12,
+            "fn": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ad": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "normal": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 9,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "privacy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "strict_trigger_coverage": {
+          "numerator": 14,
+          "denominator": 14,
+          "rate": 1.0
+        },
+        "empty_evidence": 0,
+        "status": {
+          "degraded": 2,
+          "ok": 14
+        },
+        "attempts": {
+          "1": 12,
+          "2": 2,
+          "3": 2
+        },
+        "error": {
+          "None": 14,
+          "invalid_evidence": 2
+        }
+      },
+      "real_ok_only": {
+        "n": 14,
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "per_label": {
+          "abuse": {
+            "tp": 0,
+            "fp": 12,
+            "fn": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "normal": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "privacy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 14,
+          "denominator": 14,
+          "rate": 1.0
+        },
+        "strict_trigger_coverage": {
+          "numerator": 12,
+          "denominator": 12,
+          "rate": 1.0
+        },
+        "empty_evidence": 0,
+        "status": {
+          "ok": 14
+        },
+        "attempts": {
+          "1": 12,
+          "2": 2
+        },
+        "error": {
+          "None": 14
+        }
+      },
+      "degraded_only": {
+        "n": 2,
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "per_label": {
+          "normal": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "privacy": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "evidence_in_text": {
+          "numerator": 2,
+          "denominator": 2,
+          "rate": 1.0
+        },
+        "strict_trigger_coverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "rate": 1.0
+        },
+        "empty_evidence": 0,
+        "status": {
+          "degraded": 2
+        },
+        "attempts": {
+          "3": 2
+        },
+        "error": {
+          "invalid_evidence": 2
+        }
+      }
+    }
+  }
+}

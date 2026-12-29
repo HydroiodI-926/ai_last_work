@@ -1,0 +1,134 @@
+{
+  "repo": "ai_last_work-unified",
+  "case": "C01-C04",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "python": "3.9.9",
+  "numpy": "2.0.2",
+  "os": "Windows-10-10.0.26300-SP0",
+  "c01_u0025": {
+    "top10_ids": [
+      "i0071",
+      "i0070",
+      "i0007",
+      "i0017",
+      "i0022",
+      "i0019",
+      "i0032",
+      "i0042",
+      "i0012",
+      "i0052"
+    ],
+    "top10_scores": [
+      14.5474,
+      14.5464,
+      13.5374,
+      10.8132,
+      10.6645,
+      9.4476,
+      9.3007,
+      8.4795,
+      8.0533,
+      6.8844
+    ],
+    "latest_i0071_in_top10": true,
+    "dynamic_slots": 2,
+    "personalized_slots": 8,
+    "content_version": 11
+  },
+  "c01_all_users": {
+    "users": 320,
+    "missing_latest": [],
+    "dynamic_slots_over_limit": [],
+    "max_dynamic_slots": 2
+  },
+  "c01_fallback_score": {
+    "seq": [
+      14.5374,
+      14.5384,
+      14.5394,
+      14.5404,
+      14.5414,
+      14.5424,
+      14.5434,
+      14.5444,
+      14.5454,
+      14.5464,
+      14.5474
+    ],
+    "strictly_increasing": true,
+    "ordinal0_equals_old_impl": true,
+    "step": 0.001
+  },
+  "c02_u0066_k25_last": {
+    "history_interactions": 22,
+    "item_id": "i0004",
+    "score": 0.0,
+    "reason": "你互动过的《内容5》与《内容4》暂无正向相似贡献（相似度 0.0000），按内容编号顺序展示。",
+    "reason_basis": [
+      {
+        "type": "itemknn_similarity",
+        "source_item_id": "i0005",
+        "source_title": "内容5",
+        "similarity": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "misreports_no_history": false
+  },
+  "c02_scan_k25": {
+    "misreport_users_with_history": [],
+    "zero_contribution_items": 1,
+    "zero_contribution_sample": [
+      [
+        "u0066",
+        "i0004"
+      ]
+    ]
+  },
+  "c02_u0320": {
+    "history_interactions": 0,
+    "reason": "你还没有历史互动记录，暂按内容编号顺序推荐。",
+    "source_item_id": null
+  },
+  "c03_explain": {
+    "identical_when_exception": true,
+    "identical_when_return_none": true,
+    "identical_when_return_blank": true,
+    "items_checked": 5
+  },
+  "c03_audit": {
+    "post_json_calls": 3,
+    "status": "degraded",
+    "attempts": 3,
+    "error": "transport_error",
+    "label": "normal",
+    "fields": [
+      "attempts",
+      "confidence",
+      "error",
+      "evidence",
+      "evidence_span",
+      "label",
+      "status"
+    ]
+  },
+  "c04_stats": {
+    "llm_backend": "mock",
+    "llm_model": "mock-rules（离线规则，非大模型）",
+    "llm_is_mock": true
+  },
+  "c04_evidence_span": {
+    "texts": 900,
+    "with_evidence": 422,
+    "with_span": 422,
+    "invalid_or_mismatch": []
+  },
+  "regression_top10": {
+    "users_checked": 320,
+    "mismatch_users": []
+  },
+  "regression_g1_g2": {
+    "requests": 5,
+    "four_combinations_identical": true
+  }
+}

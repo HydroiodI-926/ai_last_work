@@ -1,0 +1,770 @@
+{
+  "schema": "supplementary-recommendation-stability/v1",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "environment": {
+    "python": "3.9.9",
+    "numpy": "2.0.2",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
+  "protocol": {
+    "split_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "init_seed": 42,
+    "k": 10,
+    "epochs": 40,
+    "socialmf": "F07 修复后的当前实现；不与原始符号错误版本混作同一算法",
+    "tie_rules": {
+      "numpy_argsort_desc": "保留旧实验 np.argsort 同分顺序",
+      "item_id_asc": "展示分数降序，同分按 item_id 升序"
+    },
+    "cold_start": "训练交互数 < 3；P@10 分母为全部冷启动用户数×10，并另报其中有留出正例的人数"
+  },
+  "data_sha256": {
+    "users.csv": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341",
+    "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
+    "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
+    "social.csv": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392"
+  },
+  "archived_single_seed_reference": {
+    "itemknn": {
+      "p_at_10": 0.215312,
+      "recall_at_10": 0.7103,
+      "p_at_10_317": 0.21735,
+      "hits_total": 689,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 9,
+      "cold_p_at_10_20": 0.045,
+      "cold_hits_17": 9,
+      "cold_p_at_10_17": 0.052941,
+      "sec": 0.0
+    },
+    "mf": {
+      "p_at_10": 0.178125,
+      "recall_at_10": 0.5876,
+      "p_at_10_317": 0.179811,
+      "hits_total": 570,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 4,
+      "cold_p_at_10_20": 0.02,
+      "cold_hits_17": 4,
+      "cold_p_at_10_17": 0.023529,
+      "sec": 1.06
+    },
+    "socialmf": {
+      "p_at_10": 0.142187,
+      "recall_at_10": 0.4691,
+      "p_at_10_317": 0.143533,
+      "hits_total": 455,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "cold_hits_20": 2,
+      "cold_p_at_10_20": 0.01,
+      "cold_hits_17": 2,
+      "cold_p_at_10_17": 0.011765,
+      "sec": 1.28
+    }
+  },
+  "archived_reference_note": "这里只是原 seed=42 历史对照；10 次均值完全由 results/rec_runs.csv 重新计算。",
+  "split_checks": [
+    {
+      "split_seed": 42,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "e60abcc5104f192a3a1b090adf92da87a079da4d142445ab2a7430fbd4b5e648"
+    },
+    {
+      "split_seed": 43,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "eb23d280cde57b40f0e15a566bf77e7901ea428588c6dd187c79bd1dcf0478fe"
+    },
+    {
+      "split_seed": 44,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "9a7a7cbff117ab647b859fee21f06bb9a3470af6c49d635dd3725927724418c3"
+    },
+    {
+      "split_seed": 45,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "3d6a2492c8f458a13ad138741b0e626acbf35d6675ffeef2f1f27c8c3f3b70bc"
+    },
+    {
+      "split_seed": 46,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "ca4db4d848b5c1680f7cf5281d4207976e909daea2520dcc6e6e25407a052566"
+    },
+    {
+      "split_seed": 47,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "71a75dc2bb353f911ef2fb98cdf17debebb83fc9af59e69a54ef1f0586609810"
+    },
+    {
+      "split_seed": 48,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "b4a46289e8b7d4b3aa73452e86a65ec1a18b575136c182c30938bfa8746a5568"
+    },
+    {
+      "split_seed": 49,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "2aa25c65d639f723831aefa9e7baad4952abfea70e206b92cea18f53c2f00889"
+    },
+    {
+      "split_seed": 50,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "5ddd59faa2603368f831cd906fcb4c666a2932b3a38d42451f2dbfe396ef4d3e"
+    },
+    {
+      "split_seed": 51,
+      "train_pos": 4320,
+      "test_pos": 970,
+      "overlap": 0,
+      "users_with_test_pos": 317,
+      "cold_users": 20,
+      "cold_users_with_test_pos": 17,
+      "holdout_sha256": "4a7b0175327efb188cee33a3f8bc89997778a2d7669d11d8523fa92a2004eeb8"
+    }
+  ],
+  "summary": {
+    "popularity|numpy_argsort_desc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.124906,
+        "std_population": 0.003668,
+        "min": 0.11875,
+        "max": 0.130938,
+        "values": [
+          0.127812,
+          0.1275,
+          0.122188,
+          0.126875,
+          0.130938,
+          0.120313,
+          0.127812,
+          0.123438,
+          0.123438,
+          0.11875
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.412062,
+        "std_population": 0.012102,
+        "min": 0.391753,
+        "max": 0.431959,
+        "values": [
+          0.421649,
+          0.420619,
+          0.403093,
+          0.418557,
+          0.431959,
+          0.396907,
+          0.421649,
+          0.407216,
+          0.407216,
+          0.391753
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0215,
+        "std_population": 0.007433,
+        "min": 0.01,
+        "max": 0.035,
+        "values": [
+          0.03,
+          0.015,
+          0.025,
+          0.025,
+          0.02,
+          0.01,
+          0.015,
+          0.025,
+          0.035,
+          0.015
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "popularity|item_id_asc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.125094,
+        "std_population": 0.003658,
+        "min": 0.119063,
+        "max": 0.132188,
+        "values": [
+          0.126562,
+          0.128125,
+          0.122813,
+          0.127812,
+          0.132188,
+          0.120625,
+          0.125625,
+          0.123438,
+          0.124688,
+          0.119063
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.41268,
+        "std_population": 0.012067,
+        "min": 0.392784,
+        "max": 0.436082,
+        "values": [
+          0.417526,
+          0.42268,
+          0.405155,
+          0.421649,
+          0.436082,
+          0.397938,
+          0.414433,
+          0.407216,
+          0.41134,
+          0.392784
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0215,
+        "std_population": 0.007433,
+        "min": 0.01,
+        "max": 0.035,
+        "values": [
+          0.03,
+          0.015,
+          0.025,
+          0.025,
+          0.02,
+          0.01,
+          0.015,
+          0.025,
+          0.035,
+          0.015
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "itemknn|numpy_argsort_desc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.212718,
+        "std_population": 0.003623,
+        "min": 0.208125,
+        "max": 0.220625,
+        "values": [
+          0.215312,
+          0.214062,
+          0.215625,
+          0.210625,
+          0.208125,
+          0.20875,
+          0.209687,
+          0.220625,
+          0.211562,
+          0.212812
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.701753,
+        "std_population": 0.011952,
+        "min": 0.686598,
+        "max": 0.727835,
+        "values": [
+          0.710309,
+          0.706186,
+          0.71134,
+          0.694845,
+          0.686598,
+          0.68866,
+          0.691753,
+          0.727835,
+          0.697938,
+          0.702062
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0475,
+        "std_population": 0.006021,
+        "min": 0.04,
+        "max": 0.06,
+        "values": [
+          0.045,
+          0.04,
+          0.05,
+          0.06,
+          0.05,
+          0.04,
+          0.045,
+          0.045,
+          0.055,
+          0.045
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "itemknn|item_id_asc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.212687,
+        "std_population": 0.003658,
+        "min": 0.208125,
+        "max": 0.220625,
+        "values": [
+          0.215312,
+          0.214062,
+          0.215625,
+          0.210625,
+          0.208125,
+          0.208437,
+          0.209687,
+          0.220625,
+          0.211562,
+          0.212812
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.70165,
+        "std_population": 0.012068,
+        "min": 0.686598,
+        "max": 0.727835,
+        "values": [
+          0.710309,
+          0.706186,
+          0.71134,
+          0.694845,
+          0.686598,
+          0.687629,
+          0.691753,
+          0.727835,
+          0.697938,
+          0.702062
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.047,
+        "std_population": 0.006782,
+        "min": 0.035,
+        "max": 0.06,
+        "values": [
+          0.045,
+          0.04,
+          0.05,
+          0.06,
+          0.05,
+          0.035,
+          0.045,
+          0.045,
+          0.055,
+          0.045
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "mf|numpy_argsort_desc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.175281,
+        "std_population": 0.002996,
+        "min": 0.169375,
+        "max": 0.179063,
+        "values": [
+          0.178125,
+          0.175313,
+          0.172813,
+          0.1775,
+          0.171875,
+          0.169375,
+          0.17625,
+          0.179063,
+          0.178125,
+          0.174375
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.578248,
+        "std_population": 0.009882,
+        "min": 0.558763,
+        "max": 0.590722,
+        "values": [
+          0.587629,
+          0.578351,
+          0.570103,
+          0.585567,
+          0.56701,
+          0.558763,
+          0.581443,
+          0.590722,
+          0.587629,
+          0.575258
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0145,
+        "std_population": 0.00522,
+        "min": 0.005,
+        "max": 0.025,
+        "values": [
+          0.02,
+          0.015,
+          0.005,
+          0.015,
+          0.01,
+          0.015,
+          0.025,
+          0.015,
+          0.01,
+          0.015
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "mf|item_id_asc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.175281,
+        "std_population": 0.002996,
+        "min": 0.169375,
+        "max": 0.179063,
+        "values": [
+          0.178125,
+          0.175313,
+          0.172813,
+          0.1775,
+          0.171875,
+          0.169375,
+          0.17625,
+          0.179063,
+          0.178125,
+          0.174375
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.578248,
+        "std_population": 0.009882,
+        "min": 0.558763,
+        "max": 0.590722,
+        "values": [
+          0.587629,
+          0.578351,
+          0.570103,
+          0.585567,
+          0.56701,
+          0.558763,
+          0.581443,
+          0.590722,
+          0.587629,
+          0.575258
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0145,
+        "std_population": 0.00522,
+        "min": 0.005,
+        "max": 0.025,
+        "values": [
+          0.02,
+          0.015,
+          0.005,
+          0.015,
+          0.01,
+          0.015,
+          0.025,
+          0.015,
+          0.01,
+          0.015
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "socialmf_fixed|numpy_argsort_desc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.1945,
+        "std_population": 0.001912,
+        "min": 0.190938,
+        "max": 0.197813,
+        "values": [
+          0.195,
+          0.197813,
+          0.197187,
+          0.19375,
+          0.194688,
+          0.193438,
+          0.190938,
+          0.195312,
+          0.194062,
+          0.192812
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.641649,
+        "std_population": 0.006308,
+        "min": 0.629897,
+        "max": 0.652577,
+        "values": [
+          0.643299,
+          0.652577,
+          0.650515,
+          0.639175,
+          0.642268,
+          0.638144,
+          0.629897,
+          0.64433,
+          0.640206,
+          0.636082
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0195,
+        "std_population": 0.005679,
+        "min": 0.01,
+        "max": 0.03,
+        "values": [
+          0.03,
+          0.025,
+          0.02,
+          0.02,
+          0.01,
+          0.015,
+          0.02,
+          0.015,
+          0.015,
+          0.025
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    },
+    "socialmf_fixed|item_id_asc": {
+      "p_at_10": {
+        "n": 10,
+        "mean": 0.1945,
+        "std_population": 0.001912,
+        "min": 0.190938,
+        "max": 0.197813,
+        "values": [
+          0.195,
+          0.197813,
+          0.197187,
+          0.19375,
+          0.194688,
+          0.193438,
+          0.190938,
+          0.195312,
+          0.194062,
+          0.192812
+        ]
+      },
+      "recall_at_10": {
+        "n": 10,
+        "mean": 0.641649,
+        "std_population": 0.006308,
+        "min": 0.629897,
+        "max": 0.652577,
+        "values": [
+          0.643299,
+          0.652577,
+          0.650515,
+          0.639175,
+          0.642268,
+          0.638144,
+          0.629897,
+          0.64433,
+          0.640206,
+          0.636082
+        ]
+      },
+      "cold_p_at_10": {
+        "n": 10,
+        "mean": 0.0195,
+        "std_population": 0.005679,
+        "min": 0.01,
+        "max": 0.03,
+        "values": [
+          0.03,
+          0.025,
+          0.02,
+          0.02,
+          0.01,
+          0.015,
+          0.02,
+          0.015,
+          0.015,
+          0.025
+        ]
+      },
+      "cold_users_per_split": [
+        20
+      ],
+      "cold_users_with_test_pos_per_split": [
+        17
+      ]
+    }
+  },
+  "pairwise_hit_comparison": {
+    "itemknn_minus_mf|numpy_argsort_desc": {
+      "hit_differences_by_seed": {
+        "42": 119,
+        "43": 124,
+        "44": 137,
+        "45": 106,
+        "46": 116,
+        "47": 126,
+        "48": 107,
+        "49": 133,
+        "50": 107,
+        "51": 123
+      },
+      "positive_in_all_10_splits": true,
+      "nonnegative_in_all_10_splits": true
+    },
+    "itemknn_minus_mf|item_id_asc": {
+      "hit_differences_by_seed": {
+        "42": 119,
+        "43": 124,
+        "44": 137,
+        "45": 106,
+        "46": 116,
+        "47": 125,
+        "48": 107,
+        "49": 133,
+        "50": 107,
+        "51": 123
+      },
+      "positive_in_all_10_splits": true,
+      "nonnegative_in_all_10_splits": true
+    },
+    "itemknn_minus_socialmf_fixed|numpy_argsort_desc": {
+      "hit_differences_by_seed": {
+        "42": 65,
+        "43": 52,
+        "44": 59,
+        "45": 54,
+        "46": 43,
+        "47": 49,
+        "48": 60,
+        "49": 81,
+        "50": 56,
+        "51": 64
+      },
+      "positive_in_all_10_splits": true,
+      "nonnegative_in_all_10_splits": true
+    },
+    "itemknn_minus_socialmf_fixed|item_id_asc": {
+      "hit_differences_by_seed": {
+        "42": 65,
+        "43": 52,
+        "44": 59,
+        "45": 54,
+        "46": 43,
+        "47": 48,
+        "48": 60,
+        "49": 81,
+        "50": 56,
+        "51": 64
+      },
+      "positive_in_all_10_splits": true,
+      "nonnegative_in_all_10_splits": true
+    }
+  }
+}

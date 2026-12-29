@@ -1,0 +1,29 @@
+{
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "matplotlib": "3.11.2",
+  "figures": {
+    "01_lr.png": {
+      "sha256": "c640db3f149accd9fa5aa9cf49a0414124f2282b1f5173fd8046858ebbd8a37c",
+      "bytes": 178117
+    },
+    "02_kmeans.png": {
+      "sha256": "e62ccd1457baa2970f3e907d8818967dcc1c127624d045689f59c828940a8de9",
+      "bytes": 319953
+    },
+    "03_cold.png": {
+      "sha256": "fe9cd5d16338409ddff2c9f09346aa745f05014730d392eb1e5ef90f5cf5b237",
+      "bytes": 157195
+    }
+  },
+  "inputs_sha256": {
+    "classification_summary.json": "ee5277fa89fa192f59f19138f7d4b896b01ea19cb19322e1952d1420b7e55430",
+    "lr_grid.csv": "0bb13e1cdb3ea2dc75144401c434d8cac424d9295f4f5d5202d7438cc1b2090b",
+    "lr_splits.csv": "9ed60ef627143338060517d221531b2646714b3248ea907a8e039b7238dbe764",
+    "lr_curves.csv": "9d3eeefc65350b572062b621478c58c1ea0d2165636fe19e68ec819224dff997",
+    "models.json": "e73fc1f4f6a661864275717da040013b8c98d3f53e42492b4d59d5af99a6ef42",
+    "kmeans_iterations.csv": "d92dc4bca6140ef2f433382fde49eb20013dc1e04e9b06442aca4e8516daa389",
+    "rec_runs.csv": "3de0ae38ef1dc2c51abd25bf0653be26adaba1d5f41e6609b2bd264f08f622b5",
+    "rec_summary.json": "6d102fbd7c7f7a49200502660e479737964657418307a32bb0a7f0cf371aeb71",
+    "rec_cold_users.csv": "09a7dbec06ffa7db9a6330d52572cf1d8985680d8e34ee8225c241053fecbd37"
+  }
+}

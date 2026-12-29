@@ -1,0 +1,26 @@
+{
+  "exit_code": 0,
+  "commands": [
+    {
+      "script": "scripts/experiment_classification.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_classification.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\models-01.log"
+    },
+    {
+      "script": "scripts/experiment_evidence.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_evidence.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\models-02.log"
+    }
+  ],
+  "different_outputs": []
+}

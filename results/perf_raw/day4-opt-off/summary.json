@@ -1,0 +1,109 @@
+{
+  "schema": "day-04-bench-summary/v1",
+  "variant": "day4-opt-off",
+  "started_at": "2026-12-28T22:11:59+08:00",
+  "finished_at": "2026-12-28T22:12:01+08:00",
+  "command": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\bench_recommend.py --requests E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\perf\\requests.json --base-url http://127.0.0.1:8022 --concurrency 8 --warmup 20 --n 240 --repeat 1 --variant day4-opt-off --out E:\\pyproject\\ai_last_work\\code\\ai_last_work\\results\\perf_raw\\day4-opt-off --timeout-ms 30000",
+  "cwd": "E:\\pyproject\\ai_last_work\\code\\ai_last_work",
+  "environment": {
+    "python": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "python_version": "3.9.9",
+    "sys_platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "2.0.2"
+  },
+  "requests_file": "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\perf\\requests.json",
+  "requests_sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_expected": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d",
+  "requests_sha256_match": true,
+  "request_count": 240,
+  "warmup_count": 20,
+  "n": 240,
+  "warmup": 20,
+  "repeat": 1,
+  "concurrency_levels": [
+    8
+  ],
+  "levels": [
+    {
+      "n": 240,
+      "n_success": 240,
+      "n_error": 0,
+      "n_non_200": 0,
+      "client_total_ms": {
+        "n": 240,
+        "min": 16.204,
+        "mean": 42.006,
+        "p50": 42.38,
+        "p90": 54.722,
+        "p95": 60.959,
+        "p99": 70.768,
+        "max": 76.294
+      },
+      "server_total_ms": {
+        "n": 240,
+        "min": 1.685,
+        "mean": 12.666,
+        "p50": 12.36,
+        "p90": 22.871,
+        "p95": 25.405,
+        "p99": 30.638,
+        "max": 34.143
+      },
+      "client_total_ms_cold": {
+        "n": 40,
+        "min": 16.204,
+        "mean": 42.362,
+        "p50": 44.297,
+        "p90": 51.493,
+        "p95": 52.567,
+        "p99": 54.356,
+        "max": 54.799
+      },
+      "client_total_ms_hot": {
+        "n": 200,
+        "min": 17.026,
+        "mean": 41.935,
+        "p50": 42.023,
+        "p90": 55.607,
+        "p95": 61.571,
+        "p99": 71.303,
+        "max": 76.294
+      },
+      "stage_p95": {
+        "stage_cache_ms": 0.0,
+        "stage_score_ms": 24.378,
+        "stage_rank_ms": 0.127,
+        "stage_reason_ms": 0.659,
+        "stage_serialize_ms": 0.736,
+        "stage_other_ms": 0.165
+      },
+      "cache_hit_count": 0,
+      "cache_hit_count_all": 0,
+      "explain_calls_sum": 2238,
+      "content_version_set": [
+        "0"
+      ],
+      "concurrency": 8,
+      "repeats": [
+        {
+          "repeat": 1,
+          "file": "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\results\\perf_raw\\day4-opt-off\\c8_r1.jsonl",
+          "n": 240,
+          "n_error": 0,
+          "client_total_ms": {
+            "n": 240,
+            "min": 16.204,
+            "mean": 42.006,
+            "p50": 42.38,
+            "p90": 54.722,
+            "p95": 60.959,
+            "p99": 70.768,
+            "max": 76.294
+          }
+        }
+      ]
+    }
+  ],
+  "total_n": 240,
+  "total_errors": 0
+}

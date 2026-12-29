@@ -1,0 +1,2125 @@
+{
+  "schema": "supplementary-kmeans/v1",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "python": "3.9.9",
+  "numpy": "2.0.2",
+  "os": "Windows-10-10.0.26300-SP0",
+  "normalization": "X = R / (row_l2_norm + 1e-9)，与既有聚类实验一致",
+  "task_reference_silhouette": {
+    "value": 0.2712,
+    "kind": "任务书参考值，不是本次实测"
+  },
+  "k_search": [
+    {
+      "seed": 42,
+      "k": 2,
+      "silhouette": 0.143228,
+      "inertia": 205.130228
+    },
+    {
+      "seed": 42,
+      "k": 3,
+      "silhouette": 0.115781,
+      "inertia": 194.636254
+    },
+    {
+      "seed": 42,
+      "k": 4,
+      "silhouette": 0.092061,
+      "inertia": 189.245062
+    },
+    {
+      "seed": 42,
+      "k": 5,
+      "silhouette": 0.066698,
+      "inertia": 186.830367
+    },
+    {
+      "seed": 42,
+      "k": 6,
+      "silhouette": 0.075593,
+      "inertia": 183.523084
+    },
+    {
+      "seed": 42,
+      "k": 8,
+      "silhouette": 0.089513,
+      "inertia": 177.578029
+    },
+    {
+      "seed": 43,
+      "k": 2,
+      "silhouette": 0.143387,
+      "inertia": 205.132557
+    },
+    {
+      "seed": 43,
+      "k": 3,
+      "silhouette": 0.109106,
+      "inertia": 200.402349
+    },
+    {
+      "seed": 43,
+      "k": 4,
+      "silhouette": 0.08361,
+      "inertia": 188.468735
+    },
+    {
+      "seed": 43,
+      "k": 5,
+      "silhouette": 0.084355,
+      "inertia": 186.299258
+    },
+    {
+      "seed": 43,
+      "k": 6,
+      "silhouette": 0.013445,
+      "inertia": 179.912444
+    },
+    {
+      "seed": 43,
+      "k": 8,
+      "silhouette": 0.026409,
+      "inertia": 174.495577
+    },
+    {
+      "seed": 44,
+      "k": 2,
+      "silhouette": 0.143387,
+      "inertia": 205.132557
+    },
+    {
+      "seed": 44,
+      "k": 3,
+      "silhouette": 0.097827,
+      "inertia": 200.15144
+    },
+    {
+      "seed": 44,
+      "k": 4,
+      "silhouette": 0.068522,
+      "inertia": 194.957704
+    },
+    {
+      "seed": 44,
+      "k": 5,
+      "silhouette": 0.083675,
+      "inertia": 185.586606
+    },
+    {
+      "seed": 44,
+      "k": 6,
+      "silhouette": 0.08354,
+      "inertia": 182.680268
+    },
+    {
+      "seed": 44,
+      "k": 8,
+      "silhouette": 0.08052,
+      "inertia": 177.471742
+    }
+  ],
+  "selected_model": {
+    "seed": 42,
+    "k": 2,
+    "silhouette": 0.143228,
+    "inertia": 205.130228,
+    "converged_iterations": 3
+  },
+  "generation_group_by_cluster": {
+    "0": {
+      "0": 80
+    },
+    "1": {
+      "0": 80
+    },
+    "2": {
+      "0": 5,
+      "1": 75
+    },
+    "3": {
+      "0": 4,
+      "1": 76
+    }
+  },
+  "generation_category_profile": {
+    "0": {
+      "二手交易": 0.080694,
+      "失物招领": 0.086727,
+      "社团活动": 0.091252,
+      "讲座信息": 0.363499,
+      "课程资料": 0.377828
+    },
+    "1": {
+      "二手交易": 0.084996,
+      "失物招领": 0.095344,
+      "社团活动": 0.349593,
+      "讲座信息": 0.370288,
+      "课程资料": 0.099778
+    },
+    "2": {
+      "二手交易": 0.356502,
+      "失物招领": 0.360987,
+      "社团活动": 0.091181,
+      "讲座信息": 0.104634,
+      "课程资料": 0.086697
+    },
+    "3": {
+      "二手交易": 0.384918,
+      "失物招领": 0.383346,
+      "社团活动": 0.081697,
+      "讲座信息": 0.073056,
+      "课程资料": 0.076984
+    }
+  },
+  "centroid_category_mass": [
+    {
+      "cluster": 0,
+      "category_centroid_mass_share": {
+        "二手交易": 0.075648,
+        "失物招领": 0.08332,
+        "社团活动": 0.225077,
+        "讲座信息": 0.37748,
+        "课程资料": 0.238475
+      }
+    },
+    {
+      "cluster": 1,
+      "category_centroid_mass_share": {
+        "二手交易": 0.406308,
+        "失物招领": 0.414188,
+        "社团活动": 0.058925,
+        "讲座信息": 0.061542,
+        "课程资料": 0.059038
+      }
+    }
+  ],
+  "mechanism_note": "生成器组 0/1 偏课程资料、社团活动、讲座信息；组 2/3 偏二手交易与失物招领。这里只报告交互类别分布和簇组成的实际对应，不把簇编号外推为未知群体。",
+  "assignments": [
+    {
+      "user_id": "u0001",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0002",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0003",
+      "generation_group": "2",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0004",
+      "generation_group": "3",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0005",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0006",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0007",
+      "generation_group": "2",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0008",
+      "generation_group": "3",
+      "cluster": 0,
+      "row_l2_norm": 7.549834
+    },
+    {
+      "user_id": "u0009",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0010",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 7.416198
+    },
+    {
+      "user_id": "u0011",
+      "generation_group": "2",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0012",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.78233
+    },
+    {
+      "user_id": "u0013",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 7.0
+    },
+    {
+      "user_id": "u0014",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 7.745967
+    },
+    {
+      "user_id": "u0015",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.63325
+    },
+    {
+      "user_id": "u0016",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.082763
+    },
+    {
+      "user_id": "u0017",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 7.549834
+    },
+    {
+      "user_id": "u0018",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 6.557438
+    },
+    {
+      "user_id": "u0019",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.557438
+    },
+    {
+      "user_id": "u0020",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.656854
+    },
+    {
+      "user_id": "u0021",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 6.082763
+    },
+    {
+      "user_id": "u0022",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 7.211102
+    },
+    {
+      "user_id": "u0023",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.744563
+    },
+    {
+      "user_id": "u0024",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.082763
+    },
+    {
+      "user_id": "u0025",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.830952
+    },
+    {
+      "user_id": "u0026",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 6.928203
+    },
+    {
+      "user_id": "u0027",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.928203
+    },
+    {
+      "user_id": "u0028",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.0
+    },
+    {
+      "user_id": "u0029",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 6.0
+    },
+    {
+      "user_id": "u0030",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.656854
+    },
+    {
+      "user_id": "u0031",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.928203
+    },
+    {
+      "user_id": "u0032",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.477226
+    },
+    {
+      "user_id": "u0033",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.385165
+    },
+    {
+      "user_id": "u0034",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.567764
+    },
+    {
+      "user_id": "u0035",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.557438
+    },
+    {
+      "user_id": "u0036",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.656854
+    },
+    {
+      "user_id": "u0037",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.385165
+    },
+    {
+      "user_id": "u0038",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.744563
+    },
+    {
+      "user_id": "u0039",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.477226
+    },
+    {
+      "user_id": "u0040",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.244998
+    },
+    {
+      "user_id": "u0041",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.477226
+    },
+    {
+      "user_id": "u0042",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.385165
+    },
+    {
+      "user_id": "u0043",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.244998
+    },
+    {
+      "user_id": "u0044",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.196152
+    },
+    {
+      "user_id": "u0045",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0046",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.91608
+    },
+    {
+      "user_id": "u0047",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.291502
+    },
+    {
+      "user_id": "u0048",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 6.164414
+    },
+    {
+      "user_id": "u0049",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.09902
+    },
+    {
+      "user_id": "u0050",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.196152
+    },
+    {
+      "user_id": "u0051",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 6.164414
+    },
+    {
+      "user_id": "u0052",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.385165
+    },
+    {
+      "user_id": "u0053",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.830952
+    },
+    {
+      "user_id": "u0054",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.09902
+    },
+    {
+      "user_id": "u0055",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.91608
+    },
+    {
+      "user_id": "u0056",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.89898
+    },
+    {
+      "user_id": "u0057",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.91608
+    },
+    {
+      "user_id": "u0058",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.830952
+    },
+    {
+      "user_id": "u0059",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0060",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0061",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.09902
+    },
+    {
+      "user_id": "u0062",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.385165
+    },
+    {
+      "user_id": "u0063",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.690416
+    },
+    {
+      "user_id": "u0064",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.656854
+    },
+    {
+      "user_id": "u0065",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.656854
+    },
+    {
+      "user_id": "u0066",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.690416
+    },
+    {
+      "user_id": "u0067",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0068",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.567764
+    },
+    {
+      "user_id": "u0069",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.291502
+    },
+    {
+      "user_id": "u0070",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.690416
+    },
+    {
+      "user_id": "u0071",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.89898
+    },
+    {
+      "user_id": "u0072",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0073",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0074",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.477226
+    },
+    {
+      "user_id": "u0075",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 5.196152
+    },
+    {
+      "user_id": "u0076",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.196152
+    },
+    {
+      "user_id": "u0077",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0078",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0079",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0080",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 5.291502
+    },
+    {
+      "user_id": "u0081",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0082",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0083",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.582576
+    },
+    {
+      "user_id": "u0084",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0085",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 5.09902
+    },
+    {
+      "user_id": "u0086",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 5.0
+    },
+    {
+      "user_id": "u0087",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0088",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.582576
+    },
+    {
+      "user_id": "u0089",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0090",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0091",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0092",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.582576
+    },
+    {
+      "user_id": "u0093",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.123106
+    },
+    {
+      "user_id": "u0094",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.690416
+    },
+    {
+      "user_id": "u0095",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.89898
+    },
+    {
+      "user_id": "u0096",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0097",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.358899
+    },
+    {
+      "user_id": "u0098",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.582576
+    },
+    {
+      "user_id": "u0099",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0100",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.582576
+    },
+    {
+      "user_id": "u0101",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.690416
+    },
+    {
+      "user_id": "u0102",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.123106
+    },
+    {
+      "user_id": "u0103",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.24264
+    },
+    {
+      "user_id": "u0104",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.123106
+    },
+    {
+      "user_id": "u0105",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.24264
+    },
+    {
+      "user_id": "u0106",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0107",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0108",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.795832
+    },
+    {
+      "user_id": "u0109",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0110",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0111",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.358899
+    },
+    {
+      "user_id": "u0112",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0113",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.123106
+    },
+    {
+      "user_id": "u0114",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0115",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0116",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0117",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0118",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0119",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.358899
+    },
+    {
+      "user_id": "u0120",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0121",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0122",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0123",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0124",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.24264
+    },
+    {
+      "user_id": "u0125",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0126",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0127",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0128",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0129",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.358899
+    },
+    {
+      "user_id": "u0130",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0131",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0132",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.472136
+    },
+    {
+      "user_id": "u0133",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0134",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0135",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0136",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0137",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0138",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.0
+    },
+    {
+      "user_id": "u0139",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0140",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.605551
+    },
+    {
+      "user_id": "u0141",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.0
+    },
+    {
+      "user_id": "u0142",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0143",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0144",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0145",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0146",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0147",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 4.123106
+    },
+    {
+      "user_id": "u0148",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0149",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 4.358899
+    },
+    {
+      "user_id": "u0150",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0151",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0152",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0153",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0154",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0155",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0156",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 4.24264
+    },
+    {
+      "user_id": "u0157",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0158",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 4.0
+    },
+    {
+      "user_id": "u0159",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0160",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0161",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0162",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0163",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0164",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0165",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0166",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0167",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0168",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0169",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0170",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0171",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0172",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0173",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0174",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0175",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0176",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0177",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0178",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0179",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.741657
+    },
+    {
+      "user_id": "u0180",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0181",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0182",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0183",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0184",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0185",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0186",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0187",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0188",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0189",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0190",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0191",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0192",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0193",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0194",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0195",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0196",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0197",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0198",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0199",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0200",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.872983
+    },
+    {
+      "user_id": "u0201",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0202",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0203",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0204",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0205",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0206",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0207",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0208",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0209",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0210",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0211",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0212",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0213",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0214",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0215",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 3.464102
+    },
+    {
+      "user_id": "u0216",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.316625
+    },
+    {
+      "user_id": "u0217",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.162278
+    },
+    {
+      "user_id": "u0218",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0219",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0220",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0221",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0222",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0223",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0224",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0225",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0226",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0227",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0228",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0229",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0230",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0231",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0232",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0233",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0234",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0235",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0236",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0237",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0238",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0239",
+      "generation_group": "2",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0240",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0241",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0242",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0243",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0244",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0245",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0246",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0247",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0248",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0249",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0250",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0251",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0252",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0253",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0254",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 3.0
+    },
+    {
+      "user_id": "u0255",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0256",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0257",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0258",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0259",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0260",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0261",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0262",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0263",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0264",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0265",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0266",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0267",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0268",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0269",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0270",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0271",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0272",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0273",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0274",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0275",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0276",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0277",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0278",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0279",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0280",
+      "generation_group": "3",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0281",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0282",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0283",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0284",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0285",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0286",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 1.0
+    },
+    {
+      "user_id": "u0287",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0288",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0289",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0290",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0291",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0292",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0293",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0294",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0295",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0296",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0297",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0298",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0299",
+      "generation_group": "2",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0300",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0301",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0302",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0303",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0304",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.44949
+    },
+    {
+      "user_id": "u0305",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0306",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0307",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 1.0
+    },
+    {
+      "user_id": "u0308",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0309",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0310",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0311",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.828427
+    },
+    {
+      "user_id": "u0312",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 1.414214
+    },
+    {
+      "user_id": "u0313",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0314",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0315",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 2.645751
+    },
+    {
+      "user_id": "u0316",
+      "generation_group": "3",
+      "cluster": 1,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0317",
+      "generation_group": "0",
+      "cluster": 0,
+      "row_l2_norm": 2.0
+    },
+    {
+      "user_id": "u0318",
+      "generation_group": "1",
+      "cluster": 0,
+      "row_l2_norm": 2.236068
+    },
+    {
+      "user_id": "u0319",
+      "generation_group": "2",
+      "cluster": 1,
+      "row_l2_norm": 1.732051
+    },
+    {
+      "user_id": "u0320",
+      "generation_group": "3",
+      "cluster": 0,
+      "row_l2_norm": 0.0
+    }
+  ],
+  "data_sha256": {
+    "users.csv": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341",
+    "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
+    "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360"
+  }
+}

@@ -55,8 +55,13 @@ th{color:var(--dim);font-weight:600}
 .tag.ok{color:var(--ok);border-color:var(--ok)}
 .tag.degraded{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
+<<<<<<< HEAD
 .ev{background:rgba(245,165,36,.22);border-radius:3px;padding:0 2px;color:#ffd79a}
 .full{white-space:pre-wrap;word-break:break-all;max-width:520px;font-size:12.5px;color:#cfd6e2}
+=======
+.fulltext{max-width:460px;min-width:280px;line-height:1.5;white-space:normal;word-break:break-all}
+.evidence{background:rgba(245,165,36,.25);color:#ffd9a0;border-radius:2px;padding:0 1px}
+>>>>>>> 7538889 (完善实验)
 </style>
 </head>
 <body>
@@ -105,6 +110,7 @@ th{color:var(--dim);font-weight:600}
 import {esc, renderPostCard} from '/static/feed.js';
 const $=s=>document.querySelector(s);
 async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
+<<<<<<< HEAD
 async function stats(){const s=await api('/api/stats');const be=s.llm_is_mock?`后端 mock（离线规则，非真实大模型）`:`后端 ${s.llm_backend} · 模型 ${s.llm_model}`;$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${be} · content_version ${s.content_version}`;}
 async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
 function auditText(a){return `<span class="tag ${esc(a.label)}">${esc(a.label)}</span> 置信度 ${esc(a.confidence)} · 证据「${esc(a.evidence)}」 · evidence_span ${esc(JSON.stringify(a.evidence_span))} · <span class="tag ${esc(a.status)}">${esc(a.status)}</span> · attempts ${esc(a.attempts)} · error ${esc(a.error===null||a.error===undefined?'无':a.error)}`;}
@@ -138,6 +144,16 @@ async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerH
 $('#login').addEventListener('click', login);
 $('#publish').addEventListener('click', publish);
 $('#refresh').addEventListener('click', rec);
+=======
+async function stats(){const s=await api('/api/stats');const backend=s.llm_is_mock?'离线规则后端（mock，非大模型）':`${s.llm_backend} / ${s.llm_model}`;$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${backend} · content_version ${s.content_version}`;}
+async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
+function auditText(a){return `<span class="tag ${esc(a.label)}">${esc(a.label)}</span> 置信度 ${esc(a.confidence)} · 证据「${esc(a.evidence)}」 · evidence_span ${esc(JSON.stringify(a.evidence_span))} · <span class="tag ${esc(a.status)}">${esc(a.status)}</span> · attempts ${esc(a.attempts)} · error ${esc(a.error===null||a.error===undefined?'无':a.error)}`;}
+function auditFullText(x){const text=String(x.text===null||x.text===undefined?'':x.text),sp=x.evidence_span;if(!Array.isArray(sp)||sp.length!==2)return esc(text);const s=sp[0],e=sp[1];if(!Number.isInteger(s)||!Number.isInteger(e)||s<0||e<s||e>text.length||text.slice(s,e)!==(x.evidence||''))return `<span class="muted">evidence_span 越界或与证据不一致，请检查原始接口返回</span><br>${esc(text)}`;return `${esc(text.slice(0,s))}<mark class="evidence">${esc(text.slice(s,e))}</mark>${esc(text.slice(e))}`;}
+async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 ${auditText(r.audit)} · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();if(r.published)rec();}catch(e){alert(e.message);}}
+function fmtBasis(x){const bs=(x.reason_basis||[]).map(b=>{if(b.type==='itemknn_similarity')return `↳ ${esc(b.source_item_id)} ${esc(b.source_title||'')} · similarity ${esc(b.similarity)} · contribution ${esc(b.contribution)}`;if(b.type==='new_item_fallback')return `↳ 回退 ${esc(b.fallback_rule||'')} · fallback_score ${esc(b.fallback_score)}`;return `↳ ${esc(b.type||'')}`;}).join('<br>');return bs||'<span class="muted">（无 reason_basis）</span>';}
+async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)} · content_version ${esc(x.content_version)}</div><div class="r">${esc(x.reason)}</div><div class="b">${fmtBasis(x)}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${esc(e.message)}</div>`;}}
+async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td class="fulltext">${auditFullText(x)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td class="muted">${esc(JSON.stringify(x.evidence_span))}</td><td><span class="tag ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.attempts)}</td><td class="muted">${esc(x.error===null||x.error===undefined?'':x.error)}</td><td>${(x.status==='ok'&&x.label==='normal')?'已发布':'已拦截'}</td></tr>`).join('');}
+>>>>>>> 7538889 (完善实验)
 stats();logs();setInterval(stats,15000);
 </script>
 </body>

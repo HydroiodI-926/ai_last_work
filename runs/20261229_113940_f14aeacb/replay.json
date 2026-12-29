@@ -1,0 +1,56 @@
+{
+  "exit_code": 0,
+  "commands": [
+    {
+      "script": "scripts/experiment_classification.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_classification.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\replay-01.log"
+    },
+    {
+      "script": "scripts/experiment_evidence.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_evidence.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\replay-02.log"
+    },
+    {
+      "script": "scripts/experiment_recommendation.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_recommendation.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\replay-03.log"
+    },
+    {
+      "script": "reports/day-06/verify_c01_c04.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\day-06\\verify_c01_c04.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\replay-04.log"
+    },
+    {
+      "script": "reports/day-06/http_smoke.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\day-06\\http_smoke.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\replay-05.log"
+    }
+  ],
+  "different_outputs": []
+}

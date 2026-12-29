@@ -367,12 +367,18 @@ class AppIntegrationTest(unittest.TestCase):
 
 
 class C03FaultPathTest(unittest.TestCase):
+<<<<<<< HEAD
     """C03（交接文档 §5）：推理服务故障时保留规则理由，审核按降级策略拦截（全程不联网）。"""
 
     def setUp(self):
         self._reset_state()
 
     def _reset_state(self):
+=======
+    """C03：推理与审核故障均走可核验的降级路径，全程不联网。"""
+
+    def setUp(self):
+>>>>>>> 7538889 (完善实验)
         os.environ["REC_CACHE_ENABLED"] = "1"
         os.environ["REC_BATCH_ENABLED"] = "1"
         M.ENGINE["service"] = None
@@ -383,16 +389,25 @@ class C03FaultPathTest(unittest.TestCase):
         M._warm()
 
     def test_recommend_keeps_rule_reason_when_explain_raises(self):
+<<<<<<< HEAD
         """解释器抛 OSError 时推荐仍返回 200，且理由就是规则依据句（不是空串/异常）。"""
         ref = _body(M.recommend("u0025", 5))
         self._reset_state()
         with mock.patch.object(M.ENGINE["llm"], "explain", side_effect=OSError("explain down")):
             M.ENGINE["service"] = None
             M._warm()                      # service 持有被 patch 后的 explain
+=======
+        ref = _body(M.recommend("u0025", 5))
+        self.setUp()
+        with mock.patch.object(M.ENGINE["llm"], "explain", side_effect=OSError("explain down")):
+            M.ENGINE["service"] = None
+            M._warm()
+>>>>>>> 7538889 (完善实验)
             got = _body(M.recommend("u0025", 5))
         self.assertEqual([x["item_id"] for x in got], [x["item_id"] for x in ref])
         self.assertEqual([x["score"] for x in got], [x["score"] for x in ref])
         self.assertEqual([x["reason"] for x in got], [x["reason"] for x in ref])
+<<<<<<< HEAD
         for x in got:
             self.assertTrue(x["reason"].strip())
             self.assertTrue(x["reason_basis"])
@@ -401,26 +416,44 @@ class C03FaultPathTest(unittest.TestCase):
     def _transport_dead_client(self):
         """真实 LLMClient，但 _post_json 全部抛 OSError（不发出任何外网请求）。"""
         import llm_client as LC             # app.main 已把 ml/ 加入 sys.path
+=======
+        for item in got:
+            self.assertTrue(item["reason"].strip())
+            self.assertTrue(item["reason_basis"])
+
+    def _transport_dead_client(self):
+        import llm_client as LC
+>>>>>>> 7538889 (完善实验)
         return LC, LC.LLMClient(backend="local", base_url="http://127.0.0.1:9/v1")
 
     def test_moderate_degrades_after_three_attempts_without_network(self):
         LC, client = self._transport_dead_client()
+<<<<<<< HEAD
         with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")) as p:
             res = client.moderate("今晚七点图书馆自习，有人一起吗")
         self.assertEqual(p.call_count, 3)                  # 最多三次，含首次
+=======
+        with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")) as patched:
+            res = client.moderate("今晚七点图书馆自习，有人一起吗")
+        self.assertEqual(patched.call_count, 3)
+>>>>>>> 7538889 (完善实验)
         self.assertEqual(res["status"], "degraded")
         self.assertEqual(res["attempts"], 3)
         self.assertEqual(res["error"], "transport_error")
         self.assertTrue(AUDIT_FIELDS <= set(res))
 
     def test_publish_blocks_when_transport_fails(self):
+<<<<<<< HEAD
         """审核传输失败 -> 即使降级标签是 normal，也 published=false 且不动内容版本。"""
+=======
+>>>>>>> 7538889 (完善实验)
         LC, client = self._transport_dead_client()
         svc = M.ENGINE["service"]
         old = M.ENGINE["llm"]
         try:
             M.ENGINE["llm"] = client
             with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")):
+<<<<<<< HEAD
                 r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"})
         finally:
             M.ENGINE["llm"] = old
@@ -428,12 +461,22 @@ class C03FaultPathTest(unittest.TestCase):
         self.assertEqual(r["audit"]["status"], "degraded")
         self.assertEqual(r["audit"]["attempts"], 3)
         self.assertEqual(r["audit"]["error"], "transport_error")
+=======
+                result = M.publish({"text": "今晚七点图书馆自习，有人一起吗"})
+        finally:
+            M.ENGINE["llm"] = old
+        self.assertIs(result["published"], False)
+        self.assertEqual(result["audit"]["status"], "degraded")
+        self.assertEqual(result["audit"]["attempts"], 3)
+        self.assertEqual(result["audit"]["error"], "transport_error")
+>>>>>>> 7538889 (完善实验)
         self.assertEqual(svc.content_version, 0)
         self.assertEqual(len(svc.dynamic_items), 0)
         self.assertEqual(len(svc.items), 60)
 
 
 class C04BackendDisclosureTest(unittest.TestCase):
+<<<<<<< HEAD
     """C04（交接文档 §5）：页面/接口说清真实后端，长文本证据位置可人工核对。"""
 
     def test_stats_discloses_mock_and_drops_qwen_name(self):
@@ -460,6 +503,34 @@ class C04BackendDisclosureTest(unittest.TestCase):
         self.assertIn("离线规则", html)
         self.assertIn("auditFullText", html)                 # 长文本 + 证据高亮
         self.assertIn("evidence_span 越界", html)
+=======
+    """C04：后端如实披露，长文本证据按原文 span 高亮。"""
+
+    def test_stats_discloses_mock_and_drops_qwen_name(self):
+        stats = M.stats()
+        self.assertEqual(stats["llm_backend"], "mock")
+        self.assertIs(stats["llm_is_mock"], True)
+        self.assertNotIn("Qwen", stats["llm_model"])
+        self.assertIn("mock", stats["llm_model"])
+
+    def test_evidence_span_equals_verbatim_slice_for_long_text(self):
+        text = "同学你好，我把同学的手机号发你，有事直接联系我。"
+        audit = M.ENGINE["llm"].moderate(text)
+        self.assertEqual(audit["label"], "privacy")
+        span = audit["evidence_span"]
+        self.assertIsNotNone(span)
+        self.assertTrue(0 <= span[0] < span[1] <= len(text))
+        self.assertEqual(text[span[0]:span[1]], audit["evidence"])
+
+    def test_static_page_renders_backend_and_highlights_span(self):
+        with open(os.path.join(ROOT, "app", "static", "index.html"), encoding="utf-8") as handle:
+            html = handle.read()
+        self.assertIn("llm_is_mock", html)
+        self.assertIn("离线规则", html)
+        self.assertIn("auditFullText", html)
+        self.assertIn("evidence_span 越界", html)
+        self.assertNotIn("x.text.slice(0,26)", html)
+>>>>>>> 7538889 (完善实验)
 
 
 if __name__ == "__main__":

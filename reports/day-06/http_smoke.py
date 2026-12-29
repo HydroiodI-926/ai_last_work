@@ -2,7 +2,7 @@
 
 运行（cwd = 仓库根 E:\\pyproject\\ai_last_work）:
     python reports/day-06/http_smoke.py
-输出：一份 JSON 到 stdout（由主 Agent 归档为 c01-c04-http.json），进程退出码 0/1。
+输出：stdout JSON，并归档 reports/day-06/c01-c04-http.final.json，进程退出码 0/1。
 """
 import json
 import os
@@ -15,12 +15,19 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-B = os.path.join(ROOT, "ai_last_work-B")
-PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
+B = ROOT  # 单一仓库复现，不再依赖 ai_last_work-A/B 目录
+PY = sys.executable
 if not os.path.exists(PY):
     PY = sys.executable
 PORT = 8021
 BASE = "http://127.0.0.1:%d" % PORT
+OUT = os.path.join(HERE, "c01-c04-http.final.json")
+
+
+def _emit(payload):
+    with open(OUT, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
 
 
 def _free(port):
@@ -53,11 +60,13 @@ def _post(path, payload):
 
 
 def main():
-    out = {"base_url": BASE, "llm_backend": "mock", "port": PORT}
+    out = {"base_url": BASE, "llm_backend": "mock", "port": PORT,
+           "git_commit": subprocess.check_output(["git", "-C", B, "rev-parse", "HEAD"], text=True).strip(),
+           "python": sys.version.split()[0]}
     if not _free(PORT):
         out["status"] = "blocked"
         out["reason"] = "port %d already in use" % PORT
-        print(json.dumps(out, ensure_ascii=False, indent=2))
+        _emit(out)
         return 1
     env = dict(os.environ)
     env.update({"LLM_BACKEND": "mock", "PYTHONIOENCODING": "utf-8",
@@ -86,7 +95,7 @@ def main():
                 pass
             out["status"] = "failed"
             out["server_output"] = tail.decode("utf-8", "replace")[-1500:]
-            print(json.dumps(out, ensure_ascii=False, indent=2))
+            _emit(out)
             return 1
 
         # ---- C04-a: 页面与 stats 不把 mock 冒充成在线模型 ----
@@ -191,7 +200,7 @@ def main():
             out["c03_http"]["negative_k_detail"] = e.read().decode("utf-8")[:200]
 
         out["status"] = "ok"
-        print(json.dumps(out, ensure_ascii=False, indent=2))
+        _emit(out)
         return 0
     finally:
         proc.terminate()

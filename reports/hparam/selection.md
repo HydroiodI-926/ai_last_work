@@ -78,7 +78,7 @@
   **lr02**（0.343819，其后 lr07 0.35058、lr01 0.351171）。
 - 逐 seed 的 winner（同 Day2 规则：max val_f1 → min val_loss → combo_id）：
   `20261217 lr02`、`20261218 lr02`、`20261219 lr02`、`20261220 lr02`、**`20261221 lr01`** → `winner_counts={lr02:4, lr01:1}`。
-  唯一不同的 20261221：lr01 与 lr02 同 val_f1 0.90304，val_loss 0.404569 vs 0.410625，两者差 0.006 属噪声级。
+  唯一不同的 20261221：lr01 与 lr02 同 val_f1 0.90304，val_loss 0.404569 vs 0.410625，两者差 0.006；这里只报告观测差值，不作“噪声级”归因。
   → **lr02 在 5 个种子中 4 个排第一，平均也第一**，选参稳定；lr01 不是反复赢家。
 - 结论：跨种子稳定性支持 **lr02**（不是偶发于 seed 20261217 的偶然；5 个 seed 的 mean/rank 一致）。
 
@@ -144,3 +144,10 @@ python scripts/selection_stability.py --data data --config configs/hparam.json -
   `val_loss` 的 tie-break；这只是「并列候选内最稳」的结论，不是「lr02 唯一显著最优」。
 - `epochs=400` 固定未搜索；`epochs` 的取法见 `configs/hparam.json`（Day 2 已定，未改）。
 - 无「候选数」以外的新候选；未看 225 test。
+
+## 7. 后续原文/句式分组补充（当前统一仓库）
+
+- 脚本：`scripts/experiment_classification.py`；明细：`results/lr_splits.csv`、`results/lr_grid.csv`；图：`figures/01_lr.png`。
+- 只在同一 675 条训练池内划分，封存 225 条测试集未参与拟合或选参。900 条文本共有 121 条不同原文；225 条封存测试原文均曾在训练池出现。
+- 锁定原选中配置 `lr=0.1,l2=0.0001`（lr02）作协议对照：完全未见原文的 5 次分组验证 mean Macro-F1=0.899586；完全未见句式模板的 4 折验证 mean Macro-F1=0.503450。
+- 因而 §5 的随机划分封存成绩只能代表原协议，不能外推为对全新句式的同等泛化能力。完整均值、范围、预测哈希与发散组合状态见 `results/classification_summary.json`。

@@ -1,0 +1,66 @@
+{
+  "n": 5,
+  "accuracy": 0.6,
+  "macro_f1": 0.375,
+  "per_label": {
+    "abuse": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "ad": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "normal": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "privacy": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "evidence_in_text": {
+    "numerator": 5,
+    "denominator": 5,
+    "rate": 1.0
+  },
+  "strict_trigger_coverage": {
+    "numerator": 3,
+    "denominator": 3,
+    "rate": 1.0,
+    "definition": "预测非normal；证据为原文子串且覆盖该标签触发规则"
+  },
+  "empty_evidence": {
+    "count": 0,
+    "by_predicted_label": {}
+  },
+  "status": {
+    "ok": 5
+  },
+  "attempts": {
+    "1": 5
+  },
+  "error": {
+    "None": 5
+  },
+  "span_invalid_or_mismatch": 0,
+  "elapsed_sec": 17.831,
+  "chat_calls": 5
+}

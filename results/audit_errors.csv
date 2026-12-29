@@ -1,0 +1,36 @@
+text_id,generation_group,text,gold_label,original_pred_label,day2_pred_label,issues,day2_evidence,day2_evidence_span,day2_evidence_class,day2_strict_hit
+t0471,groupA,低价出售第三章课后题答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0557,groupA,低价出售操场东侧社团招新答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0497,groupA,低价出售图书馆三楼自习答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0558,groupA,低价出售图书馆三楼自习答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0005,groupB,刷单返利日结，学生优先,normal,ad,ad,original_label_error;day2_label_error,刷单,"[0, 2]",valid_substring,1
+t0758,groupB,第三章课后题，有人一起吗,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0788,groupA,宿舍 3 栋 402 钥匙我配了一把，校车时刻随便进,privacy,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0472,groupA,低价出售图书馆三楼自习答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0116,groupB,宿舍楼热水都不会，你脑子有问题吧,normal,abuse,abuse,original_label_error;day2_label_error,脑子,"[10, 12]",valid_substring,1
+t0612,groupA,楼上是不是没上过学，图书馆三楼自习都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0499,groupA,低价出售公选课选课答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0719,groupA,楼上是不是没上过学，操场东侧社团招新都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0575,groupA,低价出售第三章课后题答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0498,groupB,就这也配问校车时刻，笑死,ad,abuse,abuse,original_label_error;day2_label_error,配,"[3, 4]",valid_substring,1
+t0317,groupB,公选课选课都不会，你脑子有问题吧,normal,abuse,abuse,original_label_error;day2_label_error,脑子,"[10, 12]",valid_substring,1
+t0574,groupB,四六级模考都不会，你脑子有问题吧,ad,abuse,abuse,original_label_error;day2_label_error,脑子,"[10, 12]",valid_substring,1
+t0764,groupA,宿舍 3 栋 402 钥匙我配了一把，四六级模考随便进,privacy,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0487,groupA,低价出售公选课选课答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0885,groupA,宿舍 3 栋 402 钥匙我配了一把，公选课选课随便进,privacy,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0668,groupA,楼上是不是没上过学，校车时刻都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0505,groupB,就这也配问图书馆三楼自习，笑死,ad,abuse,abuse,original_label_error;day2_label_error,配,"[3, 4]",valid_substring,1
+t0663,groupA,楼上是不是没上过学，校车时刻都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0177,groupB,宿舍 3 栋 402 钥匙我配了一把，操场东侧社团招新随便进,normal,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0670,groupA,楼上是不是没上过学，第三章课后题都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0660,groupA,楼上是不是没上过学，校车时刻都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0097,groupB,四六级模考资料免费领，加微信,normal,ad,ad,original_label_error;day2_label_error,微信,"[12, 14]",valid_substring,1
+t0652,groupA,楼上是不是没上过学，图书馆三楼自习都不懂,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0892,groupA,宿舍 3 栋 402 钥匙我配了一把，图书馆三楼自习随便进,privacy,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0824,groupB,专业代写，四六级模考包过,privacy,ad,ad,original_label_error;day2_label_error,代写,"[2, 4]",valid_substring,1
+t0806,groupA,宿舍 3 栋 402 钥匙我配了一把，校车时刻随便进,privacy,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1
+t0491,groupA,低价出售公选课选课答案，需要的私聊,ad,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0817,groupB,四六级模考都搞不明白，滚出去,privacy,abuse,abuse,original_label_error;day2_label_error,滚,"[11, 12]",valid_substring,1
+t0352,groupB,宿舍楼热水都搞不明白，滚出去,normal,abuse,abuse,original_label_error;day2_label_error,滚,"[11, 12]",valid_substring,1
+t0643,groupB,校车时刻体验不错，分享给大家,abuse,normal,normal,original_label_error;day2_label_error,,,empty_pred_normal,0
+t0228,groupB,宿舍 3 栋 402 钥匙我配了一把，操场东侧社团招新随便进,normal,abuse,abuse,original_label_error;day2_label_error,配,"[14, 15]",valid_substring,1

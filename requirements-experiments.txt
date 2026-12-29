@@ -1,0 +1,2 @@
+"""Optional plotting dependencies; numerical experiments only require requirements.txt."""
+matplotlib>=3.8

@@ -91,12 +91,10 @@
 
 ### 1.6 GET `/api/stats`
 
-- 方法/路径：GET `/api/stats`（`app/main.py:97-101`），无参数。
-- 响应 200：`{"users": N_U, "items": N_I, "interactions": len(DATA["inter"]), "llm_backend": ENGINE["llm"].backend,
-  "llm_model": ENGINE["llm"].model, "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"])}`（99–101）。
-  探针实测：`{"users":320,"items":60,"interactions":5290,"llm_backend":"mock","llm_model":"Qwen2.5-7B-Instruct","warm_sec":0.0,"cache_size":1}`。
-  （`llm_model` 在 mock 下为 `Qwen2.5-7B-Instruct`，来自 `ml/llm_client.py:54` 的 PROFILES 回退取值。）
-- `warm_sec`：`_warm` 尚未运行时为 null；`cache_size` 随调用变化。上述值取自一次探针。
+- 方法/路径：GET `/api/stats`，无参数。
+- 当前响应包含 `users/items/interactions/llm_backend/llm_model/llm_is_mock/warm_sec/cache_size/content_version`。
+- `llm_is_mock=true` 时，`llm_model="mock-rules（离线规则，非大模型）"`，页面也明确显示离线规则后端；非 mock 时才展示真实后端与模型名。
+- 早期探针中 mock 错显示为 `Qwen2.5-7B-Instruct` 的记录仅为 C04 修复前历史证据，不得作为当前响应引用。
 
 ### 1.7 启动钩子 `_warm`（非 HTTP 端点）
 
@@ -251,10 +249,10 @@
 #### C04 后端披露与证据可核对（`ml/llm_client.py`、`app/main.py`、`app/static/index.html`）
 
 - **问题一（后端冒充）**：`PROFILES` 里没有 `mock` 键，`LLMClient.__init__` 回退到 `PROFILES["local"]`，于是 `/api/stats` 在 `LLM_BACKEND=mock` 下返回 `llm_model = "Qwen2.5-7B-Instruct"`，页头也照此显示，容易让人误认为真的调用了在线模型。
-  - **修复**：`PROFILES` 新增 `"mock": ("", "mock-rules(离线规则, 非真实大模型)")`，回退目标改为 `PROFILES["mock"]`；新增 `LLMClient.is_mock` 属性；`/api/stats` 新增 `llm_is_mock` 布尔字段；页面按该字段显示「后端 mock（离线规则，非真实大模型）」，非 mock 时显示 `后端 {backend} · 模型 {model}`。
+  - **修复**：`PROFILES` 新增 `"mock": ("", "mock-rules（离线规则，非大模型）")`，回退目标改为 `PROFILES["mock"]`；新增 `LLMClient.is_mock` 属性；`/api/stats` 新增 `llm_is_mock` 布尔字段；页面按该字段显示「后端 mock（离线规则，非真实大模型）」，非 mock 时显示 `后端 {backend} · 模型 {model}`。
 - **问题二（证据位置不可核对）**：审核记录表只显示 `text.slice(0,26)` 截断内容，长文本无法人工比对 `evidence_span`。
-  - **修复**：`app/static/index.html` 新增 `auditFullText(text, span)`，完整显示原文并按 `evidence_span` 高亮切片，标注 `证据位置 [a, b) · 长度 n / 原文 m`；span 缺失或越界时明确提示，不做静默拼接。
-- **验收**：`/api/stats` → `{llm_backend: "mock", llm_model: "mock-rules(离线规则, 非真实大模型)", llm_is_mock: true}`；900 条 `texts.csv` 全量审核：有证据 422 条、带 span 422 条，**`span` 越界/形状非法 0 条、`text[span[0]:span[1]] != evidence` 0 条**。
+  - **修复**：`app/static/index.html` 新增 `auditFullText(record)`，完整显示原文并按 `evidence_span` 高亮切片，同时保留独立的位置列 `[a,b)`；span 缺失、越界或与 evidence 不一致时明确提示，不做静默拼接。
+- **验收**：`/api/stats` → `{llm_backend: "mock", llm_model: "mock-rules（离线规则，非大模型）", llm_is_mock: true}`；900 条 `texts.csv` 全量审核：有证据 422 条、带 span 422 条，**`span` 越界/形状非法 0 条、`text[span[0]:span[1]] != evidence` 0 条**。
 
 #### 回归边界（以上四项的共同约束）
 

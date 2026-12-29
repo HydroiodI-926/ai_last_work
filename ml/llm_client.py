@@ -5,11 +5,13 @@
   dashscope  通义千问 Qwen 系列(阿里云百炼, OpenAI 兼容模式)
   deepseek   DeepSeek 系列(深度求索, 开源权重 + 官方 API)
   zhipu      智谱 GLM 系列(GLM-4 / GLM-4-9B 开源权重)
+  spark      讯飞星辰 MaaS(OpenAI 兼容 /v2 路径，推理型需关闭思考)
   local      本地 vLLM / Ollama 部署的开源模型(Qwen2.5-7B-Instruct 等)
 
 环境变量:
   LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=Qwen2.5-7B-Instruct
   LLM_API_KEY=sk-xxx
+  讯飞星辰: LLM_BACKEND=spark LLM_API_KEY=ak-xxx LLM_THINKING=0
 """
 import json
 import os
@@ -25,9 +27,14 @@ PROFILES = {
     "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen2.5-7b-instruct"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-9b-chat"),
+    "spark": ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6-4b"),
     "local": ("http://127.0.0.1:8000/v1", "Qwen2.5-7B-Instruct"),
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5:7b"),
+    "mock": ("", "mock-rules（离线规则，非大模型）"),
 }
+
+# 推理型后端的响应可能需要数十秒；避免30秒默认超时造成不必要重试。
+DEFAULT_TIMEOUTS = {"spark": 120.0}
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
 
@@ -170,6 +177,16 @@ class LLMClient:
         self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
+        self.thinking = (os.getenv("LLM_THINKING") or "").strip().lower()
+        default_timeout = DEFAULT_TIMEOUTS.get(self.backend, 30.0)
+        try:
+            self.timeout = float(os.getenv("LLM_TIMEOUT", str(default_timeout)))
+        except ValueError:
+            self.timeout = default_timeout
+
+    @property
+    def is_mock(self):
+        return self.backend == "mock"
 
     @property
     def is_mock(self):
@@ -183,8 +200,11 @@ class LLMClient:
             return self._mock(messages)
         payload = {"model": self.model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
+        if self.thinking in ("0", "false", "off", "no", "disabled"):
+            payload["enable_thinking"] = False
         try:
-            data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key)
+            data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key,
+                              timeout=self.timeout)
             return data["choices"][0]["message"]["content"]
         except (urllib.error.URLError, TimeoutError, OSError, KeyError, ValueError) as exc:
             # F08 修复：不再静默回退 _mock；让 moderate 能计次、重试并按契约降级。

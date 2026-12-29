@@ -1,0 +1,16 @@
+{
+  "exit_code": 0,
+  "commands": [
+    {
+      "script": "scripts/experiment_recommendation.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\experiment_recommendation.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261229_113940_f14aeacb\\recommend-01.log"
+    }
+  ],
+  "different_outputs": []
+}

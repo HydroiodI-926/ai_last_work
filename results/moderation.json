@@ -1,0 +1,138 @@
+{
+  "schema": "supplementary-moderation/v1",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "python": "3.9.9",
+  "numpy": "2.0.2",
+  "os": "Windows-10-10.0.26300-SP0",
+  "source": "reports\\llm\\day-03\\per_sample.json",
+  "source_sha256": "9764477de3440154a645def8a2ba790ae53d4d5cf0c70d372a90291fed7a9f61",
+  "group_rule": "直接按 texts.csv/per_sample.json 的 label_source=groupA/groupB 分组；groupB 是第二标注组来源消息，金标与文本可能不同源。",
+  "grouped_metrics": {
+    "all": {
+      "original": {
+        "n": 200,
+        "correct": 165,
+        "accuracy": 0.825,
+        "macro_f1": 0.809132,
+        "evidence_is_substring": {
+          "numerator": 96,
+          "denominator": 200,
+          "rate": 0.48
+        },
+        "predicted_nonnormal": 96,
+        "trigger_related_strict": {
+          "numerator": 64,
+          "denominator": 96,
+          "rate": 0.666667
+        }
+      },
+      "day2": {
+        "n": 200,
+        "correct": 165,
+        "accuracy": 0.825,
+        "macro_f1": 0.809132,
+        "evidence_is_substring": {
+          "numerator": 96,
+          "denominator": 200,
+          "rate": 0.48
+        },
+        "predicted_nonnormal": 96,
+        "trigger_related_strict": {
+          "numerator": 96,
+          "denominator": 96,
+          "rate": 1.0
+        }
+      }
+    },
+    "groupA": {
+      "original": {
+        "n": 184,
+        "correct": 163,
+        "accuracy": 0.88587,
+        "macro_f1": 0.874252,
+        "evidence_is_substring": {
+          "numerator": 84,
+          "denominator": 184,
+          "rate": 0.456522
+        },
+        "predicted_nonnormal": 84,
+        "trigger_related_strict": {
+          "numerator": 55,
+          "denominator": 84,
+          "rate": 0.654762
+        }
+      },
+      "day2": {
+        "n": 184,
+        "correct": 163,
+        "accuracy": 0.88587,
+        "macro_f1": 0.874252,
+        "evidence_is_substring": {
+          "numerator": 84,
+          "denominator": 184,
+          "rate": 0.456522
+        },
+        "predicted_nonnormal": 84,
+        "trigger_related_strict": {
+          "numerator": 84,
+          "denominator": 84,
+          "rate": 1.0
+        }
+      }
+    },
+    "groupB": {
+      "original": {
+        "n": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "macro_f1": 0.076923,
+        "evidence_is_substring": {
+          "numerator": 12,
+          "denominator": 16,
+          "rate": 0.75
+        },
+        "predicted_nonnormal": 12,
+        "trigger_related_strict": {
+          "numerator": 9,
+          "denominator": 12,
+          "rate": 0.75
+        }
+      },
+      "day2": {
+        "n": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "macro_f1": 0.076923,
+        "evidence_is_substring": {
+          "numerator": 12,
+          "denominator": 16,
+          "rate": 0.75
+        },
+        "predicted_nonnormal": 12,
+        "trigger_related_strict": {
+          "numerator": 12,
+          "denominator": 12,
+          "rate": 1.0
+        }
+      }
+    }
+  },
+  "error_rows": 35,
+  "t0788": {
+    "text_id": "t0788",
+    "generation_group": "groupA",
+    "text": "宿舍 3 栋 402 钥匙我配了一把，校车时刻随便进",
+    "gold_label": "privacy",
+    "original_pred_label": "abuse",
+    "day2_pred_label": "abuse",
+    "issues": "original_label_error;day2_label_error",
+    "day2_evidence": "配",
+    "day2_evidence_span": [
+      14,
+      15
+    ],
+    "day2_evidence_class": "valid_substring",
+    "day2_strict_hit": 1
+  },
+  "note": "标签分类与证据可回溯是不同指标；本轮未改审核规则，因此不伪造新 200 条独立样本结果。"
+}

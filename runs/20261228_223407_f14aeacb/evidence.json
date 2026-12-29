@@ -1,0 +1,26 @@
+{
+  "exit_code": 0,
+  "commands": [
+    {
+      "script": "reports/day-06/verify_c01_c04.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\day-06\\verify_c01_c04.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261228_223407_f14aeacb\\evidence-01.log"
+    },
+    {
+      "script": "reports/day-06/http_smoke.py",
+      "command": [
+        "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+        "-B",
+        "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\reports\\day-06\\http_smoke.py"
+      ],
+      "exit_code": 0,
+      "log": "runs\\20261228_223407_f14aeacb\\evidence-02.log"
+    }
+  ],
+  "different_outputs": []
+}

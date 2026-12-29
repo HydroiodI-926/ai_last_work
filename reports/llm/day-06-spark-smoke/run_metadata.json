@@ -1,0 +1,22 @@
+{
+  "schema": "llm-moderation-experiment/v1",
+  "backend": "spark",
+  "model": "spark-x2.6-4b",
+  "base_url": "https://maas-api.cn-huabei-1.xf-yun.com/v2",
+  "is_mock": false,
+  "thinking": "0",
+  "timeout_sec": 120.0,
+  "sample_kind": "five-smoke-texts",
+  "sample_n": 5,
+  "sample_ids_sha256": null,
+  "texts_csv_sha256": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "python": "3.9.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "command_without_secrets": "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe E:\\pyproject\\ai_last_work\\code\\ai_last_work\\scripts\\run_llm_experiment.py --backend spark --smoke --require-ok --out reports/llm/day-06-spark-smoke",
+  "started_at": "2026-12-29T11:44:49.749161+08:00",
+  "random_seed": "不适用；审核请求temperature=0.2，外部模型仍可能非确定",
+  "run_status": "completed",
+  "completed_at": "2026-12-29T11:45:07.797637+08:00",
+  "exit_code": 0
+}

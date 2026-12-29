@@ -1,0 +1,26 @@
+{
+  "command": [
+    "E:\\pyproject\\ai_last_work\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-t",
+    "E:\\pyproject\\ai_last_work\\code\\ai_last_work",
+    "-v"
+  ],
+  "cwd": "E:\\pyproject\\ai_last_work\\code\\ai_last_work",
+  "exit_code": 0,
+  "started_at": "2026-12-28T22:38:21+08:00",
+  "finished_at": "2026-12-28T22:38:25+08:00",
+  "tests": 117,
+  "seconds_reported": 1.393,
+  "ok": true,
+  "environment": {
+    "python": "3.9.9",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
+  "raw_log": "results/unittest-final.log"
+}

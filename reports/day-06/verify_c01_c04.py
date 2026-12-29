@@ -1,16 +1,17 @@
-"""Day 6 / C01-C04 验收脚本（只读 + 纯内存态，不写任何仓库文件）。
+"""Day 6 / C01-C04 统一仓库验收脚本（函数级，不访问外网）。
 
-运行（cwd = 仓库根 E:\\pyproject\\ai_last_work）:
-    python reports/day-06/verify_c01_c04.py
-输出：一份 JSON 到 stdout（由主 Agent 归档为 c01-c04-evidence.json）。
+运行：python reports/day-06/verify_c01_c04.py
+输出：stdout JSON，并归档 reports/day-06/c01-c04-evidence.final.json。
 """
 import json
 import os
+import platform
+import subprocess
 import sys
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-B = os.path.join(ROOT, "ai_last_work-B")
+B = ROOT  # 单一仓库复现，不再依赖 ai_last_work-A/B 目录
 sys.path.insert(0, os.path.join(B, "ml"))
 sys.path.insert(0, B)
 
@@ -21,7 +22,9 @@ import recommend_service as RS  # noqa: E402
 import llm_client as LC  # noqa: E402
 import app.main as M  # noqa: E402
 
-res = {"repo": "ai_last_work-B", "case": "C01-C04"}
+res = {"repo": "ai_last_work-unified", "case": "C01-C04",
+       "git_commit": subprocess.check_output(["git", "-C", B, "rev-parse", "HEAD"], text=True).strip(),
+       "python": sys.version.split()[0], "numpy": np.__version__, "os": platform.platform()}
 
 d = D.load_all(os.path.join(B, "data"))
 items = d["items"]
@@ -173,4 +176,7 @@ for ce in (False, True):
 res["regression_g1_g2"] = {"requests": len(reqs),
                            "four_combinations_identical": all(c == combos[0] for c in combos)}
 
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-c04-evidence.final.json")
+with open(OUT, "w", encoding="utf-8") as handle:
+    json.dump(res, handle, ensure_ascii=False, indent=2)
 print(json.dumps(res, ensure_ascii=False, indent=2))

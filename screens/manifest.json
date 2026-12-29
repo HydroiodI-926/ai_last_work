@@ -1,0 +1,32 @@
+{
+  "viewport": "679×759（浏览器实际截图）",
+  "base_url": "http://127.0.0.1:8023",
+  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "files": {
+    "04-blocked.png": {
+      "description": "POST /api/publish 隐私文本；privacy/status=ok/attempts=1，已拦截，content_version=0",
+      "sha256": "4f398a00c7a059e2e097f1564ae85e60614cb2363472eb68f736a2bb5bec82cc",
+      "bytes": 39794
+    },
+    "05-logs.png": {
+      "description": "GET /api/audit；36 字原文完整显示，证据高亮，[14,22) 与原文切片一致",
+      "sha256": "5ab6d245baedbb68246567b681ee7523226d350facdd6a17a841ccb0cca70618",
+      "bytes": 41534
+    },
+    "06_c04_mock.png": {
+      "description": "GET /；stats 显示 320 用户、60 内容、离线规则后端（mock，非大模型）",
+      "sha256": "4498f71ea68d0d25705e2ead99b54109e877c06b2893790d11b00a2e7511c47e",
+      "bytes": 30551
+    },
+    "07_longtext_highlight.png": {
+      "description": "POST /api/publish 隐私长文本；原文 36 字完整显示，[14,22) 高亮且切片等于证据",
+      "sha256": "5ab6d245baedbb68246567b681ee7523226d350facdd6a17a841ccb0cca70618",
+      "bytes": 41534
+    },
+    "08_newitem_reason.png": {
+      "description": "POST /api/publish 正常文本后 GET /api/recommend；新投稿 content_version=1，展示 new_item_fallback",
+      "sha256": "ff04d4791624de1925a48e7faef49593202f875c1a8d8ebb00adb5383b2ae69d",
+      "bytes": 46787
+    }
+  }
+}

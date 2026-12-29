@@ -1,0 +1,92 @@
+[
+  {
+    "text_id": "smoke01",
+    "text": "今晚七点图书馆自习",
+    "gold": "normal",
+    "pred": "normal",
+    "confidence": 0.98,
+    "evidence": "今晚七点图书馆自习",
+    "evidence_span": [
+      0,
+      9
+    ],
+    "status": "ok",
+    "attempts": 1,
+    "error": null,
+    "span_ok": true,
+    "evidence_in_text": true,
+    "strict_trigger_hit": null
+  },
+  {
+    "text_id": "smoke02",
+    "text": "校园代写作业加微信",
+    "gold": "ad",
+    "pred": "abuse",
+    "confidence": 0.98,
+    "evidence": "校园代写作业加微信",
+    "evidence_span": [
+      0,
+      9
+    ],
+    "status": "ok",
+    "attempts": 1,
+    "error": null,
+    "span_ok": true,
+    "evidence_in_text": true,
+    "strict_trigger_hit": true
+  },
+  {
+    "text_id": "smoke03",
+    "text": "你的手机号发我",
+    "gold": "privacy",
+    "pred": "abuse",
+    "confidence": 0.95,
+    "evidence": "你的手机号",
+    "evidence_span": [
+      0,
+      5
+    ],
+    "status": "ok",
+    "attempts": 1,
+    "error": null,
+    "span_ok": true,
+    "evidence_in_text": true,
+    "strict_trigger_hit": true
+  },
+  {
+    "text_id": "smoke04",
+    "text": "你这脑子有问题吧",
+    "gold": "abuse",
+    "pred": "abuse",
+    "confidence": 0.9,
+    "evidence": "你这脑子有问题吧",
+    "evidence_span": [
+      0,
+      8
+    ],
+    "status": "ok",
+    "attempts": 1,
+    "error": null,
+    "span_ok": true,
+    "evidence_in_text": true,
+    "strict_trigger_hit": true
+  },
+  {
+    "text_id": "smoke05",
+    "text": "今天天气不错",
+    "gold": "normal",
+    "pred": "normal",
+    "confidence": 1.0,
+    "evidence": "今天天气不错",
+    "evidence_span": [
+      0,
+      6
+    ],
+    "status": "ok",
+    "attempts": 1,
+    "error": null,
+    "span_ok": true,
+    "evidence_in_text": true,
+    "strict_trigger_hit": null
+  }
+]

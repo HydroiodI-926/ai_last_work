@@ -87,8 +87,21 @@
 | C01 | u0025 连续追加 11 条投稿后，10 条动态内容回退分全相同（`round(max+1.0,4)`），按 `item_id` 升序 → 最新 `i0071` **进不了前十**，且前十被动态占满 10/10、个性化 0/10 | 回退分按新近度加步长 `round(基准 + 0.001*t, 4)`；单次返回动态内容最多 `MAX_DYNAMIC_SLOTS=2` 位 | top-10 = `i0071,i0070,i0007,i0017,i0022,i0019,i0032,i0042,i0012,i0052`；动态 2 / 个性化 8；320 用户 `missing_latest=[]`、`dynamic_slots_over_limit=[]`；`t=0` 与旧实现逐位相同 | **已修复·已实测（待独立验证）** |
 | C02 | `_itemknn_basis` 只留 `S2>0` 项 → 有历史但零贡献时 basis 为空，误走「无历史」分支。`u0066` k=25 第 25 条（`i0004`, score 0.0）输出「你还没有历史互动记录…」，而其历史数 22 | 新增 `_has_history()` 分流：真无历史（`u0320`）保持原文案；有历史零贡献走 `_zero_contribution_basis()`，`source_item_id` 取真实历史条目、`similarity=contribution=0.0`，文案改为「暂无正向相似贡献…按内容编号顺序展示」 | `u0066` 第 25 条 → `i0004 / 0.0 / source i0005`，`misreports_no_history=false`；320×25 全量扫描：有历史却误报「没有历史互动记录」= **0**；`u0320` 仍为原文案、`source_item_id=null` | **已修复·已实测（待独立验证）** |
 | C03 | `reason = self.llm_explain(...)` 无保护：解释器抛异常令 `/api/recommend` 整体 500；返回 `None`/空串把空理由写进响应 | `llm_explain` 调用包 try/except，异常或非字符串/空白一律保留 `base_reason`；`explain_calls` 仍按实际调用计次 | 异常 / `None` / `"   "` 三种情形，u0025 top-5 的 `reason` 与无解释器时**逐字相同**、basis 完整；审核侧 `_post_json` 全程抛 `OSError`（零外网）→ 调用 3 次、`degraded`、`attempts=3`、`transport_error`、`published=false`、`content_version` 与 `items` 不变 | **已修复·已实测（待独立验证）** |
-| C04 | ① `PROFILES` 无 `mock` 键 → `__init__` 回退 `PROFILES["local"]`，`LLM_BACKEND=mock` 时 `/api/stats` 返回 `llm_model="Qwen2.5-7B-Instruct"`，页头照显示；② 审核记录只显示 `text.slice(0,26)`，长文本无法人工核对 `evidence_span` | ① 新增 `"mock": ("", "mock-rules(离线规则, 非真实大模型)")`，回退目标改 `PROFILES["mock"]`，新增 `is_mock` 属性与 `/api/stats.llm_is_mock`，页面按真伪分支显示；② 新增 `auditFullText()` 完整显示原文并按 span 高亮，标注 `[a, b) · 长度 n / 原文 m`，span 缺失/越界显式提示 | stats → `{mock, mock-rules(离线规则, 非真实大模型), true}`；900 条 `texts.csv`：有证据 422、带 span 422，**越界/形状非法 0、切片≠evidence 0** | **已修复·已实测（待独立验证）** |
+| C04 | ① `PROFILES` 无 `mock` 键 → `__init__` 回退 `PROFILES["local"]`，`LLM_BACKEND=mock` 时 `/api/stats` 返回 `llm_model="Qwen2.5-7B-Instruct"`，页头照显示；② 审核记录只显示 `text.slice(0,26)`，长文本无法人工核对 `evidence_span` | ① 新增 `"mock": ("", "mock-rules（离线规则，非大模型）")`，回退目标改 `PROFILES["mock"]`，新增 `is_mock` 属性与 `/api/stats.llm_is_mock`，页面按真伪分支显示；② 新增 `auditFullText()` 完整显示原文并按 span 高亮，标注 `[a, b) · 长度 n / 原文 m`，span 缺失/越界显式提示 | stats → `{mock, mock-rules（离线规则，非大模型）, true}`；900 条 `texts.csv`：有证据 422、带 span 422，**越界/形状非法 0、切片≠evidence 0** | **已修复·已实测（待独立验证）** |
 
 **回归边界**：320 用户基础 top-10 与 `round(S,4)`+`item_id` 逐项比对 **0 偏差**；`cache_enabled × batch_enabled` 四组合输出逐项一致；`data/*.csv` 未改。
 **测试**：A **112 OK** / B **112 OK**（原 98 → +14：`test_recommend_service` +8、`test_app_integration` +6）。
-**未验证（不计为通过）**：真实外部 LLM 后端、浏览器四区截图；C01–C04 均为本人实测，尚缺独立复核人复算。
+**历史边界**：真实外部 LLM 后端未接入；此前浏览器截图曾受阻，现已在 §8 用真实浏览器补齐。
+
+## 8. 统一仓库最终补充与复测（2026-12-28）
+
+此后只在 `code/ai_last_work` 单一工作树维护，不再分 A/B 提交。历史 A/B 记录仅用于追溯，不作为本次复现路径。
+
+- C01–C04：单仓库函数级与真实 HTTP 验收均通过；新证据为 `reports/day-06/c01-c04-evidence.final.json` 与 `c01-c04-http.final.json`。mock 明示、拦截、完整审核记录、36 字长文本高亮和新投稿依据截图见 `screens/04-blocked.png`、`05-logs.png`、`06_c04_mock.png`、`07_longtext_highlight.png`、`08_newitem_reason.png`。
+- 分类：675 条训练池内完成原文 5 次分组与句式 4 折验证；原选中 lr02 的 Macro-F1 均值分别为 0.899586 / 0.503450。结果证明原随机划分成绩不能外推为全新句式泛化，明细在 `results/lr_*`、`classification_summary.json`。
+- 推荐：完成种子 42–51 的 10 次留出，初始化固定 42；ItemKNN / MF / 修复版 SocialMF 在 item_id 同分口径下平均 P@10 为 0.212687 / 0.175281 / 0.194500，旧 argsort 口径另列。明细在 `results/rec_*`。
+- 聚类、审核、解释：`results/models.json`、`moderation.json`、`audit_errors.csv`、`reasons.json` 已补齐；三张图由实际结果生成，不手改数值。
+- 性能：当前工作树 18 个独立进程、4320 个有效请求全部成功，2160 个配对响应一致。client P95 的 off→on 变化为 c1 **−6.347%**、c4 **+31.382%**、c8 **−29.639%**；分档报告，不宣称所有负载均有收益。冷/热和阶段数据在 `results/perf_slices.csv`。
+- 最终测试：**117 tests OK**，原始日志 `results/unittest-final.log`；统一静态验收 `python verify.py` **72/72 PASS**，回执 `results/final_verification.json`。
+- 四阶段复跑：models/recommend/evidence/replay 退出码均为 0，`different_outputs=[]`；回执 `runs/20261228_223528_f14aeacb/summary.json`。
+- 剩余实验边界：真实外部 LLM 未接入、性能在 mock 下测量、groupB 仅 16 条；这些不作为“已完成真实 Qwen 或普遍泛化”的依据。

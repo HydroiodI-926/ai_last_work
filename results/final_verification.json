@@ -1,0 +1,367 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "exists:results/lr_splits.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/lr_grid.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/lr_curves.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/classification_summary.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/models.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/kmeans_iterations.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/rec_runs.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/rec_summary.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/rec_cold_users.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/rec_splits.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/moderation.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/audit_errors.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/reasons.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/perf_slices.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:results/performance.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:figures/01_lr.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:figures/02_kmeans.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:figures/03_cold.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:figures/manifest.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:screens/04-blocked.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:screens/05-logs.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:screens/06_c04_mock.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:screens/07_longtext_highlight.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:screens/08_newitem_reason.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:reports/day-06/c01-c04-evidence.final.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exists:reports/day-06/c01-c04-http.final.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/classification_summary.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/models.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/rec_summary.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/rec_splits.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/moderation.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/reasons.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:results/performance.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:figures/manifest.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:reports/day-06/c01-c04-evidence.final.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite_json:reports/day-06/c01-c04-http.final.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:figures/01_lr.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:figures/02_kmeans.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:figures/03_cold.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:screens/04-blocked.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:screens/05-logs.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:screens/06_c04_mock.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:screens/07_longtext_highlight.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "png_signature:screens/08_newitem_reason.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "classification_9_splits",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "classification_270_fits",
+      "ok": true,
+      "detail": "270"
+    },
+    {
+      "name": "classification_group_overlap_zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "classification_sealed_test_unused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "classification_225_duplicate_originals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "classification_divergence_explicit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recommendation_80_runs",
+      "ok": true,
+      "detail": "80"
+    },
+    {
+      "name": "recommendation_split_seeds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recommendation_init_fixed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recommendation_ten_per_combo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recommendation_cold_rows_complete",
+      "ok": true,
+      "detail": "1600"
+    },
+    {
+      "name": "recommendation_original_and_new_separate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kmeans_320_assignments",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kmeans_reference_separated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "moderation_group_total_200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "moderation_t0788_dual_property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reason_u0025_complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reason_new_item_fallback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reason_matches_current_code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "performance_18_raw_runs",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "performance_4320_records",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "performance_18_slice_rows",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "performance_semantics_identical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "performance_source_matches_current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "performance_old_round5_preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "c04_mock_disclosure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "c04_900_spans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "day06_http_ok",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 72,
+  "total": 72
+}
