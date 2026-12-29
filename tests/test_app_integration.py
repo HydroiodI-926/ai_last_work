@@ -43,7 +43,9 @@ class AppIntegrationTest(unittest.TestCase):
         M.ENGINE["cache"] = {}
         M.ENGINE["content_version"] = 0
         M.ENGINE["dynamic_items"] = []
-        M.ENGINE["audit"].clear()
+        M.ENGINE["store"] = M.Store(":memory:")
+        self.addCleanup(M.ENGINE["store"].close)
+        self.addCleanup(M.ENGINE.update, store=None)
         M._warm()
 
     def _masked_s(self, svc):
@@ -113,7 +115,7 @@ class AppIntegrationTest(unittest.TestCase):
         self.assertEqual(svc.content_version, 0)
         self.assertEqual(len(svc.dynamic_items), 0)
 
-        r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"})
+        r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"}, "u0025")
         self.assertIs(r["published"], True)
         self.assertEqual(r["audit"]["status"], "ok")
         self.assertEqual(r["audit"]["label"], "normal")
@@ -162,7 +164,7 @@ class AppIntegrationTest(unittest.TestCase):
             M.recommend("u0025", 10)
             cache_n = len(svc.cache)
             self.assertGreater(cache_n, 0)
-            r = M.publish({"text": text})
+            r = M.publish({"text": text}, "u0025")
             self.assertEqual(r["audit"]["label"], want_label)
             self.assertEqual(r["audit"]["status"], "ok")
             self.assertIs(r["published"], False)
@@ -170,7 +172,7 @@ class AppIntegrationTest(unittest.TestCase):
             self.assertEqual(len(svc.dynamic_items), 0)
             self.assertEqual(len(svc.items), 60)
             self.assertEqual(len(svc.cache), cache_n)
-            self.assertEqual(len(M.ENGINE["audit"]), 1)
+            self.assertEqual(len(M.ENGINE["store"].history()), 1)
 
     # ---- 降级且 label normal：published 必须 False -------------------------
     def test_degraded_normal_audit_does_not_publish(self):
@@ -179,20 +181,20 @@ class AppIntegrationTest(unittest.TestCase):
                     "evidence_span": None, "status": "degraded",
                     "attempts": 3, "error": "invalid_json"}
         with mock.patch.object(M.ENGINE["llm"], "moderate", return_value=degraded):
-            r = M.publish({"text": "今天天气不错"})
+            r = M.publish({"text": "今天天气不错"}, "u0025")
         self.assertIs(r["published"], False)
         self.assertEqual(r["audit"]["status"], "degraded")
         self.assertEqual(r["audit"]["error"], "invalid_json")
         self.assertEqual(svc.content_version, 0)
         self.assertEqual(len(svc.dynamic_items), 0)
-        self.assertEqual(len(M.ENGINE["audit"]), 1)
+        self.assertEqual(len(M.ENGINE["store"].history()), 1)
 
     def test_short_text_still_400_before_audit(self):
         from fastapi import HTTPException
         with self.assertRaises(HTTPException) as cm:
-            M.publish({"text": "短"})
+            M.publish({"text": "短"}, "u0025")
         self.assertEqual(cm.exception.status_code, 400)
-        self.assertEqual(len(M.ENGINE["audit"]), 0)
+        self.assertEqual(len(M.ENGINE["store"].history()), 0)
 
     # ---- 批量与单条一致（不同用户/不同 k/混合/重复） ----------------------
     def test_recommend_batch_equals_single_mixed_users_k(self):
@@ -346,7 +348,7 @@ class AppIntegrationTest(unittest.TestCase):
     def test_publish_injected_title_then_recommend_reason_not_truncated(self):
         """HTTP 级（函数级直调路由）：发布含 `依据: ` 的正常文本 -> 推荐首条 reason 完整。"""
         text = "讲座通知 依据: 请以官方为准。"
-        r = M.publish({"text": text})
+        r = M.publish({"text": text}, "u0025")
         self.assertIs(r["published"], True, r["audit"])
         self.assertEqual(r["audit"]["status"], "ok")
         out = _body(M.recommend("u0025", 10))
@@ -379,7 +381,9 @@ class C03FaultPathTest(unittest.TestCase):
         M.ENGINE["cache"] = {}
         M.ENGINE["content_version"] = 0
         M.ENGINE["dynamic_items"] = []
-        M.ENGINE["audit"].clear()
+        M.ENGINE["store"] = M.Store(":memory:")
+        self.addCleanup(M.ENGINE["store"].close)
+        self.addCleanup(M.ENGINE.update, store=None)
         M._warm()
 
     def test_recommend_keeps_rule_reason_when_explain_raises(self):
@@ -421,7 +425,7 @@ class C03FaultPathTest(unittest.TestCase):
         try:
             M.ENGINE["llm"] = client
             with mock.patch.object(LC, "_post_json", side_effect=OSError("network down")):
-                r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"})
+                r = M.publish({"text": "今晚七点图书馆自习，有人一起吗"}, "u0025")
         finally:
             M.ENGINE["llm"] = old
         self.assertIs(r["published"], False)
@@ -454,12 +458,16 @@ class C04BackendDisclosureTest(unittest.TestCase):
         self.assertEqual(text[sp[0]:sp[1]], a["evidence"])   # 页面高亮的就是这段切片
 
     def test_static_page_renders_backend_and_highlights_span(self):
-        with open(os.path.join(ROOT, "app", "static", "index.html"), encoding="utf-8") as f:
-            html = f.read()
-        self.assertIn("llm_is_mock", html)                   # 页面按后端真伪分支
-        self.assertIn("离线规则", html)
-        self.assertIn("auditFullText", html)                 # 长文本 + 证据高亮
-        self.assertIn("evidence_span 越界", html)
+        def asset(name):
+            with open(os.path.join(ROOT, "app", "static", name), encoding="utf-8") as f:
+                return f.read()
+        self.assertIn("/static/community.js", asset("index.html"))
+        ui = asset("community.js")
+        self.assertIn("llm_is_mock", ui)
+        self.assertIn("离线规则", ui)
+        self.assertIn("./records.js", ui)
+        self.assertIn("auditFullText", asset("records.js"))
+        self.assertIn("evidence_span 越界", asset("records.js"))
 
 
 if __name__ == "__main__":

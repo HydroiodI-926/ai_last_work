@@ -1,38 +1,70 @@
-"""校园社群大模型推荐与审核平台后端。
-
-启动: python app/main.py  ->  http://127.0.0.1:8000
-页面: 登录 / 发布 / 推荐流 / 审核反馈
-
-Day 4 4.3: 接入 RecommendService（F09/F10），理由可核验、审核证据/降级状态、
-发布通过后的动态候选 + content_version + 缓存失效，以及服务端阶段计时响应头。
-"""
+"""校园社群应用。单进程启动 python app/main.py，浏览 http://127.0.0.1:8000。"""
 import json
 import os
 import sys
 import threading
 import time
+from contextlib import asynccontextmanager
+from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
-sys.path.insert(0, os.path.dirname(__file__))
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE, "ml"))
+sys.path.insert(0, BASE)
 
 import data as D  # noqa: E402
 import llm_client  # noqa: E402
 import recommend_service as RS  # noqa: E402
+from app.auth import (Sessions, admin_password, current_user, require_admin, require_student,
+                      recommendation_user)  # noqa: E402
+from app.store import Store  # noqa: E402
 
-BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = D.load_all(os.path.join(BASE, "data"))
 N_U, N_I = len(DATA["users"]), len(DATA["items"])
 R = D.build_matrix(DATA["inter"], N_U, N_I)
-
-app = FastAPI(title="Campus Rec & Moderation")
-app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": [],
-          "service": None, "content_version": 0, "dynamic_items": []}
+ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "store": None,
+          "service": None, "content_version": 0, "dynamic_items": [], "metadata": {}}
 _SERVER_LOG_LOCK = threading.Lock()
+_STATE_LOCK = threading.RLock()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    mode = os.getenv("APP_AUTH_MODE", "strict")
+    if mode not in ("strict", "compat"):
+        raise RuntimeError("APP_AUTH_MODE 应为 strict 或 compat")
+    app.state.benchmark = mode == "compat"
+    if app.state.benchmark and ENGINE["llm"].backend != "mock":
+        raise RuntimeError("兼容压测仅支持 mock 后端")
+    path = (":memory:" if app.state.benchmark else
+            os.getenv("APP_DB_PATH") or os.path.join(BASE, "runtime", "app_state.db"))
+    store = Store(path)
+    try:
+        app.state.sessions = Sessions(store, DATA["users"], admin_password(path))
+        ENGINE.update(service=None, store=store)
+        _warm()
+        yield
+    finally:
+        app.state.sessions = None
+        ENGINE.update(service=None, store=None, metadata={}, dynamic_items=[], cache={})
+        store.close()
+
+
+app = FastAPI(title="Campus Rec & Moderation", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
+
+
+@app.middleware("http")
+async def private_api(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def _env_on(name):
@@ -76,20 +108,33 @@ def _ms(v):
         return "0.000"
 
 
-@app.on_event("startup")
+def _remember_post(svc, row):
+    item = svc.add_item(row["text"])
+    if item["item_id"] != row["item_id"]:
+        raise RuntimeError("动态内容编号与存档不匹配，请检查原始数据版本。")
+    ENGINE["metadata"][item["item_id"]] = {
+        "owner_id": row["author_id"], "created_at": row["created_at"]
+    }
+
+
 def _warm():
-    if ENGINE.get("service") is not None:
-        return
-    t0 = time.time()
-    svc = RS.RecommendService(
-        DATA["items"], R, topk=30,
-        llm_explain=ENGINE["llm"].explain,
-        cache_enabled=_env_on("REC_CACHE_ENABLED"),
-        batch_enabled=_env_on("REC_BATCH_ENABLED"),
-    )
-    ENGINE["service"] = svc
-    _sync_service_mirrors(svc)
-    ENGINE["warm_sec"] = round(time.time() - t0, 2)
+    with _STATE_LOCK:
+        if ENGINE.get("service") is not None:
+            return
+        t0 = time.time()
+        svc = RS.RecommendService(
+            DATA["items"], R, topk=30,
+            llm_explain=ENGINE["llm"].explain,
+            cache_enabled=_env_on("REC_CACHE_ENABLED"),
+            batch_enabled=_env_on("REC_BATCH_ENABLED"),
+        )
+        ENGINE["metadata"] = {}
+        if ENGINE["store"] is not None:
+            for row in ENGINE["store"].published():
+                _remember_post(svc, row)
+        ENGINE["service"] = svc
+        _sync_service_mirrors(svc)
+        ENGINE["warm_sec"] = round(time.time() - t0, 2)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -98,28 +143,82 @@ def index():
         return f.read()
 
 
+@app.post("/api/register")
+def register(body: dict, request: Request):
+    return request.app.state.sessions.login(body, register=True)
+
+
 @app.post("/api/login")
-def login(body: dict):
-    uid = body.get("user_id", "")
-    if uid not in {u["user_id"] for u in DATA["users"]}:
-        raise HTTPException(404, "user not found")
-    return {"user_id": uid, "name": f"用户{uid[1:]}"}
+def login(body: dict, request: Request):
+    return request.app.state.sessions.login(body)
+
+
+@app.get("/api/me")
+def me(user=Depends(current_user)):
+    return user
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    request.app.state.sessions.resolve(request, revoke=True)
+    return {"logged_out": True}
 
 
 @app.post("/api/publish")
-def publish(body: dict):
-    """发布内容: 先过审核, 通过后才进入推荐池（仅 status==ok 且 label==normal）。"""
-    text = (body.get("text") or "").strip()
-    if len(text) < 4:
-        raise HTTPException(400, "text too short")
+def publish_http(body: dict, user=Depends(require_student)):
+    return publish(body, user["user_id"])
+
+
+@app.get("/api/community")
+def community(user=Depends(require_student)):
+    """检索仅使用已公开内容。目录与收藏不参与排序或模型训练。"""
+    with _STATE_LOCK:
+        items = [{k: row[k] for k in ("item_id", "title", "category", "owner_id")}
+                 for row in reversed(_service().items)]
+        return {"items": _with_authors(items),
+                "bookmarks": ENGINE["store"].bookmarks(user["user_id"])}
+
+
+@app.post("/api/bookmarks")
+def bookmark(body: dict, user=Depends(require_student)):
+    item_id, saved = body.get("item_id"), body.get("saved")
+    if not isinstance(item_id, str) or not isinstance(saved, bool):
+        raise HTTPException(400, "请提供帖子编号和收藏状态。")
+    with _STATE_LOCK:
+        if not any(item["item_id"] == item_id for item in _service().items):
+            raise HTTPException(404, "找不到这条帖子。")
+        ENGINE["store"].set_bookmark(user["user_id"], item_id, saved)
+        return {"bookmarks": ENGINE["store"].bookmarks(user["user_id"])}
+
+
+def publish(body, author_id):
+    text = body.get("text")
+    if not isinstance(text, str) or not 4 <= len(text.strip()) <= 1000:
+        raise HTTPException(400, "请填写 4 至 1000 个字符的内容。")
+    text = text.strip()
+    # 等待网络审核时不占用推荐状态锁。只有 ok + normal 才能进入推荐池。
     res = ENGINE["llm"].moderate(text)
-    ENGINE["audit"].append({"text": text, **res})
-    published = (res.get("status") == "ok" and res.get("label") == "normal")
-    if published:
+    published = res["status"] == "ok" and res["label"] == "normal"
+    with _STATE_LOCK:
         svc = _service()
-        svc.add_item(text)
-        _sync_service_mirrors(svc)
-    return {"audit": res, "published": published}
+        item_id = "i%04d" % (len(svc.items) + 1) if published else None
+        record = ENGINE["store"].record(author_id, text, res, item_id)
+        if published:
+            # 先持久化。内存更新异常时从已提交的记录重建，避免下一次分配重复编号。
+            try:
+                _remember_post(svc, {**record, "text": text})
+                _sync_service_mirrors(svc)
+            except Exception:
+                ENGINE["service"] = None
+                _warm()
+    return {"audit": res, "published": published, **record}
+
+
+def _with_authors(items):
+    # 只扩展动态投稿，不修改推荐组件内部缓存，也不改变基线 60 条内容的响应。
+    metadata = ENGINE["metadata"]
+    return [{**item, **metadata[item["item_id"]]} if item["item_id"] in metadata else item
+            for item in items]
 
 
 def _timing_from_dict(timing):
@@ -135,6 +234,18 @@ def _timing_from_dict(timing):
 
 
 @app.get("/api/recommend")
+def recommend_http(request: Request, user_id: Optional[str] = None, k: int = 10,
+                   user=Depends(recommendation_user)):
+    if user["role"] == "student":
+        if user_id is not None and user_id != user["user_id"]:
+            raise HTTPException(403, "学生只能查看本人的推荐。")
+        user_id = user["user_id"]
+    if not user_id:
+        raise HTTPException(400, "请指定要查看的学生编号。")
+    with _STATE_LOCK:
+        return recommend(user_id, k, request)
+
+
 def recommend(user_id: str, k: int = 10, request: Request = None):
     """给指定用户返回 Top-K 推荐（reason_basis 可核验，content_version 随内容版本）。"""
     t0 = time.perf_counter_ns()
@@ -149,7 +260,7 @@ def recommend(user_id: str, k: int = 10, request: Request = None):
     pre_key = f"{svc.content_version}:{user_id}:{k}"
     pre_cached = bool(cache_enabled and pre_key in getattr(svc, "cache", {}))
     try:
-        out = svc.recommend(user_id, k, timing=timing)
+        out = _with_authors(svc.recommend(user_id, k, timing=timing))
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     tm = _timing_from_dict(timing)
@@ -214,7 +325,7 @@ def _validate_batch_requests(reqs):
             raise HTTPException(400, "requests[%d].user_id must be a non-empty string" % idx)
         if uid not in _KNOWN_USERS:
             raise HTTPException(400, "requests[%d].user_id not found: %r" % (idx, uid))
-        if "k" in q and q["k"] is not None:
+        if "k" in q:
             k = q["k"]
             if isinstance(k, bool) or not isinstance(k, int):
                 raise HTTPException(400, "requests[%d].k must be an integer" % idx)
@@ -223,6 +334,13 @@ def _validate_batch_requests(reqs):
 
 
 @app.post("/api/recommend/batch")
+def batch_http(body: dict, request: Request, user=Depends(recommendation_user)):
+    if user["role"] not in ("admin", "benchmark"):
+        raise HTTPException(403, "仅管理员可以批量查询推荐。")
+    with _STATE_LOCK:
+        return recommend_batch(body, request)
+
+
 def recommend_batch(body: dict, request: Request = None):
     """Day4 additive: {"requests":[{request_id,user_id,k},...]} -> {content_version,results}."""
     t0 = time.perf_counter_ns()
@@ -233,6 +351,8 @@ def recommend_batch(body: dict, request: Request = None):
     svc = _service()
     try:
         out = svc.recommend_batch(reqs)
+        for result in out["results"]:
+            result["items"] = _with_authors(result["items"])
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     t1 = time.perf_counter_ns()
@@ -251,11 +371,34 @@ def recommend_batch(body: dict, request: Request = None):
 
 
 @app.get("/api/audit")
-def audit(limit: int = 20):
-    return ENGINE["audit"][-limit:]
+def audit(limit: int = Query(20, ge=1, le=100), before: Optional[int] = Query(None, ge=1),
+          author_id: Optional[str] = None, label: Optional[str] = None,
+          status: Optional[str] = None, published: Optional[bool] = None,
+          user=Depends(current_user)):
+    if user["role"] == "student":
+        if author_id is not None and author_id != user["user_id"]:
+            raise HTTPException(403, "学生只能查看自己的发布记录。")
+        author_id = user["user_id"]
+    return ENGINE["store"].history(author=author_id, label=label, status=status,
+                                   published=published, before=before, limit=limit)
+
+
+@app.get("/api/admin/stats")
+def admin_stats(user=Depends(require_admin)):
+    return ENGINE["store"].summary()
+
+
+@app.get("/api/me/stats")
+def my_stats(user=Depends(require_student)):
+    return ENGINE["store"].counts(author=user["user_id"])
 
 
 @app.get("/api/stats")
+def public_stats(request: Request):
+    with _STATE_LOCK:
+        return {**stats(), "benchmark": request.app.state.benchmark}
+
+
 def stats():
     svc = ENGINE.get("service")
     return {"users": N_U, "items": len(svc.items) if svc is not None else N_I,
