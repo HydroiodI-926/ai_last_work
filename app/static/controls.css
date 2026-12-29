@@ -1,0 +1,215 @@
+/* 手机与桌面共用键面、斜角、侧面与阴影。九切片保留不同宽度下的切角。 */
+.key,.primary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  isolation:isolate;
+  position:relative;
+  background:none;
+  border:0;
+  color:var(--ink);
+  font-weight:800;
+  line-height:1.25;
+  gap:10px;
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.key:before,.primary:before,.key:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+}
+.key {
+  min-height:52px;
+  padding:6px 18px 11px;
+  font-size:17px;
+  --face:url("/static/ui/keycap.svg");
+}
+.key:before {
+  border-style:solid;
+  border-color:transparent;
+  border-width:0 14px 0 16px;
+  border-image:var(--face) 0 47 0 66 fill stretch;
+}
+.key[aria-pressed=true] {--face:url("/static/ui/keycap-selected.svg")}
+.key[aria-pressed=true]:after {
+  background:url('/static/ui/brush.svg') center/100% 100% no-repeat;
+  inset:auto 51% -8px 2%;
+  height:14px;
+}
+.key:hover:before,.primary:hover:before {filter:brightness(1.055) saturate(1.1)}
+.key:active,.primary:active {transform:translateY(2px)}
+.key .sticker,.key img {width:26px;height:26px}
+.roles {display:flex;gap:0;position:relative}
+.roles .key {
+  --face:url("/static/ui/role-key.svg");
+  flex:1;
+  min-height:0;
+  width:50%;
+  aspect-ratio:3.15;
+  font-size:clamp(18px,2vw,23px);
+  padding:0 8px 7px;
+}
+.roles .key:before {border:0;background:var(--face) center/100% 100% no-repeat}
+.roles .key + .key {margin-left:-10px}
+.roles .key[aria-pressed=true] {
+  --face:url("/static/ui/role-selected.svg");
+  flex:1.07;
+  z-index:1;
+}
+.roles .key img{height:1.28em;width:1.45em}
+.roles .key[aria-pressed=true]:after {
+  background:url('/static/ui/traces.svg') center/contain no-repeat;
+  inset:-33% -10% auto auto;
+  width:20%;
+  height:55%;
+}
+.roles #admin[aria-pressed=true]:after {inset:-30% auto auto -4%;scale:-1 1}
+.primary {
+  font-family:var(--headline);
+  font-weight:900;
+  font-style:italic;
+  font-size:26px;
+  letter-spacing:.055em;
+  min-height:60px;
+  gap:.62em;
+  padding:10px 25px 15px;
+  color:white;
+}
+.primary:before {background:url('/static/ui/enter-key.svg') center/100% 100% no-repeat}
+
+.primary img {width:1.2em}
+.primary img[src$="pen.svg"] {filter:brightness(0) invert(1)}
+.primary:hover {color:white}
+#send img {filter:brightness(0) saturate(100%) invert(89%) sepia(91%) saturate(1843%) hue-rotate(358deg) brightness(107%)}
+#enter,#send {font-size:clamp(26px,2.6vw,38px);width:100%;min-height:0;aspect-ratio:4.55;padding-block:3% 4.5%}
+.primary[data-revise] {padding-inline:15px}
+#enter:has(#enterLabel.signup){font-size:clamp(21px,2.1vw,29px)}
+.filters {
+  display:flex;
+  isolation:isolate;
+  gap:0;
+  background:linear-gradient(180deg,#faf9ff,#ebe8ff 88%,#c7beff 88%);
+  clip-path:polygon(4% 0,98% 0,100% 21%,98% 87%,96% 100%,2% 100%,0 79%,2% 20%);
+  padding:0;
+  max-width:100%;
+}
+.filters button {position:relative;flex:1;white-space:nowrap;font-size:16px;font-weight:750;min-width:0;padding:10px 17px 14px}
+.filters button[aria-pressed=true] {
+  background:url('/static/ui/role-selected.svg') center/100% 100% no-repeat;
+  font-weight:900;
+}
+.filters button:not([aria-pressed=true]) + button:not([aria-pressed=true]):before{
+  content:"";width:1px;background:#8984ba;position:absolute;left:0;height:43%;top:24%;
+}
+.filters button:focus-visible {outline-offset:-6px}
+.filters button:hover {color:var(--blue)}
+@media(max-width:720px){
+  .roles .key {font-size:clamp(16px,5.4vw,24px);gap:2.3vw;padding:0 4px 1.4vw}
+  .roles .key[aria-pressed=true]{font-size:clamp(17px,6vw,27px)}
+  #enter,#send {font-size:clamp(23px,7.55vw,35px);aspect-ratio:4.8;padding-block:2.8% 4.6%}
+  #enter:has(#enterLabel.signup){font-size:clamp(17px,5.5vw,26px)}
+  .filters button {font-size:clamp(14px,4.6vw,20px);padding:2.4vw 1vw 3vw}
+  .rail .key {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    aspect-ratio:1;
+    line-height:1.1;
+    padding:5% 3% 18% 0;
+    gap:4%;
+    font-size:clamp(14px,4.3vw,20px);
+    width:100%;
+  }
+  .rail .key:before {border:0;background:var(--face) center/100% 100% no-repeat}
+  .rail .key .sticker {width:42%;height:52%}
+  .rail .key[aria-pressed=true]:after{inset:auto -14% -21% -6%;height:28%}
+}
+@media(max-width:340px){
+  .roles .key{gap:3px}
+  .rail .key{font-size:clamp(11px,4vw,14px)}
+  .filters button{font-size:clamp(12px,4vw,14px)}
+  #enter,#send {font-size:clamp(17px,7vw,24px);padding-inline:8px}
+}
+
+/* 大小由容器给出；字形按实际字号排印，不参与背景拉伸。 */
+@font-face {
+  font-family:"KJJ Display";
+  src:url("/static/font/display.woff2") format("woff2");
+  font-weight:900;
+  font-style:italic;
+  font-display:swap;
+}
+:root {--headline:"KJJ Display","Noto Sans SC","Microsoft YaHei",sans-serif}
+#login,.tips {container-type:inline-size}
+#enter {font-size:clamp(20px,10.3cqw,49px)}
+#enter:has(.signup) {font-size:clamp(16px,6.8cqw,31px)}
+#send.primary {font-size:clamp(20px,10.6cqw,45px)}
+.primary {gap:.5em;letter-spacing:.02em}
+.primary[data-revise] img {display:none}
+.key .long,.key .short,.key #moreLabel {font-family:var(--body);font-weight:800}
+.roles .key[aria-pressed=true],.key .short,.key #moreLabel,.key[aria-pressed=true] .long,.filters button[aria-pressed=true] {
+  font-family:var(--headline);
+  font-style:italic;
+  font-weight:900;
+}
+.key .short,.key #moreLabel {font-size:1.04em}
+.word-plate,.brand span {
+  font:italic 900 1em/1.22 var(--headline);
+  display:inline-flex;
+  align-items:center;
+  isolation:isolate;
+  position:relative;
+  color:#fff;
+  white-space:nowrap;
+  letter-spacing:.015em;
+}
+.word-plate {
+  font-size:clamp(30px,2.65vw,43px);
+  padding:.2em .76em .35em .43em;
+  margin:.02em 0 .17em;
+}
+.word-plate:before,.word-plate:after,.brand span:before,.brand span:after {
+  position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(155deg,#7324ff 0 23%,#00f2ed 23% 62%,#8242fa 62% 98%,#170e38 99%);
+  clip-path:polygon(11% 17%,99% 7%,93% 80%,47% 86%,9% 100%,11% 85%,5% 88%);
+}
+.word-plate:after,.brand span:after{
+  inset:-1% 2% 10% 0;
+  background:linear-gradient(157deg,#191325,#060516 72%);
+  clip-path:polygon(10% 12%,96% 1%,93% 12%,100% 12%,92% 84%,5% 98%,7% 87%,0 90%);
+}
+.word-plate:before {inset:0 0 -9%}
+.plate-post:before{background:linear-gradient(161deg,#814eff 48%,#04efed 50%)}
+.word-plate>span:after{
+  position:absolute;content:"";width:.93em;height:.96em;top:-.18em;right:-.01em;
+  background:url('/static/ui/star.svg') center/contain no-repeat;
+}
+.brand{display:flex;align-items:center;white-space:nowrap;--brand-size:clamp(25px,2.15vw,34px);isolation:isolate}
+.brand span{font-size:var(--brand-size);padding:.2em .37em .32em .73em;margin-left:-.66em}
+.brand span:before{inset:12% -6% -5% 0;background:#7532ef}
+.brand span:after{inset:0 0 5% -2%}
+.brand img{width:calc(1.85 * var(--brand-size));height:calc(1.85 * var(--brand-size));z-index:1}
+.brand:after{content:"";position:absolute;z-index:0;bottom:0;left:32%;width:65%;height:18%;background:url("/static/ui/brush.svg") center/100% 100% no-repeat}
+.brand{position:relative;width:max-content}
+@media(min-width:721px) and (max-height:880px){
+ .feedTop .word-plate,.auditTop .word-plate,.sectionTop .plate-post{font-size:30px}
+ .brand{--brand-size:25px}
+}
+.plate-reason,.plate-audit{font-size:clamp(21px,1.9vw,32px);padding:.23em .66em .32em 1.45em}
+.plate-reason:before,.plate-audit:before{background:#6730f5;inset:0 1.5% 0 4%}
+.plate-reason:after,.plate-audit:after{clip-path:polygon(9% 13%,95% 0,100% 30%,92% 91%,4% 100%);inset:0;background:linear-gradient(110deg,#070614,#282035)}
+.plate-reason>span:after{left:0;right:auto;top:4%;height:94%;width:1.36em;background-image:url('/static/ui/pin.svg')}
+.plate-audit{padding-left:.8em}
+.plate-audit>span:after{display:none}
+.plate-pass {font-size:clamp(36px,5.1vw,77px);padding:.16em .59em .34em .45em}
+.stub h1{container-type:inline-size}
+.stub .plate-pass{font-size:15.9cqw}
+@media(max-width:1100px){.brand{--brand-size:22px}}
+@media(max-width:720px){
+  .brand{--brand-size:min(7.7vw,37px)}
+  .word-plate:not(.plate-pass,.plate-reason){font-size:calc(10.55 * var(--u));padding-block:.19em .29em;margin:0}
+  .word-plate.plate-history,.word-plate.plate-bookmarks{font-size:calc(10.5 * var(--u))}
+  .whyMini .word-plate{position:absolute;left:-1%;top:calc(-3.3 * var(--u));font-size:calc(5.35 * var(--u))}
+}

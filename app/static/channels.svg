@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="recommend" viewBox="0 0 48 48" fill="none" stroke="#0a0916" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+   <path d="m24 4 6.5 12.6L44 19 34 29l2 13-12-6-12 6 2-13L4 19l13.5-2.4Z" fill="#fff4c0"/>
+ </symbol>
+  <symbol id="club" viewBox="0 0 48 48" fill="none" stroke="#0a0916" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+   <circle cx="24" cy="14" r="7"/><circle cx="7" cy="21" r="4.5"/><circle cx="41" cy="21" r="4.5"/><path d="M12 39c0-18 24-18 24 0ZM9 30Q2 30 2 38h4m33-8q7 0 7 8h-4"/>
+ </symbol>
+  <symbol id="study" viewBox="0 0 48 48" fill="none" stroke="#0a0916" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M24 41q-8-6-20-2V9q10-5 20 2 10-7 20-2v30q-12-4-20 2Zm0 0V11"/>
+ </symbol>
+  <symbol id="trade" viewBox="0 0 48 48" fill="none" stroke="#0a0916" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M15 15v-3a9 9 0 0 1 18 0v3M8 16h32l2 20q.3 5-4 5H10q-4 0-4-5Z"/>
+ </symbol>
+  <symbol id="lost" viewBox="0 0 48 48" fill="none"><g stroke="#0e0d20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffe788" d="M7 14h34l3 28H4Z"/><path d="M16 19v-7a8 8 0 0 1 16 0v7"/></g></symbol>
+  <symbol id="talk" viewBox="0 0 48 48" fill="none"><g stroke="#0e0d20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect fill="#9af6df" x="16" y="3" width="16" height="26" rx="8"/><path d="M9 20c0 20 30 20 30 0M24 36v8m-8 0h16"/></g></symbol>
+  <symbol id="more" viewBox="0 0 48 48" fill="none" stroke="#0a0916" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+   <circle cx="13" cy="13" r="8"/><circle cx="35" cy="13" r="8"/><circle cx="13" cy="35" r="8"/><circle cx="35" cy="35" r="8"/>
+ </symbol>
+  <symbol id="pen" viewBox="0 0 48 48" fill="none"><g stroke="#0e0d20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path fill="#7df3d1" d="m5 43 7-22L30 5l13 1-2 13-10 7-3-1-1 5-10 7Z"/><path d="m5 43 23-23"/><circle cx="27" cy="20" r="2"/></g></symbol>
+  <symbol id="user" viewBox="0 0 48 48" fill="none"><g stroke="#0c0917" stroke-width="2.8" stroke-linecap="round"><circle cx="24" cy="13.4" r="9.6"/><path d="M5 43c0-20 38-20 38 0"/></g></symbol>
+  <symbol id="all" viewBox="0 0 48 48" fill="none" stroke="#0e0d20" stroke-width="4" stroke-linecap="round">
+    <rect x="6" y="5" width="36" height="38" rx="8" fill="#d8eaff"/>
+    <path d="M14 16h20M14 24h17M14 32h12"/>
+  </symbol>
+  <symbol id="pin" viewBox="0 0 48 48" fill="none"><path fill="#ffea0e" stroke="#0f0926" stroke-width="3" stroke-linejoin="round" d="m24 4 6.1 12.4 13.6 2-9.8 9.5 2.3 13.5L24 35l-12.2 6.4 2.3-13.5-9.8-9.5 13.6-2z"/></symbol>
+</svg>

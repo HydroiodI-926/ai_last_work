@@ -1,0 +1,155 @@
+import {keyAction} from './controls.js';
+import {esc, icon, heading} from './feed.js';
+
+const labels = {normal:'正常', ad:'广告', abuse:'辱骂', privacy:'隐私'};
+const errors = {
+  transport_error:'审核服务连接失败', invalid_json:'返回格式错误', invalid_label:'分类无效',
+  confidence_out_of_range:'置信度越界', invalid_evidence:'证据无效',
+  empty_response:'审核服务未返回结果', missing_field:'缺少必需字段',
+};
+
+// Python 按 Unicode 码点计数。高亮、详情和命中条必须使用同一个校验结论。
+function evidenceView(text, span, evidence) {
+  const chars = Array.from(text);
+  const [a, b] = Array.isArray(span) ? span : [];
+  const plain = `<div class="full">${esc(text)}</div>`;
+  if (!evidence && span == null) return {original:plain, position:'无', value:'无'};
+  const verified = Array.isArray(span) && span.length === 2 &&
+    Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b > a &&
+    b <= chars.length && chars.slice(a, b).join('') === evidence;
+  if (!verified) {
+    return {
+      original:plain + '<p class="warning">evidence_span 越界或与原文不符，请核查审核结果。</p>',
+      position:'未通过校验', value:'未通过校验',
+    };
+  }
+  const value = esc(evidence);
+  return {
+    valid:true, value, position:`[${a}, ${b})`,
+    original:`<div class="full">${esc(chars.slice(0,a).join(''))}<mark class="ev">${value}</mark>${esc(chars.slice(b).join(''))}</div>`,
+  };
+}
+
+export function auditFullText(text, span, evidence) {
+  return evidenceView(text, span, evidence).original;
+}
+
+function stamp(value) {
+  return new Date(value).toLocaleString('zh-CN', {
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit',
+  });
+}
+
+export function recordState(r) {
+  return r.status === 'degraded' ? 'warn' : r.published ? 'pass' : 'stop';
+}
+
+function verdict(r) {
+  const state = recordState(r);
+  const text = {pass:'已发布', stop:'已拦截', warn:'审核异常 · 未发布'}[state];
+  const status = state === 'warn'
+    ? '<span class="statusTag warn">' + icon('info') + '审核异常</span> · 未发布'
+    : `<span class="statusTag ${state}">${icon(state === 'pass' ? 'circle-check' : 'info')}${text}</span>`;
+  return `<strong class="verdict" aria-label="${text}">${status}</strong>`;
+}
+
+function detailList(r, evidence) {
+  return `<dl class="auditDetails">
+    <dt>分类</dt><dd>${esc(labels[r.label] || r.label)} · ${esc(r.label)}</dd>
+    <dt>置信度</dt><dd>${esc(r.confidence)}</dd>
+    ${evidence.strip ? '' : `<dt>原文证据</dt><dd>${evidence.value}</dd>`}
+    <dt>证据位置</dt><dd>${evidence.position}</dd>
+    <dt>审核服务</dt><dd>${r.status === 'degraded' ? '已降级' : '运行正常'} · ${esc(r.status)}</dd>
+    <dt>尝试次数</dt><dd>${esc(r.attempts)}</dd>
+    <dt>错误信息</dt><dd>${r.error ? esc((errors[r.error] || '审核异常') + ' · ' + r.error) : '无'}</dd>
+    ${r.item_id ? `<dt>帖子编号</dt><dd>${esc(r.item_id)}</dd>` : ''}
+  </dl>`;
+}
+
+function explanation(r, evidence) {
+  if (r.status === 'degraded') return '审核服务暂时不可用，帖子未公开。请稍后重试。';
+  if (r.published) return '已加入推荐池，可在推荐流或审核记录中查看。';
+  return `系统标记为${esc(labels[r.label] || '风险')}内容，未公开。${evidence.valid ? '请检查高亮片段' : '请核对原文'}，修改后再提交。`;
+}
+
+function action(r, admin) {
+  if (r.published) return `<button class="link" data-checked="${esc(r.id)}">查看帖子 ${icon('chevron-right')}</button>`;
+  if (admin) return '';
+  return keyAction(r.id, '修改重发');
+}
+
+function reviewContent(r) {
+  const evidence = evidenceView(r.text, r.evidence_span, r.evidence);
+  evidence.strip = r.status === 'ok' && !r.published && evidence.valid
+    ? `<div class="hit-strip">命中片段 <mark>${evidence.value}</mark></div>` : '';
+  return evidence;
+}
+
+// 表单回执直接展示详情入口，历史记录还可以选中并对照右栏。
+export function renderRecord(r, admin = false, inHistory = false) {
+  const evidence = reviewContent(r);
+  const id = esc(r.id);
+  const date = new Date(r.created_at);
+  const today = date.toDateString() === new Date().toDateString();
+  const shown = today ? date.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',hour12:false}) : stamp(r.created_at);
+  return `<article class="receipt" data-row="${id}" data-verdict="${recordState(r)}">
+    <time class="when${today ? '' : ' prior'}" title="${stamp(r.created_at)}" datetime="${esc(r.created_at)}">${shown}</time>
+    <div class="slip">
+    <div class="logHead">
+      ${admin ? `<b>${esc(r.author_id)}</b>` : ''}
+      ${verdict(r)}${admin ? `<span>${esc(labels[r.label] || r.label)}</span>` : ''}
+    </div>
+    ${evidence.original}
+    ${evidence.strip}
+    ${inHistory ? `
+      <div class="reviewActions">
+        <button class="link" data-audit="${id}" aria-controls="audit">审核详情 ${icon('chevron-right')}</button>
+        ${action(r, admin)}
+      </div>` : `
+      <p class="hint">${explanation(r, evidence)}</p>
+      <details><summary>审核详情</summary>${detailList(r, evidence)}</details>
+      <div class="reviewActions">
+        <a class="link" href="#history">查看审核记录 →</a>
+        ${r.published ? '<a class="link" href="#feed">返回推荐流 →</a>' : '<button class="link" data-edit>继续编辑 ›</button>'}
+      </div>`}
+    </div>
+  </article>`;
+}
+
+export function renderAudit(r, admin, inline = false) {
+  const evidence = reviewContent(r);
+  const body = `${verdict(r)}<h3 class="originalLabel">原文内容</h3>${evidence.original}${evidence.strip}
+    ${admin ? '' : `<p class="hint">${explanation(r, evidence)}</p>`}
+    <details class="technical" ${inline ? '' : 'open'}><summary>审核数据</summary>
+      ${detailList(r, evidence)}
+    </details>`;
+  if (inline) return body;
+  return `<div class="note reveal">
+    <h2>${heading('audit','审核详情')}</h2>
+    ${body}
+    ${action(r, admin)}
+  </div>`;
+}
+
+export function renderStats(s) {
+  const percent = n => s.total ? (n * 100 / s.total).toFixed(1) + '%' : '—';
+  const tiles = [
+    ['全部投稿', s.total, s.authors + ' 位投稿人', 'all'],
+    ['已发布', s.published, '通过率 ' + percent(s.published), 'pass'],
+    ['已拦截', s.blocked, '拦截率 ' + percent(s.blocked), 'stop'],
+    ['审核异常', s.degraded, '降级率 ' + percent(s.degraded), 'warn'],
+  ];
+  const reasons = Object.entries(s.errors).map(([code,n]) =>
+    `<span>${esc(errors[code] || code)} · ${n} 次</span>`).join('');
+  return `<div class="tiles">${tiles.map(([title,n,note,type]) =>
+    `<div class="tile ${type}"><span>${title}</span><strong>${n}</strong><small>${note}</small></div>`).join('')}</div>
+    <div class="breakdown">
+      <h2>审核分类</h2>
+      <div class="distribution" role="img" aria-label="各类占比">
+        ${Object.entries(s.labels).map(([key,n]) => `<span class="${esc(key)}" style="flex-grow:${n}"></span>`).join('')}
+      </div>
+      <div class="legend">${Object.entries(s.labels).map(([key,n]) =>
+        `<span><i class="${esc(key)}"></i>${esc(labels[key] || key)} <b>${n}</b></span>`).join('')}</div>
+      ${reasons ? `<div class="legend causes"><b>降级原因</b>${reasons}</div>` : ''}
+    </div>`;
+}

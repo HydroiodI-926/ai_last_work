@@ -1,160 +1,187 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-CN" class="reduce">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>校园社群推荐与审核平台</title>
-<style>
-:root{--bg:#0f1216;--card:#171b21;--line:#262c35;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#4c8dff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f2555a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0;font-weight:600}
-.badge{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-main{max-width:1080px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-section h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.04em}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font-size:14px;flex:1;min-width:180px}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr));gap:14px;align-items:start}
-.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#12161b;overflow-wrap:anywhere}
-.card .m{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--dim);margin:0 0 10px}
-.topic{--tint:#8db8ff;color:var(--tint);background:color-mix(in srgb,var(--tint) 11%,transparent);border-radius:5px;padding:2px 8px;font-weight:600}
-.card[data-category="社团活动"] .topic{--tint:#62d7bc}
-.card[data-category="二手交易"] .topic{--tint:#f2be71}
-.card[data-category="讲座信息"] .topic{--tint:#c3a3ff}
-.card[data-category="失物招领"] .topic{--tint:#ffa79e}
-.card .t{font-size:17px;line-height:1.5;font-weight:650}
-.card .body{margin:8px 0 0;font-size:14px;line-height:1.8;color:#d6dde6}
-.card .r{font-size:13px;margin:14px 0;color:#b8c8dc;border-left:2px solid var(--acc);padding-left:10px}
-.card details{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--dim)}
-.card summary{cursor:pointer;color:#9dc3ff}
-.card summary span{float:right;font-variant-numeric:tabular-nums;color:#b7c4d5}
-.card .b{margin-top:10px;max-height:280px;overflow:auto}
-.card ul{list-style:none;padding:0;margin:0}
-.card li{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--fg)}
-.card li span,.card small{font-size:12px;color:#aab6c6}
-.card small{display:block;font-variant-numeric:tabular-nums}
-.audit-table{overflow-x:auto}
-table{width:100%;min-width:640px;border-collapse:collapse;font-size:13px}
-td:first-child{overflow-wrap:anywhere}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600}
-@media(max-width:520px){
-  header,main{padding:14px}
-  section{padding:14px}
-  .card{padding:13px}
-  input,select{min-width:130px}
-}
-.tag{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid}
-.tag.normal{color:var(--ok);border-color:var(--ok)}
-.tag.ad{color:var(--warn);border-color:var(--warn)}
-.tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
-.tag.ok{color:var(--ok);border-color:var(--ok)}
-.tag.degraded{color:var(--bad);border-color:var(--bad)}
-.muted{color:var(--dim);font-size:13px}
-<<<<<<< HEAD
-.ev{background:rgba(245,165,36,.22);border-radius:3px;padding:0 2px;color:#ffd79a}
-.full{white-space:pre-wrap;word-break:break-all;max-width:520px;font-size:12.5px;color:#cfd6e2}
-=======
-.fulltext{max-width:460px;min-width:280px;line-height:1.5;white-space:normal;word-break:break-all}
-.evidence{background:rgba(245,165,36,.25);color:#ffd9a0;border-radius:2px;padding:0 1px}
->>>>>>> 7538889 (完善实验)
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课间见 · 校园社群</title>
+  <link rel="icon" href="/static/ui/bell.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/controls.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/pieces.css">
+  <link rel="stylesheet" href="/static/panels.css">
+  <link rel="stylesheet" href="/static/motion.css">
 </head>
-<body>
-<header>
-  <h1>校园社群推荐与审核平台</h1>
-  <span class="badge" id="stat">加载中</span>
+<body data-view="login" data-role="guest">
+<!-- 同一张频道键面保留原有图标、字体和轮廓，选中时只改变底色。 -->
+<svg width="0" height="0" class="skin-palette" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="key-selected" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1.23 0 0 0 0  0 1.01 0 0 0  0 -1.18 1 0 0  0 0 0 1 0"/>
+    </filter>
+    <filter id="key-rest" color-interpolation-filters="sRGB">
+      <feColorMatrix values=".94 0 0 0 0  0 1 0 0 0  0 1 1 0 0  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="wrap top">
+    <a href="#feed" class="brand"><img src="/static/ui/bell.svg" alt=""><span>课间见</span></a>
+    <nav id="nav" aria-label="主导航" hidden>
+      <a href="#feed"><img src="/static/pieces/home-mark.png" alt=""><span>推荐流</span></a>
+      <a href="#post"><img src="/static/pieces/post-mark.png" alt=""><span>发布</span></a>
+      <a href="#history"><img src="/static/pieces/history-mark.png" alt=""><span>审核记录</span></a>
+    </nav>
+    <div id="mobileTitle" role="heading" aria-level="1"></div>
+    <span class="mobileQuill"><img src="/static/ui/pen.svg" alt=""></span>
+    <div class="utilities">
+      <button class="plain" id="searchBtn" aria-label="搜索" aria-expanded="false" aria-controls="searchBox"><img src="/static/pieces/search.png" alt=""></button>
+      <button id="reloadLogs" class="plain" title="刷新记录" aria-label="刷新记录" hidden><img src="/static/pieces/refresh.png" alt=""></button>
+      <span class="status" id="backend">连接中</span>
+      <a class="icon-button" href="#saved" id="savedLink" aria-label="我的收藏" title="我的收藏" hidden><img src="/static/pieces/bookmark.png" alt=""></a>
+      <details id="account" hidden>
+        <summary class="me" aria-label="账号菜单"><b id="initial"></b><span id="who"></span></summary>
+        <div class="menu">
+          <div class="menuTitle"><b id="menuBadge"></b><span class="word-plate plate-account"><span>我的账号</span></span></div>
+          <div class="profileLine"><img src="/static/ui/user.svg" alt=""><strong id="profile"></strong>
+            <small id="identity"></small></div>
+          <a href="#saved" id="mySaved"><img src="/static/pieces/bookmark.png" alt="">我的收藏</a>
+          <a href="#history"><img src="/static/pieces/history-mark.png" alt="">审核记录</a>
+          <button id="logout"><img src="/static/ui/exit.svg" alt="">退出登录</button>
+        </div>
+      </details>
+    </div>
+  </div>
 </header>
-<main>
-  <section>
-    <h2>身份</h2>
-    <div class="row">
-      <input id="uid" value="u0025" placeholder="用户编号，例如 u0025"/>
-      <button id="login">进入社群</button>
-      <span class="muted" id="who"></span>
+<main class="wrap">
+  <div id="error" role="alert" hidden></div>
+  <section id="gate" aria-labelledby="welcome">
+    <div class="ticket">
+      <div class="stub">
+        <h1><span class="word-plate plate-pass"><span>校园通行证</span></span></h1>
+        <img class="flight" src="/static/ui/flight.svg" alt="">
+      </div>
+      <div class="gate">
+        <span class="perforation" aria-hidden="true"></span>
+        <h2 class="sr" id="welcome">学生登录</h2>
+        <div class="roles" role="group" aria-label="登录身份">
+          <button class="key" aria-pressed="true" id="student"><img src="/static/ui/school.svg" alt=""><span>学生</span></button>
+          <button class="key" aria-pressed="false" id="admin"><img src="/static/ui/gear.svg" alt=""><span>管理员</span></button>
+        </div>
+        <form id="login" novalidate>
+          <label id="userLabel" class="field">
+            <img src="/static/ui/user.svg" alt=""><span id="accountLabel">模拟账号</span>
+            <input id="uid" name="username" value="u0025" autocomplete="username" required maxlength="5" placeholder="u0001 – u0320">
+          </label>
+          <div class="field">
+            <img src="/static/ui/lock.svg" alt="">
+            <label for="password" id="passwordTitle">登录密码</label>
+            <input type="password" id="password" name="password" required aria-describedby="loginHint loginError" autocomplete="current-password" maxlength="128" placeholder="请输入密码">
+            <button id="reveal" type="button" aria-label="显示密码"><svg class="ico" aria-hidden="true"><use href="/static/icons.svg#eye"/></svg></button>
+          </div>
+          <div class="loginNotice"><div class="subtle" id="loginHint"></div><div id="loginError" role="alert" hidden></div></div>
+          <button id="enter" class="primary" data-mode="student" type="submit"><span id="enterLabel">进入社群</span><img src="/static/ui/arrow.svg" alt=""></button>
+        </form>
+        <button id="register" class="link">首次使用？开通账号</button>
+      </div>
     </div>
   </section>
-
-  <section>
-    <h2>发布内容（先审核，再进推荐池）</h2>
-    <div class="row">
-      <input id="txt" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗"/>
-      <button id="publish">发布</button>
-    </div>
-    <div id="auditBox" class="muted" style="margin-top:10px"></div>
+  <section id="reader" class="layout" hidden>
+    <aside class="rail">
+      <div id="channels" aria-label="帖子频道"></div>
+      <div class="extra">
+        <a href="#saved"><img src="/static/pieces/bookmark.png" alt="">我的收藏<span id="count"></span></a>
+        <a href="#post" class="primary quickPost"><img src="/static/ui/pen.svg" alt=""><span>发帖</span><img src="/static/ui/arrow.svg" alt=""></a>
+      </div>
+    </aside>
+    <section class="column">
+      <div class="sectionTop feedTop">
+        <h1 id="feedTitle"></h1>
+        <div class="tools">
+          <span id="countHint" role="status"></span>
+          <label class="search" id="searchBox">
+            <img src="/static/pieces/search.png" alt="">
+            <input type="search" id="query" placeholder="搜索校园帖子" aria-label="搜索帖子、话题或作者" maxlength="80">
+          </label>
+          <select id="limit" aria-label="推荐条数"><option value="5">5 条</option><option selected value="10">10 条</option><option value="20">20 条</option></select>
+          <button class="plain" id="refresh" aria-label="刷新帖子" title="刷新帖子"><img src="/static/pieces/refresh.png" alt=""></button>
+        </div>
+      </div>
+      <div id="list"></div>
+      <button class="more" hidden id="loadMore" aria-label="加载更多帖子">加载更多</button>
+    </section>
+    <aside id="why" aria-label="推荐依据" aria-live="polite"></aside>
   </section>
-
-  <section>
-    <h2>推荐流</h2>
-    <div class="row" style="margin-bottom:12px">
-      <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
-      <button id="refresh">刷新推荐</button>
-      <span class="muted">展开「推荐依据」可查看历史互动和分数</span>
+  <section id="composePage" class="page" hidden>
+    <div class="sectionTop">
+      <h1><span class="word-plate plate-post"><span>发布</span></span></h1>
+      <img class="quill" src="/static/ui/pen.svg" alt="">
     </div>
-    <div class="cards" id="recs"><div class="muted">进入社群后查看推荐帖子</div></div>
+    <form id="editor" class="write-layout" novalidate>
+      <div class="paper">
+        <label for="copy"><img src="/static/ui/pen.svg" alt=""><span>帖子正文</span></label>
+        <span class="fold" aria-hidden="true"></span>
+        <span class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <textarea id="copy" required rows="9" placeholder="写下你想分享的校园新鲜事…" aria-describedby="counter"></textarea>
+        <div id="counter">0 / 1000</div>
+      </div>
+      <aside class="tips">
+        <div class="guidance">
+          <img src="/static/pieces/shield.png" alt="">
+          <div><h2>审核通过后公开</h2><p>请勿填写个人隐私信息。</p></div>
+        </div>
+        <small id="postBackend"></small>
+        <div id="postError" role="alert" hidden></div>
+        <button id="send" class="primary" type="submit"><span id="sendLabel">提交审核</span><img src="/static/ui/arrow.svg" alt=""></button>
+      </aside>
+    </form>
+    <div id="feedback" aria-live="polite"></div>
   </section>
-
-  <section>
-    <h2>审核记录</h2>
-    <div class="audit-table">
-      <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th><th>证据位置</th><th>状态</th><th>尝试</th><th>错误</th><th>发布</th></tr></thead>
-      <tbody id="logs"></tbody></table>
+  <section id="historyPage" class="page" hidden>
+    <div class="sectionTop auditTop">
+      <h1 id="historyTitle"></h1>
+      <div class="filters" role="group" id="states" aria-label="筛选记录">
+        <button data-state="" aria-pressed="true">全部</button>
+        <button data-state="published" aria-pressed="false">已发布</button>
+        <button data-state="blocked" aria-pressed="false">已拦截</button>
+        <button data-state="degraded" aria-pressed="false">异常</button>
+      </div>
+      <div id="refreshSlot"></div>
+    </div>
+    <div id="overview" hidden></div>
+    <form id="filters" hidden>
+      <strong>筛选记录</strong>
+      <input id="author" aria-label="按作者编号筛选" placeholder="作者编号" maxlength="5">
+      <select id="label" aria-label="按分类筛选">
+        <option value="">全部分类</option><option value="normal">正常</option><option value="ad">广告</option>
+        <option value="abuse">辱骂</option><option value="privacy">隐私</option>
+      </select>
+      <button type="submit" class="primary" id="applyFilters">筛选</button>
+      <button type="button" id="clearFilters" class="key">重置</button>
+    </form>
+    <div class="receipts">
+      <div><div id="logs" aria-live="polite"></div><p id="myTotals" hidden></p>
+        <button class="more" id="more" aria-label="加载更早的记录" hidden>加载更多</button>
+      </div>
+      <aside id="audit" aria-label="审核详情" aria-live="polite"></aside>
     </div>
   </section>
+  <footer>
+    <span class="siteInfo">课间见 · <span id="stat">人工智能课程演示</span></span>
+    <button id="gallery" hidden><svg class="ico" aria-hidden="true"><use href="/static/icons.svg#layout-grid"/></svg>校园影像</button>
+    <button id="agenda" hidden><svg class="ico" aria-hidden="true"><use href="/static/icons.svg#calendar-days"/></svg>社团日程</button>
+    <label><input type="checkbox" id="noMotion" role="switch">减少动效</label>
+  </footer>
 </main>
-<script type="module">
-import {esc, renderPostCard} from '/static/feed.js';
-const $=s=>document.querySelector(s);
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-<<<<<<< HEAD
-async function stats(){const s=await api('/api/stats');const be=s.llm_is_mock?`后端 mock（离线规则，非真实大模型）`:`后端 ${s.llm_backend} · 模型 ${s.llm_model}`;$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${be} · content_version ${s.content_version}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-function auditText(a){return `<span class="tag ${esc(a.label)}">${esc(a.label)}</span> 置信度 ${esc(a.confidence)} · 证据「${esc(a.evidence)}」 · evidence_span ${esc(JSON.stringify(a.evidence_span))} · <span class="tag ${esc(a.status)}">${esc(a.status)}</span> · attempts ${esc(a.attempts)} · error ${esc(a.error===null||a.error===undefined?'无':a.error)}`;}
-// C04：长文本可核对完整原文，并把 evidence_span 指向的片段高亮出来（位置可人工复核）。
-function auditFullText(t,span){
-  const s=String(t===null||t===undefined?'':t);
-  if(!Array.isArray(span)||span.length!==2)return `<div class="full">${esc(s)}</div><div class="muted">（该条无证据定位）</div>`;
-  const [a,b]=span;
-  if(!(a>=0&&b>=a&&b<=s.length))return `<div class="full">${esc(s)}</div><div class="muted">（evidence_span 越界：${esc(JSON.stringify(span))}）</div>`;
-  return `<div class="full">${esc(s.slice(0,a))}<span class="ev">${esc(s.slice(a,b))}</span>${esc(s.slice(b))}</div><div class="muted">证据位置 [${a}, ${b}) · 长度 ${b-a} / 原文 ${s.length}</div>`;
-}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 ${auditText(r.audit)} · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();if(r.published)rec();}catch(e){alert(e.message);}}
-// 只加载一次展示文案。网络失败时仍能使用原始推荐和用户投稿。
-const catalog = api('/static/posts.json').catch(() => ({}));
-async function rec() {
-  const uid = $('#uid').value.trim();
-  const k = $('#k').value;
-  try {
-    const [list, posts] = await Promise.all([
-      api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${k}`),
-      catalog
-    ]);
-    $('#recs').innerHTML = list.length
-      ? list.map(item => renderPostCard(item, posts)).join('')
-      : '<div class="muted">该账号暂时没有未互动的帖子。</div>';
-  } catch (e) {
-    $('#recs').textContent = e.message;
-  }
-}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${auditFullText(x.text,x.evidence_span)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td class="muted">${esc(JSON.stringify(x.evidence_span))}</td><td><span class="tag ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.attempts)}</td><td class="muted">${esc(x.error===null||x.error===undefined?'':x.error)}</td><td>${(x.status==='ok'&&x.label==='normal')?'已发布':'已拦截'}</td></tr>`).join('');}
-$('#login').addEventListener('click', login);
-$('#publish').addEventListener('click', publish);
-$('#refresh').addEventListener('click', rec);
-=======
-async function stats(){const s=await api('/api/stats');const backend=s.llm_is_mock?'离线规则后端（mock，非大模型）':`${s.llm_backend} / ${s.llm_model}`;$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${backend} · content_version ${s.content_version}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-function auditText(a){return `<span class="tag ${esc(a.label)}">${esc(a.label)}</span> 置信度 ${esc(a.confidence)} · 证据「${esc(a.evidence)}」 · evidence_span ${esc(JSON.stringify(a.evidence_span))} · <span class="tag ${esc(a.status)}">${esc(a.status)}</span> · attempts ${esc(a.attempts)} · error ${esc(a.error===null||a.error===undefined?'无':a.error)}`;}
-function auditFullText(x){const text=String(x.text===null||x.text===undefined?'':x.text),sp=x.evidence_span;if(!Array.isArray(sp)||sp.length!==2)return esc(text);const s=sp[0],e=sp[1];if(!Number.isInteger(s)||!Number.isInteger(e)||s<0||e<s||e>text.length||text.slice(s,e)!==(x.evidence||''))return `<span class="muted">evidence_span 越界或与证据不一致，请检查原始接口返回</span><br>${esc(text)}`;return `${esc(text.slice(0,s))}<mark class="evidence">${esc(text.slice(s,e))}</mark>${esc(text.slice(e))}`;}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 ${auditText(r.audit)} · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();if(r.published)rec();}catch(e){alert(e.message);}}
-function fmtBasis(x){const bs=(x.reason_basis||[]).map(b=>{if(b.type==='itemknn_similarity')return `↳ ${esc(b.source_item_id)} ${esc(b.source_title||'')} · similarity ${esc(b.similarity)} · contribution ${esc(b.contribution)}`;if(b.type==='new_item_fallback')return `↳ 回退 ${esc(b.fallback_rule||'')} · fallback_score ${esc(b.fallback_score)}`;return `↳ ${esc(b.type||'')}`;}).join('<br>');return bs||'<span class="muted">（无 reason_basis）</span>';}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)} · content_version ${esc(x.content_version)}</div><div class="r">${esc(x.reason)}</div><div class="b">${fmtBasis(x)}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${esc(e.message)}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td class="fulltext">${auditFullText(x)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td class="muted">${esc(JSON.stringify(x.evidence_span))}</td><td><span class="tag ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.attempts)}</td><td class="muted">${esc(x.error===null||x.error===undefined?'':x.error)}</td><td>${(x.status==='ok'&&x.label==='normal')?'已发布':'已拦截'}</td></tr>`).join('');}
->>>>>>> 7538889 (完善实验)
-stats();logs();setInterval(stats,15000);
-</script>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="dialogTop">
+    <h2 id="detailTitle" tabindex="-1"></h2>
+    <button class="panelKey" id="back" type="button" aria-label="返回上一级" title="返回上一级" hidden>←</button>
+    <button class="panelKey" id="close" type="button" aria-label="关闭" title="关闭">×</button>
+  </div>
+  <div id="detailBody" tabindex="0" role="region" aria-labelledby="detailTitle"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module" src="/static/community.js"></script>
 </body>
 </html>
