@@ -1,11 +1,12 @@
 """Day 6 / C01-C04 HTTP 级实测（真实 uvicorn + urllib，LLM_BACKEND=mock，不联网）。
 
-运行（cwd = 仓库根 E:\\pyproject\\ai_last_work）:
+在独立的仓库副本根目录运行，使用临时数据库和一次性账号。
     python reports/day-06/http_smoke.py
 输出：stdout JSON，并归档 reports/day-06/c01-c04-http.final.json，进程退出码 0/1。
 """
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -41,8 +42,11 @@ def _free(port):
         s.close()
 
 
-def _get(path):
-    with urllib.request.urlopen(BASE + path, timeout=30) as r:
+def _get(path, token=None):
+    req = urllib.request.Request(BASE + path)
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(req, timeout=30) as r:
         return r.status, json.loads(r.read().decode("utf-8"))
 
 
@@ -51,10 +55,12 @@ def _raw(path):
         return r.status, dict(r.headers), r.read().decode("utf-8")
 
 
-def _post(path, payload):
+def _post(path, payload, token=None):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(BASE + path, data=data,
                                  headers={"Content-Type": "application/json"})
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.status, json.loads(r.read().decode("utf-8"))
 
@@ -69,7 +75,9 @@ def main():
         _emit(out)
         return 1
     env = dict(os.environ)
-    env.update({"LLM_BACKEND": "mock", "PYTHONIOENCODING": "utf-8",
+    env.update({"APP_DB_PATH": ":memory:", "APP_AUTH_MODE": "strict", "PERF_SERVER_LOG": "",
+                "APP_ADMIN_PASSWORD": secrets.token_urlsafe(24),
+                "LLM_BACKEND": "mock", "PYTHONIOENCODING": "utf-8",
                 "REC_CACHE_ENABLED": "1", "REC_BATCH_ENABLED": "1"})
     code = ("import uvicorn, app.main as M; "
             "uvicorn.run(M.app, host='127.0.0.1', port=%d, log_level='error')" % PORT)
@@ -90,7 +98,8 @@ def main():
         if not ready:
             tail = b""
             try:
-                tail = proc.stdout.read(2000) or b""
+                if proc.poll() is not None and proc.stdout:
+                    tail = proc.stdout.read(2000) or b""
             except Exception:
                 pass
             out["status"] = "failed"
@@ -100,22 +109,33 @@ def main():
 
         # ---- C04-a: 页面与 stats 不把 mock 冒充成在线模型 ----
         st, hdr, page = _raw("/")
+        # HTML 引用入口模块，服务状态和高亮逻辑由 JS 模块提供。
+        _, _, ui = _raw("/static/community.js")
+        _, _, records = _raw("/static/records.js")
+        if "/static/community.js" not in page or "./records.js" not in ui:
+            raise RuntimeError("页面未接入审核展示模块")
         out["c04_page"] = {
             "status": st,
             "content_type": hdr.get("Content-Type"),
-            "has_llm_is_mock": "llm_is_mock" in page,
-            "has_offline_label": "离线规则" in page,
-            "has_audit_full_text": "auditFullText" in page,
-            "has_span_warning": "evidence_span 越界" in page,
-            "has_old_26_char_slice": "x.text.slice(0,26)" in page,
+            "has_llm_is_mock": "llm_is_mock" in ui,
+            "has_offline_label": "离线规则" in ui,
+            "has_audit_full_text": "auditFullText" in records,
+            "has_span_warning": "evidence_span 越界" in records,
+            "has_old_26_char_slice": "x.text.slice(0,26)" in (page + ui + records),
         }
         _, stats = _get("/api/stats")
         out["c04_stats"] = {k: stats.get(k) for k in
                             ("llm_backend", "llm_model", "llm_is_mock", "items", "content_version")}
 
+        # 用学生会话投稿并读取本人的记录，跨账号抽查推荐时才使用管理员。
+        _, user = _post("/api/register", {"user_id": "u0025", "password": secrets.token_urlsafe(24)})
+        _, admin = _post("/api/login", {"user_id": "admin", "password": env["APP_ADMIN_PASSWORD"]})
+        student_token = user["token"]
+        admin_token = admin["token"]
+
         # ---- C04-b: 长文本证据位置可人工核对 ----
         long_text = "同学你好，这里是校园互助群：我把同学的手机号发你了，有事直接联系他本人。"
-        _, pub = _post("/api/publish", {"text": long_text})
+        _, pub = _post("/api/publish", {"text": long_text}, student_token)
         aud = pub["audit"]
         sp = aud.get("evidence_span")
         out["c04_long_text"] = {
@@ -128,7 +148,7 @@ def main():
             "slice_matches_evidence": bool(sp) and long_text[sp[0]:sp[1]] == aud.get("evidence"),
             "span_in_range": bool(sp) and 0 <= sp[0] < sp[1] <= len(long_text),
         }
-        _, logs = _get("/api/audit?limit=5")
+        _, logs = _get("/api/audit?limit=5", student_token)
         out["c04_audit_api"] = {
             "entries": len(logs),
             "last_text_full": logs[-1]["text"] if logs else None,
@@ -139,9 +159,9 @@ def main():
         # ---- C01: 连续 11 条投稿后最新内容仍进前十 ----
         published = []
         for n in range(1, 12):
-            _, r = _post("/api/publish", {"text": "今晚八点篮球场约球第%02d场，欢迎一起来" % n})
+            _, r = _post("/api/publish", {"text": "今晚八点篮球场约球第%02d场，欢迎一起来" % n}, student_token)
             published.append(bool(r.get("published")))
-        _, rec = _get("/api/recommend?user_id=u0025&k=10")
+        _, rec = _get("/api/recommend?user_id=u0025&k=10", student_token)
         ids = [x["item_id"] for x in rec]
         latest = "i0%03d" % (60 + 11)
         dyn = [i for i in ids if int(i[1:]) > 60]
@@ -161,7 +181,7 @@ def main():
         }
         out["c01_batch"] = []
         for uid in ("u0025", "u0033", "u0320"):
-            _, r = _get("/api/recommend?user_id=%s&k=10" % uid)
+            _, r = _get("/api/recommend?user_id=%s&k=10" % uid, admin_token)
             out["c01_batch"].append({
                 "user_id": uid,
                 "latest_in_top10": latest in [x["item_id"] for x in r],
@@ -169,9 +189,9 @@ def main():
             })
 
         # ---- C02: 有历史但零贡献不再误报「无历史」 ----
-        _, r66 = _get("/api/recommend?user_id=u0066&k=25")
+        _, r66 = _get("/api/recommend?user_id=u0066&k=25", admin_token)
         last = r66[-1]
-        _, r320 = _get("/api/recommend?user_id=u0320&k=2")
+        _, r320 = _get("/api/recommend?user_id=u0320&k=2", admin_token)
         out["c02_http"] = {
             "u0066_items": len(r66),
             "u0066_last_item": last["item_id"],
@@ -183,7 +203,7 @@ def main():
         }
 
         # ---- C03: 推荐仍 200 且依据完整（mock 下 explain 恒等） ----
-        _, r2 = _get("/api/recommend?user_id=u0025&k=5")
+        _, r2 = _get("/api/recommend?user_id=u0025&k=5", student_token)
         out["c03_http"] = {
             "status": 200,
             "items": len(r2),
@@ -193,7 +213,7 @@ def main():
         }
         # 故障路径：k<0 -> 400（不是 500）
         try:
-            _get("/api/recommend?user_id=u0025&k=-1")
+            _get("/api/recommend?user_id=u0025&k=-1", student_token)
             out["c03_http"]["negative_k_status"] = 200
         except urllib.error.HTTPError as e:
             out["c03_http"]["negative_k_status"] = e.code

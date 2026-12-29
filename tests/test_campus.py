@@ -1,0 +1,165 @@
+"""用隔离的 SQLite 和 ASGI HTTP 请求验证登录、权限、恢复和并发。"""
+import os
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+import app.main as M
+
+
+def bearer(response):
+    assert response.status_code == 200, response.status_code
+    return {"Authorization": "Bearer " + response.json()["token"]}
+
+
+class CampusTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = str(Path(folder.name) / "test.db")
+        env = patch.dict(os.environ, APP_DB_PATH=path, APP_ADMIN_PASSWORD="测试管理密码",
+                         APP_AUTH_MODE="strict", LLM_BACKEND="mock")
+        env.start()
+        self.addCleanup(env.stop)
+        self.student = {"user_id": "u0025", "password": "campus-25"}
+        self.other = {"user_id": "u0033", "password": "campus-33"}
+        self.admin = {"user_id": "admin", "password": "测试管理密码"}
+
+    def test_access_and_logout(self):
+        with TestClient(M.app) as c:
+            for page in ("audit", "admin/stats", "me", "recommend?user_id=u0025"):
+                self.assertEqual(c.get("/api/" + page).status_code, 401)
+            for page in ("publish", "recommend/batch"):
+                self.assertEqual(c.post("/api/" + page, json={}).status_code, 401)
+            self.assertEqual(c.post("/api/login", json={"user_id": "u0025"}).status_code, 401)
+            self.assertEqual(c.post("/api/login", json={**self.admin,"password":"wrong"}).status_code, 401)
+            self.assertEqual(c.post("/api/register", json=self.admin).status_code, 401)
+            h = bearer(c.post("/api/register", json={**self.student,"role":"admin"}))
+            self.assertEqual(c.post("/api/register", json=self.student).status_code, 409)
+            self.assertEqual(c.post("/api/login", json={**self.student,"password":"wrong"}).status_code, 401)
+            self.assertEqual(c.get("/api/me", headers=h).json()["role"], "student")
+            self.assertEqual(c.get("/api/recommend?user_id=u0033", headers=h).status_code, 403)
+            self.assertEqual(c.get("/api/admin/stats", headers=h).status_code, 403)
+            self.assertEqual(c.get("/api/audit?author_id=u0033", headers=h).status_code, 403)
+            self.assertEqual(c.post("/api/recommend/batch", json={"requests":[]}, headers=h).status_code, 403)
+            rec = c.get("/api/recommend", headers=h)
+            self.assertEqual(rec.json()[0]["item_id"], "i0007")
+            self.assertIn("X-Server-Total-Ms", rec.headers)
+            self.assertEqual(c.get("/api/recommend", headers=h).headers["X-Cache-Hit"], "1")
+            self.assertEqual(c.post("/api/logout", headers=h).status_code, 200)
+            self.assertEqual(c.get("/api/audit", headers=h).status_code, 401)
+            h2 = bearer(c.post("/api/login", json=self.student))
+            self.assertEqual(c.get("/api/me", headers=h2).status_code, 200)
+            with patch("app.auth.SESSION_SECONDS", 0):
+                expired = bearer(c.post("/api/login", json=self.student))
+            self.assertEqual(c.get("/api/me", headers=expired).status_code, 401)
+
+    def test_author_isolation_stats_and_restart(self):
+        with TestClient(M.app) as c:
+            a = bearer(c.post("/api/register", json=self.student))
+            b = bearer(c.post("/api/register", json=self.other))
+            admin = bearer(c.post("/api/login", json=self.admin))
+            self.assertEqual(c.post("/api/publish", headers=admin, json={"text":"管理员测试"}).status_code, 403)
+            self.assertEqual(c.post("/api/publish", headers=b, json={"text":"短"}).status_code, 400)
+            self.assertEqual(c.get("/api/audit?limit=0", headers=b).status_code, 422)
+            blocked = "📚" + "长消息" * 15 + "代写作业"
+            r = c.post("/api/publish", headers=a, json={"text":blocked,"author_id":"u0033"}).json()
+            self.assertEqual(r["author_id"], "u0025")
+            self.assertFalse(r["published"])
+            self.assertEqual(c.get("/api/audit", headers=b).json(), [])
+            c.post("/api/publish", headers=b, json={"text":"今晚一起上自习吧"})
+            fail = M.llm_client.LLMClient(backend="local")
+            with patch.dict(M.ENGINE, llm=fail), patch.object(M.llm_client, "_post_json", side_effect=OSError("offline")):
+                r = c.post("/api/publish", headers=a, json={"text":"临时审核异常"}).json()
+                self.assertEqual(r["audit"]["status"], "degraded")
+                self.assertFalse(r["published"])
+            c.post("/api/publish", headers=a, json={"text":"周五晚一起去操场"})
+            self.assertEqual(len(c.get("/api/audit", headers=b).json()), 1)
+            self.assertEqual(len(c.get("/api/audit", headers=a).json()), 3)
+            student_counts = c.get("/api/me/stats?user_id=u0033", headers=a).json()
+            self.assertEqual([student_counts[k] for k in ("total","published","blocked","degraded")], [3,1,1,1])
+            self.assertEqual(c.get("/api/me/stats", headers=b).json()["total"], 1)
+            self.assertEqual(c.get("/api/me/stats").status_code, 401)
+            self.assertEqual(c.get("/api/me/stats", headers=admin).status_code, 403)
+            all_rows = c.get("/api/audit", headers=admin).json()
+            self.assertEqual(len(all_rows), 4)
+            self.assertEqual(all_rows[0]["text"], blocked)
+            self.assertEqual(blocked[slice(*all_rows[0]["evidence_span"])], "代写")
+            page = c.get("/api/audit?before=4&limit=2", headers=admin).json()
+            self.assertEqual([v["id"] for v in page], [2,3])
+            filtered = c.get("/api/audit?author_id=u0025&status=ok&published=false&label=ad", headers=admin)
+            self.assertEqual(filtered.json(), all_rows[:1])
+            self.assertEqual(c.get("/api/audit?user_id=u0025", headers=b).json(), all_rows[1:2])
+        with TestClient(M.app) as c:
+            self.assertEqual(c.get("/api/me", headers=admin).status_code, 401)
+            admin = bearer(c.post("/api/login", json=self.admin))
+            a = bearer(c.post("/api/login", json=self.student))
+            self.assertEqual(c.get("/api/audit", headers=admin).json(), all_rows)
+            meta = c.get("/api/stats").json()
+            self.assertEqual((meta["items"], meta["content_version"]), (62, 2))
+            s = c.get("/api/admin/stats", headers=admin).json()
+            self.assertEqual([s[k] for k in ("total","published","blocked","degraded","authors")], [4,2,1,1,2])
+            self.assertEqual(s["labels"]["ad"], 1)
+            self.assertEqual(s["errors"]["transport_error"], 1)
+            feed = c.get("/api/recommend", headers=a).json()
+            self.assertEqual([r["item_id"] for r in feed[:2]], ["i0062","i0061"])
+            self.assertEqual([r["owner_id"] for r in feed[:2]], ["u0025","u0033"])
+            batch = c.post("/api/recommend/batch", headers=admin, json={
+                "requests":[{"user_id":"u0025","request_id":"a","k":10}]}).json()
+            self.assertEqual(batch["results"][0]["items"], feed)
+
+    def test_concurrent_publish_and_feed(self):
+        with TestClient(M.app) as c:
+            h = bearer(c.post("/api/register", json=self.student))
+            def visit(i):
+                if i % 3 == 0:
+                    return c.get("/api/recommend", headers=h)
+                content = "一起去图书馆" if i % 3 == 1 else "专业代写作业"
+                return c.post("/api/publish", json={"text":content+str(i)}, headers=h)
+            with ThreadPoolExecutor(max_workers=8) as workers:
+                results = list(workers.map(visit, range(33)))
+            self.assertTrue(all(r.status_code == 200 for r in results))
+            rows = c.get("/api/audit?limit=100", headers=h).json()
+            self.assertEqual(len(rows), 22)
+            posts = [r for r in rows if r["published"]]
+            self.assertEqual([r["item_id"] for r in posts], ["i%04d"%i for i in range(61,72)])
+            self.assertEqual(c.get("/api/stats").json()["content_version"], 11)
+            feed = c.get("/api/recommend", headers=h).json()
+            self.assertEqual([r["title"] for r in feed[:2]], [r["text"] for r in posts[-2:][::-1]])
+            self.assertEqual(sum("owner_id" in r for r in feed), 2)
+
+    def test_catalog_and_bookmarks_are_isolated_and_persistent(self):
+        with TestClient(M.app) as c:
+            self.assertEqual(c.get("/api/community").status_code, 401)
+            a = bearer(c.post("/api/register", json=self.student))
+            b = bearer(c.post("/api/register", json=self.other))
+            admin = bearer(c.post("/api/login", json=self.admin))
+            self.assertEqual(c.get("/api/community", headers=admin).status_code, 403)
+            c.post("/api/publish", headers=a, json={"text":"有人加微信吗"})
+            c.post("/api/publish", headers=a, json={"text":"明天去游泳吗"})
+            listed = c.get("/api/community", headers=b).json()["items"]
+            self.assertEqual(len(listed), 61)
+            self.assertEqual(listed[0]["owner_id"], "u0025")
+            self.assertNotIn("有人加微信吗", {r["title"] for r in listed})
+            data = {"item_id":"i0061", "saved":True, "user_id":"u0033"}
+            for _ in range(2):
+                r = c.post("/api/bookmarks", headers=a, json=data)
+                self.assertEqual(r.json()["bookmarks"], ["i0061"])
+            self.assertEqual(c.get("/api/community", headers=b).json()["bookmarks"], [])
+            bad = c.post("/api/bookmarks", headers=a, json={**data, "item_id":"i0062"})
+            self.assertEqual(bad.status_code, 404)
+        with TestClient(M.app) as c:
+            a = bearer(c.post("/api/login", json=self.student))
+            self.assertEqual(c.get("/api/community", headers=a).json()["bookmarks"], ["i0061"])
+            self.assertEqual(c.post("/api/bookmarks", headers=a, json={**data,"saved":False}).json()["bookmarks"], [])
+
+    def test_compat_read_only(self):
+        with patch.dict(os.environ, APP_AUTH_MODE="compat"), TestClient(M.app) as c:
+            self.assertEqual(c.get("/api/audit").status_code, 401)
+            h = bearer(c.post("/api/register", json=self.student))
+            self.assertEqual(c.post("/api/publish", headers=h, json={"text":"测试隔离模式"}).status_code, 403)
+            self.assertTrue(c.get("/api/stats").json()["benchmark"])

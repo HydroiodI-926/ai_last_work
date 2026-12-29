@@ -101,7 +101,9 @@ def main():
             all_records[(variant, level)] = []
             for repeat in range(1, 4):
                 env = dict(os.environ)
-                env.update({"LLM_BACKEND": "mock", "REC_CACHE_ENABLED": cache_enabled,
+                # 压测子进程只读原始推荐，隔离演示库、登录状态和请求日志。
+                env.update({"APP_AUTH_MODE": "compat", "PERF_SERVER_LOG": "",
+                            "LLM_BACKEND": "mock", "REC_CACHE_ENABLED": cache_enabled,
                             "REC_BATCH_ENABLED": batch_enabled, "PYTHONIOENCODING": "utf-8"})
                 code = "import uvicorn,app.main as M;uvicorn.run(M.app,host='127.0.0.1',port=%d,log_level='error')" % PORT
                 started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
@@ -117,7 +119,7 @@ def main():
                            "--out", str(work_dir), "--timeout-ms", "30000"]
                 try:
                     if not wait_ready(proc):
-                        output = proc.stdout.read(2000) if proc.stdout else b""
+                        output = proc.stdout.read(2000) if proc.poll() is not None and proc.stdout else b""
                         raise RuntimeError("app failed to start: " + output.decode("utf-8", "replace"))
                     completed = subprocess.run(command, cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=180)
                     if completed.returncode:

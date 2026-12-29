@@ -1,0 +1,100 @@
+{
+  "grove": {
+    "alt": "树荫下的校园草地",
+    "author": "Mikheil Kuzmidi",
+    "device": "NIKON CORPORATION, NIKON D7200",
+    "published": "May 18, 2026",
+    "source": "https://unsplash.com/photos/a-large-tree-shades-a-green-lawn-and-brick-buildings-n8oKOBd28Gs"
+  },
+  "plaza": {
+    "alt": "教学楼前的广场",
+    "author": "Srini Somanchi",
+    "device": "NIKON CORPORATION, NIKON D850",
+    "published": "August 26, 2026",
+    "source": "https://unsplash.com/photos/crowd-on-lawn-at-ucla-royce-hall-l9mdggIsP-k"
+  },
+  "sunset": {
+    "alt": "傍晚的红砖楼",
+    "author": "jason hu",
+    "device": "SONY, ILCE-7RM5",
+    "published": "August 26, 2026",
+    "source": "https://unsplash.com/photos/red-brick-building-on-green-lawn-tXasdMajr8E"
+  },
+  "camera": {
+    "alt": "户外取景的摄影爱好者",
+    "author": "Yang Deng",
+    "device": "SONY, ILCE-6000",
+    "published": "June 20, 2018",
+    "source": "https://unsplash.com/photos/woman-using-camera-jxebHgzy_SM"
+  },
+  "badminton": {
+    "alt": "羽毛球场上的球",
+    "author": "Ogie",
+    "device": "NIKON, COOLPIX L840",
+    "published": "December 12, 2025",
+    "source": "https://unsplash.com/photos/a-shuttlecock-rests-on-a-green-badminton-court-UdtCoSwD4Qs"
+  },
+  "theatre": {
+    "alt": "幕布前的表演者剪影",
+    "author": "Kyle Head",
+    "device": "Canon, EOS 5D Mark II",
+    "published": "August 18, 2017",
+    "source": "https://unsplash.com/photos/silhouette-of-three-performers-on-stage-p6rNTdAPbuk"
+  },
+  "bird": {
+    "alt": "树枝上的翠鸟",
+    "author": "Dmytro Koplyk",
+    "device": "SONY, ILCE-7RM4A",
+    "published": "February 28, 2026",
+    "source": "https://unsplash.com/photos/a-kingfisher-bird-lands-on-a-dead-tree-branch-QKMvmlt_NdU"
+  },
+  "clay": {
+    "alt": "陶轮上的双手",
+    "author": "Balaji Malliswamy",
+    "device": "Canon, EOS 1200D",
+    "published": "April 23, 2018",
+    "source": "https://unsplash.com/photos/person-molding-clay-pot-xgBjdpCpmnA"
+  },
+  "run": {
+    "alt": "黄昏时的跑者",
+    "author": "Yan Haoran",
+    "device": "SONY, ILCE-5000",
+    "published": "October 10, 2021",
+    "source": "https://unsplash.com/photos/a-group-of-people-running-across-a-field-at-sunset-T-FH94cgMvA"
+  },
+  "notes": {
+    "alt": "摊开的笔记本",
+    "author": "Kelly Sikkema",
+    "device": "SONY, ILCE-7M4",
+    "published": "March 31, 2025",
+    "source": "https://unsplash.com/photos/an-open-notebook-and-pens-on-a-desk-hBdaqrr5Z3k"
+  },
+  "desk": {
+    "alt": "台灯下的笔记本电脑",
+    "author": "Manuel Chinchilla",
+    "device": "SONY, ILCE-7M2",
+    "published": "July 8, 2022",
+    "source": "https://unsplash.com/photos/a-laptop-on-a-desk-yX_GDPnvxgg"
+  },
+  "study": {
+    "alt": "咖啡和书桌",
+    "author": "Priscilla Du Preez 🇨🇦",
+    "device": "Canon, EOS 6D",
+    "published": "January 25, 2022",
+    "source": "https://unsplash.com/photos/a-cup-of-coffee-and-a-notebook-on-a-table-CeW--PHwpGc"
+  },
+  "library": {
+    "alt": "图书馆内的书架",
+    "author": "Bree Anne",
+    "device": "Canon, EOS 5D Mark III",
+    "published": "February 27, 2023",
+    "source": "https://unsplash.com/photos/a-large-library-filled-with-lots-of-books-pk86oFyXEhs"
+  },
+  "racket": {
+    "alt": "球拍与羽毛球",
+    "author": "Glen Carrie",
+    "device": "Canon, EOS 70D",
+    "published": "July 26, 2024",
+    "source": "https://unsplash.com/photos/a-badminton-racket-with-a-white-shuttle-on-it-wieTrtA9v6I"
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="200" viewBox="0 0 226 200" preserveAspectRatio="none">
+ <defs>
+   <linearGradient id="key" x1=".2" y1=".1" x2=".8" y2=".9"><stop stop-color="#fcfbff"/><stop offset=".5" stop-color="#f3eeff"/><stop offset="1" stop-color="#e9dcff"/></linearGradient>
+   <linearGradient id="bevel" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#8150fe"/><stop offset="1" stop-color="#b398ff"/></linearGradient>
+ </defs>
+ <path fill="#3611df" d="M0 158 32 31 65 0H189L226 50 206 170 183 200H26L5 183Z"/>
+ <path fill="url(#bevel)" stroke="#4a11f7" stroke-width="3" stroke-linejoin="round" d="M2 157 32 34 64 2H188L223 51 201 168 182 189H25Z"/>
+ <path fill="url(#key)" d="M4 151 34 34 66 4H187L212 34 186 151 174 164H35Q25 164 24 173L22 182Z"/>
+ <path fill="#c197ff" d="m25 184 3-14q0-5 7-5h138l10 20Z"/>
+ <path stroke="#7753e4" stroke-width="2" d="m173 163 10 19M26 169l-3 13" fill="none"/>
+</svg>

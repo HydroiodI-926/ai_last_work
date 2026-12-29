@@ -7,3 +7,4 @@ uv-cache/
 *.egg-info/
 .DS_Store
 Thumbs.db
+/runtime/
