@@ -322,6 +322,28 @@ async function run() {
     assert.equal(await a.locator('[data-revise]').count(),0);
     await a.setViewportSize({width:375,height:812});
     await a.click('[data-state=published]');
+    await a.waitForSelector('#logs [data-source=preset]');
+    assert.equal(await a.innerText('#overview .tile.pass strong'),'60');
+    await a.fill('#author','u0100');
+    await a.click('#applyFilters');
+    await a.waitForFunction(() => document.querySelectorAll('#logs .receipt').length === 1);
+    assert.match(await a.innerText('#logs'), /i0007/);
+    await a.click('#logs [data-checked]');
+    await a.waitForSelector('#detail .work .hero');
+    assert.match(await a.innerText('#detail .by'), /用户0100/);
+    assert.match(await a.innerText('#detail .full'), /图书馆门口集合/);
+    await a.click('#close');
+    await a.fill('#author','i0007');
+    await a.click('#applyFilters');
+    await a.waitForSelector('#logs [data-source=preset]');
+    await a.click('#logs [data-audit]');
+    assert.match(await a.innerText('#detail .presetReview'), /离线复核/);
+    await a.click('#close');
+    await measure(a,'preset-review');
+    await a.setViewportSize({width:375,height:812});
+    await a.fill('#author','');
+    await a.selectOption('#reviewSource','submission');
+    await a.click('#applyFilters');
     await a.waitForSelector('#logs .empty-search');
     await measure(a,'admin-no-results');
     await a.click('#logs [data-reset]');
@@ -353,7 +375,20 @@ async function run() {
     assert.equal(await p.locator('#logs .receipt').count(),2);
     await a.click('#reloadLogs');
     await a.waitForSelector('#logs [data-checked]');
-    assert.equal(await a.locator('#logs .receipt').count(),2);
+    assert.equal(await a.innerText('#overview .tile.all strong'),'62');
+    assert.equal(await a.innerText('#overview .tile.pass strong'),'61');
+    assert.equal(await a.locator('#logs [data-source=submission]').count(),2);
+    assert.equal(await a.locator('#logs [data-source=preset]').count(),18);
+    await a.selectOption('#reviewSource','preset');
+    await a.click('#applyFilters');
+    await a.waitForFunction(() => document.querySelectorAll('#logs [data-source=preset]').length === 20);
+    for (const count of [40,60]) {
+      await a.click('#more');
+      await a.waitForFunction(n => document.querySelectorAll('#logs .receipt').length === n, count);
+    }
+    const ids = await a.locator('#logs .receipt').evaluateAll(els => els.map(el => el.dataset.row));
+    assert.equal(new Set(ids).size,60);
+    assert.equal(await a.isVisible('#more'),false);
     assert.deepEqual(errors,[]);
     console.log('浏览器检查通过，共', checked, '组视口与页面组合');
   } finally {

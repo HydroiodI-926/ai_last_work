@@ -6,6 +6,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+# 仅允许选取固定表名。历史接口默认使用原有投稿表。
+_REVIEW_TABLES = {"submission": "audit", "preset": "preset_reviews", "all": "all_reviews"}
+
+
 class Store:
     def __init__(self, path):
         if str(path) != ":memory:":
@@ -31,7 +35,26 @@ class Store:
                 id INTEGER PRIMARY KEY, user_id TEXT NOT NULL,
                 item_id TEXT NOT NULL, UNIQUE(user_id, item_id)
             );
+
+            -- 预置帖属于原始目录。临时表随连接关闭而消失，绝不参与 published() 回放。
+            CREATE TEMP TABLE preset_reviews AS
+                SELECT *, NULL AS title, NULL AS body, NULL AS category FROM audit WHERE 0;
+            CREATE TEMP VIEW all_reviews AS
+                SELECT *, NULL AS title, NULL AS body, NULL AS category FROM audit
+                UNION ALL SELECT * FROM preset_reviews;
         """)
+
+    def load_presets(self, reviews):
+        # 负数游标将预置帖排在实际投稿之后。公开状态沿用原始目录。
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM preset_reviews")
+            self.db.executemany("""
+                INSERT INTO preset_reviews
+                    (id, author_id, item_id, title, body, category, text,
+                     label, status, confidence, evidence, span, attempts, error)
+                VALUES (:id, :author_id, :item_id, :title, :body, :category, :text,
+                        :label, :status, :confidence, :evidence, :span, :attempts, :error)
+            """, reviews)
 
     def close(self):
         with self.lock:
@@ -83,9 +106,10 @@ class Store:
                 self.db.execute("DELETE FROM bookmarks WHERE user_id=? AND item_id=?", (uid, item_id))
 
     def history(self, *, author=None, label=None, status=None, published=None,
-                before=None, limit=20):
+                before=None, limit=20, source="submission", item_id=None):
         conditions, params = [], []
-        for field, value in (("author_id", author), ("label", label), ("status", status)):
+        for field, value in (("author_id", author), ("item_id", item_id),
+                             ("label", label), ("status", status)):
             if value is not None:
                 conditions.append(field + "=?")
                 params.append(value)
@@ -95,35 +119,43 @@ class Store:
             conditions.append("id < ?")
             params.append(before)
         where = " AND ".join(conditions) or "1"
+        table = _REVIEW_TABLES[source]
         with self.lock:
-            rows = self.db.execute("SELECT * FROM audit WHERE " + where +
+            rows = self.db.execute(f"SELECT * FROM {table} WHERE " + where +
                                    " ORDER BY id DESC LIMIT ?", [*params, limit]).fetchall()
         result = []
         for row in reversed(rows):  # 保留旧接口的时间正序，取最近的一页
             entry = dict(row)
+            if source != "submission":
+                entry["source"] = "preset" if entry["id"] < 0 else "submission"
             entry["evidence_span"] = json.loads(entry.pop("span"))
             entry["published"] = entry["item_id"] is not None
             result.append(entry)
         return result
 
-    def counts(self, author=None):
+    def counts(self, author=None, source="submission"):
+        table = _REVIEW_TABLES[source]
         clause = " WHERE author_id=?" if author is not None else ""
         args = (author,) if author is not None else ()
         with self.lock:
-            stats = dict(self.db.execute("""
+            stats = dict(self.db.execute(f"""
                 SELECT COUNT(*) AS total, COUNT(item_id) AS published,
                        COUNT(DISTINCT author_id) AS authors,
-                       COUNT(CASE WHEN status='degraded' THEN 1 END) AS degraded
-                FROM audit
+                       COUNT(CASE WHEN id < 0 THEN 1 END) AS presets,
+                       COUNT(CASE WHEN status='degraded' THEN 1 END) AS degraded,
+                       COUNT(CASE WHEN status='ok' AND item_id IS NULL THEN 1 END) AS blocked
+                FROM {table}
             """ + clause, args).fetchone())
-        stats["blocked"] = stats["total"] - stats["published"] - stats["degraded"]
+        if source == "submission":
+            stats.pop("presets")
         return stats
 
-    def summary(self):
+    def summary(self, source="submission"):
+        table = _REVIEW_TABLES[source]
         with self.lock:
-            stats = self.counts()
-            counts = dict(self.db.execute("SELECT label, COUNT(*) FROM audit GROUP BY label"))
+            stats = self.counts(source=source)
+            counts = dict(self.db.execute(f"SELECT label, COUNT(*) FROM {table} GROUP BY label"))
             stats["labels"] = {k: counts.get(k, 0) for k in ("normal", "ad", "abuse", "privacy")}
             stats["errors"] = dict(self.db.execute(
-                "SELECT error, COUNT(*) FROM audit WHERE error IS NOT NULL GROUP BY error"))
+                f"SELECT error, COUNT(*) FROM {table} WHERE error IS NOT NULL GROUP BY error"))
         return stats

@@ -11,7 +11,7 @@ const channels = [
 
 const optionalJSON = url => fetch(url).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const catalog = optionalJSON('/static/posts.json');
-const images = optionalJSON('/static/photos/credits.json');
+export const photoCredits = optionalJSON('/static/photos/credits.json');
 
 export function createReader(api) {
   let items = [], recommendations = [], bookmarks = [];
@@ -106,7 +106,7 @@ export function createReader(api) {
     if (!page.size) $('list').innerHTML = panelState('loading', '正在加载帖子…');
     try {
       const [rec, community, content, photos] = await Promise.all([
-        api('recommend?k=' + $('limit').value), api('community'), catalog, images,
+        api('recommend?k=' + $('limit').value), api('community'), catalog, photoCredits,
       ]);
       if (request !== sequence) return;
       items = community.items;

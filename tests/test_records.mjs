@@ -215,3 +215,22 @@ test('展示的相似度保留四位小数，展开后仍能核对原始贡献�
   assert.match(card, /核对数值/);
   assert.match(card, /相似度 0\.6466457 · 贡献值 0\.987654/);
 });
+
+test('预置帖保留公开状态、原始作者和真实复核证据，不虚构投稿日期', () => {
+  const item = {id:-7, item_id:'i0007', source:'preset', author_id:'u0100', category:'社团活动',
+    text:'摄影招募\n请勿代写', label:'ad', confidence:0.62, evidence:'代写', evidence_span:[7,9],
+    status:'ok', published:true, created_at:null, attempts:1};
+  const row = renderRecord(item,true,true);
+  assert.match(row,/i0007 · 社团活动/);
+  assert.match(row,/预置帖/);
+  assert.match(row,/已发布/);
+  assert.doesNotMatch(row,/1970|datetime=|data-revise/);
+  const detail = renderAudit(item,false,true);
+  assert.match(detail,/离线复核/);
+  assert.match(detail,/u0100/);
+  assert.match(detail,/请勿<mark class="ev">代写/);
+  assert.doesNotMatch(detail,/已拦截|修改重发/);
+  const stats = renderStats({total:61,authors:53,published:60,presets:60,blocked:1,degraded:0,labels:{},errors:{}});
+  assert.match(stats,/预置 60 · 新发 0/);
+  assert.doesNotMatch(stats,/通过率/);
+});

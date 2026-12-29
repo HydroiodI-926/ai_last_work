@@ -5,7 +5,7 @@ import sys
 import threading
 import time
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, Response
@@ -31,6 +31,32 @@ _SERVER_LOG_LOCK = threading.Lock()
 _STATE_LOCK = threading.RLock()
 
 
+ReviewSource = Literal["all", "preset", "submission"]
+
+
+def _preset_reviews():
+    """按推荐流同一份展示文案复核，不把相对时间当作真实投稿时间。"""
+    try:
+        with open(os.path.join(BASE, "app", "static", "posts.json"), encoding="utf-8") as f:
+            posts = json.load(f)
+    except (OSError, ValueError):
+        posts = {}  # 与推荐流保持一致，缺少扩展文案时使用 CSV 标题。
+
+    # 无论新投稿配置什么后端，预置复核都不向外部模型发送内容。
+    reviewer = llm_client.LLMClient(backend="mock")
+    for item in DATA["items"]:
+        key = item["item_id"]
+        post = posts.get(key, {})
+        title, body = post.get("title") or item["title"], post.get("body") or ""
+        text = title + ("\n" + body if body else "")
+        result = reviewer.moderate(text)
+        yield {
+            "id": -int(key[1:]), "item_id": key, "author_id": item["owner_id"],
+            "category": item["category"], "title": title, "body": body, "text": text,
+            "span": json.dumps(result["evidence_span"]), **result,
+        }
+
+
 @asynccontextmanager
 async def lifespan(app):
     mode = os.getenv("APP_AUTH_MODE", "strict")
@@ -43,6 +69,8 @@ async def lifespan(app):
             os.getenv("APP_DB_PATH") or os.path.join(BASE, "runtime", "app_state.db"))
     store = Store(path)
     try:
+        if not app.state.benchmark:
+            store.load_presets(_preset_reviews())
         app.state.sessions = Sessions(store, DATA["users"], admin_password(path))
         ENGINE.update(service=None, store=store)
         _warm()
@@ -371,26 +399,30 @@ def recommend_batch(body: dict, request: Request = None):
 
 
 @app.get("/api/audit")
-def audit(limit: int = Query(20, ge=1, le=100), before: Optional[int] = Query(None, ge=1),
+def audit(limit: int = Query(20, ge=1, le=100), before: Optional[int] = None,
+          source: ReviewSource = "submission", item_id: Optional[str] = None,
           author_id: Optional[str] = None, label: Optional[str] = None,
           status: Optional[str] = None, published: Optional[bool] = None,
           user=Depends(current_user)):
+    if before == 0 or (source == "submission" and before is not None and before < 0):
+        raise HTTPException(422, "审核记录游标无效。")
     if user["role"] == "student":
         if author_id is not None and author_id != user["user_id"]:
             raise HTTPException(403, "学生只能查看自己的发布记录。")
         author_id = user["user_id"]
     return ENGINE["store"].history(author=author_id, label=label, status=status,
-                                   published=published, before=before, limit=limit)
+                                   published=published, before=before, limit=limit,
+                                   source=source, item_id=item_id)
 
 
 @app.get("/api/admin/stats")
-def admin_stats(user=Depends(require_admin)):
-    return ENGINE["store"].summary()
+def admin_stats(user=Depends(require_admin), source: ReviewSource = "submission"):
+    return ENGINE["store"].summary(source)
 
 
 @app.get("/api/me/stats")
-def my_stats(user=Depends(require_student)):
-    return ENGINE["store"].counts(author=user["user_id"])
+def my_stats(user=Depends(require_student), source: ReviewSource = "submission"):
+    return ENGINE["store"].counts(author=user["user_id"], source=source)
 
 
 @app.get("/api/stats")

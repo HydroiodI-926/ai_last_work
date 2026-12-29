@@ -379,3 +379,31 @@ footer .ico{width:17px;height:17px;stroke-width:2.4}
   .event{gap:5px}
   .event>.ico{width:12px}
 }
+
+/* 预置帖沿用审核卡片，编号替代不具备真实日期的模拟时间。 */
+.presetMarker{color:#4331bc}
+#myTotals{text-wrap:balance}
+@media(max-width:720px){
+  .receipt[data-source=preset] .full{font-size:clamp(14px,4.2vw,18px);line-height:1.65;font-weight:500}
+  #myTotals{margin-left:0;text-align:center}
+}
+@media(max-width:285px){
+  .tiles{padding:14px 10px;gap:10px}
+  .tiles .tile span{font-size:12px}
+  .tiles .tile small{font-size:11px}
+  .tile span::before{margin-right:3px;width:7px;height:7px}
+}
+.receipt[data-source=preset] .full::first-line{font-weight:800}
+.receipt[data-source=preset] .logHead .tag{font-size:13px}
+#historyPage .note .presetReview,#detailBody .presetReview{
+  margin:12px 0 8px;padding:9px 12px;line-height:1.65;font-size:13px;
+  background:#f3efff;border-left:3px solid var(--purple);border-radius:4px 10px 10px 4px;
+  color:#382881;font-weight:600;
+}
+@media(min-width:721px) and (max-width:910px){
+  #filters{gap:8px}
+  #filters strong{flex-basis:100%}
+}
+@media(min-width:321px) and (max-width:720px){
+  #filters #author{grid-column:1/-1}
+}

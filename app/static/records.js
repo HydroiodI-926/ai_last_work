@@ -41,6 +41,7 @@ function stamp(value) {
 }
 
 export function recordState(r) {
+  if (r.source === 'preset') return 'pass'; // 发布状态来自原始目录，与后续复核分开。
   return r.status === 'degraded' ? 'warn' : r.published ? 'pass' : 'stop';
 }
 
@@ -54,12 +55,16 @@ function verdict(r) {
 }
 
 function detailList(r, evidence) {
+  const origin = r.source === 'preset'
+    ? `<dt>原作者</dt><dd>${esc(r.author_id)}</dd><dt>帖子频道</dt><dd>${esc(r.category)}</dd>`
+    : '';
   return `<dl class="auditDetails">
+    ${origin}
     <dt>分类</dt><dd>${esc(labels[r.label] || r.label)} · ${esc(r.label)}</dd>
     <dt>置信度</dt><dd>${esc(r.confidence)}</dd>
     ${evidence.strip ? '' : `<dt>原文证据</dt><dd>${evidence.value}</dd>`}
     <dt>证据位置</dt><dd>${evidence.position}</dd>
-    <dt>审核服务</dt><dd>${r.status === 'degraded' ? '已降级' : '运行正常'} · ${esc(r.status)}</dd>
+    <dt>审核服务</dt><dd>${r.source === 'preset' ? '离线复核 · ' : ''}${r.status === 'degraded' ? '已降级' : '运行正常'} · ${esc(r.status)}</dd>
     <dt>尝试次数</dt><dd>${esc(r.attempts)}</dd>
     <dt>错误信息</dt><dd>${r.error ? esc((errors[r.error] || '审核异常') + ' · ' + r.error) : '无'}</dd>
     ${r.item_id ? `<dt>帖子编号</dt><dd>${esc(r.item_id)}</dd>` : ''}
@@ -85,19 +90,28 @@ function reviewContent(r) {
   return evidence;
 }
 
+function recordMarker(r) {
+  if (r.source === 'preset') {
+    return `<div class="when presetMarker">${esc(r.item_id)} · ${esc(r.category)}</div>`;
+  }
+  const date = new Date(r.created_at);
+  const today = date.toDateString() === new Date().toDateString();
+  const shown = today ? date.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',hour12:false}) : stamp(r.created_at);
+  return `<time class="when${today ? '' : ' prior'}" title="${stamp(r.created_at)}" datetime="${esc(r.created_at)}">${shown}</time>`;
+}
+
 // 表单回执直接展示详情入口，历史记录还可以选中并对照右栏。
 export function renderRecord(r, admin = false, inHistory = false) {
   const evidence = reviewContent(r);
   const id = esc(r.id);
-  const date = new Date(r.created_at);
-  const today = date.toDateString() === new Date().toDateString();
-  const shown = today ? date.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',hour12:false}) : stamp(r.created_at);
-  return `<article class="receipt" data-row="${id}" data-verdict="${recordState(r)}">
-    <time class="when${today ? '' : ' prior'}" title="${stamp(r.created_at)}" datetime="${esc(r.created_at)}">${shown}</time>
+  const preset = r.source === 'preset';
+  return `<article class="receipt" data-row="${id}" data-verdict="${recordState(r)}" data-source="${preset ? 'preset' : 'submission'}">
+    ${recordMarker(r)}
     <div class="slip">
     <div class="logHead">
       ${admin ? `<b>${esc(r.author_id)}</b>` : ''}
-      ${verdict(r)}${admin ? `<span>${esc(labels[r.label] || r.label)}</span>` : ''}
+      ${verdict(r)}
+      ${preset ? '<span class="tag other">预置帖</span>' : ''}${admin ? `<span>${esc(labels[r.label] || r.label)}</span>` : ''}
     </div>
     ${evidence.original}
     ${evidence.strip}
@@ -118,8 +132,12 @@ export function renderRecord(r, admin = false, inHistory = false) {
 
 export function renderAudit(r, admin, inline = false) {
   const evidence = reviewContent(r);
+  const preset = r.source === 'preset';
+  const note = preset
+    ? `<p class="presetReview">预置帖 · ${esc(r.item_id)} · ${esc(r.author_id)}<br>离线复核 · ${r.status === 'degraded' ? '异常' : esc(labels[r.label] || r.label)}。复核不改变原有公开状态。</p>`
+    : admin ? '' : `<p class="hint">${explanation(r, evidence)}</p>`;
   const body = `${verdict(r)}<h3 class="originalLabel">原文内容</h3>${evidence.original}${evidence.strip}
-    ${admin ? '' : `<p class="hint">${explanation(r, evidence)}</p>`}
+    ${note}
     <details class="technical" ${inline ? '' : 'open'}><summary>审核数据</summary>
       ${detailList(r, evidence)}
     </details>`;
@@ -133,11 +151,12 @@ export function renderAudit(r, admin, inline = false) {
 
 export function renderStats(s) {
   const percent = n => s.total ? (n * 100 / s.total).toFixed(1) + '%' : '—';
+  const presets = s.presets ?? 0;
   const tiles = [
-    ['全部投稿', s.total, s.authors + ' 位投稿人', 'all'],
-    ['已发布', s.published, '通过率 ' + percent(s.published), 'pass'],
-    ['已拦截', s.blocked, '拦截率 ' + percent(s.blocked), 'stop'],
-    ['审核异常', s.degraded, '降级率 ' + percent(s.degraded), 'warn'],
+    ['全部记录', s.total, s.authors + ' 位作者', 'all'],
+    ['已发布', s.published, `预置 ${presets} · 新发 ${s.published - presets}`, 'pass'],
+    ['已拦截', s.blocked, '占全部 ' + percent(s.blocked), 'stop'],
+    ['审核异常', s.degraded, '占全部 ' + percent(s.degraded), 'warn'],
   ];
   const reasons = Object.entries(s.errors).map(([code,n]) =>
     `<span>${esc(errors[code] || code)} · ${n} 次</span>`).join('');

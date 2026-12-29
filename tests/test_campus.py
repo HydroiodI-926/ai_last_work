@@ -1,4 +1,5 @@
 """用隔离的 SQLite 和 ASGI HTTP 请求验证登录、权限、恢复和并发。"""
+import json
 import os
 import tempfile
 import unittest
@@ -111,6 +112,67 @@ class CampusTest(unittest.TestCase):
             batch = c.post("/api/recommend/batch", headers=admin, json={
                 "requests":[{"user_id":"u0025","request_id":"a","k":10}]}).json()
             self.assertEqual(batch["results"][0]["items"], feed)
+
+    def test_presets_match_catalog_and_original_author(self):
+        catalog = json.loads((Path(M.BASE) / "app/static/posts.json").read_text(encoding="utf-8"))
+        originals = {r["item_id"]: r for r in M.DATA["items"]}
+        with patch.object(M.llm_client, "_post_json", side_effect=AssertionError("external call")) as post, \
+                TestClient(M.app) as c:
+            admin = bearer(c.post("/api/login", json=self.admin))
+            owner = bearer(c.post("/api/register", json=self.other))
+            other = bearer(c.post("/api/register", json=self.student))
+            self.assertEqual(c.get("/api/audit?source=all").status_code, 401)
+            self.assertEqual(c.get("/api/audit?source=preset&author_id=u0033", headers=other).status_code, 403)
+            self.assertEqual(c.get("/api/audit?source=all", headers=other).json(), [])
+            self.assertEqual(c.get("/api/audit?source=all&item_id=i0022", headers=other).json(), [])
+            self.assertEqual(c.get("/api/admin/stats?source=all", headers=owner).status_code, 403)
+            summary = c.get("/api/admin/stats?source=all", headers=admin).json()
+            self.assertEqual([summary[k] for k in ("total","presets","published","authors")], [60,60,60,53])
+            self.assertEqual(c.get("/api/me/stats?source=all", headers=owner).json()["total"], 1)
+            self.assertEqual(c.get("/api/audit", headers=admin).json(), [])
+            self.assertEqual(c.get("/api/audit?source=all&published=false", headers=admin).json(), [])
+            rows = c.get("/api/audit?source=preset&limit=100", headers=admin).json()
+            self.assertEqual(len(rows), len(originals))
+            self.assertEqual({r["item_id"] for r in rows}, set(originals))
+            for r in rows:
+                key = r["item_id"]
+                self.assertEqual(r["author_id"], originals[key]["owner_id"])
+                self.assertEqual(r["category"], originals[key]["category"])
+                self.assertEqual(r["text"], catalog[key]["title"] + "\n" + catalog[key]["body"])
+                self.assertIsNone(r["created_at"])
+                self.assertEqual(r["source"], "preset")
+                self.assertLess(r["id"], 0)
+            personal = c.get("/api/audit?source=all", headers=owner).json()
+            self.assertEqual([r["item_id"] for r in personal], ["i0022"])
+            self.assertEqual(c.get("/api/audit?source=all&author_id=u0033", headers=admin).json(), personal)
+            post.assert_not_called()
+
+    def test_preset_pagination_and_restart_do_not_republish(self):
+        def check(c, admin):
+            stats = c.get("/api/admin/stats?source=all", headers=admin).json()
+            self.assertEqual([stats[k] for k in ("total","presets","published","blocked","authors")],
+                             [62,60,61,1,53])
+            rows = []
+            params = {"source":"all", "limit":20}
+            for _ in range(4):
+                page = c.get("/api/audit", params=params, headers=admin).json()
+                rows.extend(reversed(page))
+                params["before"] = page[0]["id"]
+            self.assertEqual([r["id"] for r in rows], [2,1] + list(range(-1,-61,-1)))
+            self.assertEqual([r["item_id"] for r in rows[:3]], [None,"i0061","i0001"])
+            self.assertEqual(c.get("/api/audit?source=all&label=ad&published=false", headers=admin).json(), rows[:1])
+            self.assertEqual(len(c.get("/api/audit?source=submission", headers=admin).json()), 2)
+            public = c.get("/api/stats").json()
+            self.assertEqual((public["items"],public["content_version"]), (61,1))
+            self.assertEqual(len(M.ENGINE["store"].published()), 1)
+
+        with TestClient(M.app) as c:
+            student = bearer(c.post("/api/register", json=self.other))
+            for content in ("今晚在活动中心排练", "寻找代写期末报告"):
+                self.assertEqual(c.post("/api/publish", headers=student, json={"text":content}).status_code, 200)
+            check(c, bearer(c.post("/api/login", json=self.admin)))
+        with TestClient(M.app) as c:
+            check(c, bearer(c.post("/api/login", json=self.admin)))
 
     def test_concurrent_publish_and_feed(self):
         with TestClient(M.app) as c:

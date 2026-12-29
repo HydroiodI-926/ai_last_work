@@ -151,7 +151,10 @@
     <div id="overview" hidden></div>
     <form id="filters" hidden>
       <strong>筛选记录</strong>
-      <input id="author" aria-label="按作者编号筛选" placeholder="作者编号" maxlength="5">
+      <input id="author" aria-label="按作者编号或帖子编号筛选" placeholder="作者或帖子编号" maxlength="12">
+      <select id="reviewSource" aria-label="按帖子来源筛选">
+        <option value="all">全部来源</option><option value="preset">预置帖子</option><option value="submission">用户投稿</option>
+      </select>
       <select id="label" aria-label="按分类筛选">
         <option value="">全部分类</option><option value="normal">正常</option><option value="ad">广告</option>
         <option value="abuse">辱骂</option><option value="privacy">隐私</option>
@@ -161,7 +164,7 @@
     </form>
     <div class="receipts">
       <div><div id="logs" aria-live="polite"></div><p id="myTotals" hidden></p>
-        <button class="more" id="more" aria-label="加载更早的记录" hidden>加载更多</button>
+        <button class="more" id="more" aria-label="加载更多审核记录" hidden>加载更多</button>
       </div>
       <aside id="audit" aria-label="审核详情" aria-live="polite"></aside>
     </div>
