@@ -201,7 +201,12 @@ export function renderPhoto(key, credits, action = '') {
 
 export const photoNote = '<p class="photoNote">题材配图，拍摄地点及人物与模拟帖子无关。</p>';
 
-export function renderPostDetail(item, posts = {}, credits = {}) {
+export function deleteButton(id) {
+  return `<button type="button" class="deletePost" data-delete-post="${esc(id)}" aria-haspopup="dialog">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>删除帖子</button>`;
+}
+
+export function renderPostDetail(item, posts = {}, credits = {}, canDelete = false) {
   const post = posts[item.item_id] || (item.body ? item : null);
   const owner = post?.owner_id || item.owner_id;
   const author = owner ? '用户' + owner.slice(1) : '用户投稿';
@@ -218,5 +223,6 @@ export function renderPostDetail(item, posts = {}, credits = {}) {
     ${post?.title ? `<h3>${esc(post.title)}</h3>` : ''}
     <p class="full">${esc(post?.body || item.title)}</p>
     ${uploaded ? `<figure class="work">${uploaded}<figcaption><span>投稿图片</span>${action}</figcaption></figure>` : photo ? photo + photoNote : action}
+    ${canDelete ? `<div class="postManage">${deleteButton(item.item_id)}</div>` : ''}
   </article>`;
 }

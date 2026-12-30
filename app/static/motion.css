@@ -1,5 +1,5 @@
 /* 持续时间按页面控件设定。交互结果始终有文字或图形标识。 */
-:root{--motion-scale:1;--settle:cubic-bezier(.18,.75,.3,1);--shift:180ms;--sweep:230ms;--spark:280ms;--flight:420ms}
+:root{--motion-scale:2;--settle:cubic-bezier(.18,.75,.3,1);--shift:180ms;--sweep:230ms;--spark:280ms;--flight:420ms}
 @keyframes settle{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
 @keyframes underline{0%{transform:scaleX(.08) translateX(-5px);opacity:0}100%{transform:scaleX(1);opacity:1}}
 @keyframes star{0%{transform:scale(.3) rotate(-32deg);opacity:0}60%{transform:scale(1.5) rotate(15deg);opacity:1}100%{transform:none}}
@@ -16,11 +16,41 @@
  /* 登录角色共用一张底图，按压反馈作用于可见的整体。 */
  .artwork .roles:has(.key:active),#states button:active{transform:translateY(2px)}
  .artwork .roles .key:active{transform:none}
- .primary,.key,.roles,.panelKey,.more,#states button{transition:transform calc(90ms*var(--motion-scale)) ease-out}
+  :is(button,a,summary,.roles,.me b,nav a img,.photo img){
+   transition-property:transform,filter,box-shadow,background-color,color;
+   transition-duration:calc(90ms*var(--motion-scale));
+   transition-timing-function:var(--settle);
+ }
+ #account[open] .menu{animation:pop calc(var(--shift)*var(--motion-scale)) var(--settle)}
+ #toast:not([hidden]){animation:settleToast calc(var(--shift)*var(--motion-scale)) var(--settle)}
+
 }
-.reduce *,.reduce *:before,.reduce *:after{animation:none!important;transition:none!important}
-.reduce :is(.key,.primary,.panelKey,.more):active,
-.reduce .roles:has(.key:active),.reduce #states button:active{transform:none}
+@keyframes settleToast{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+
+/* 鼠标悬停时抬起键面。触控端避免残留悬停，键盘继续显示焦点轮廓。 */
+@media(hover:hover) and (pointer:fine){
+ :is(.primary,.key,.more,.panelKey,#confirmDelete):not(:disabled):hover{
+   filter:brightness(1.055) saturate(1.14) drop-shadow(0 4px 3px #4021c33d);
+ }
+ .artwork .roles:has(.key:enabled:hover){filter:brightness(1.04) drop-shadow(0 4px 3px #4021c33d)}
+ .artwork .roles .key:enabled:hover{box-shadow:inset 0 -4px #412aff8a}
+ :is(.link,.headline,details.technical summary,.basis summary):hover{text-decoration:underline;text-underline-offset:4px}
+ .link:not(.primary):hover{color:#1609a4}
+ .me:hover b{box-shadow:0 0 0 3px white,0 0 0 5px var(--purple)}
+ .photo:hover{box-shadow:0 0 0 2px #b4a0ff}
+ #reveal:hover{color:var(--blue)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :is(.primary,.key,.panelKey,.more,.save,.plain,.icon-button,#confirmDelete):not(:disabled):hover:not(:active){
+   transform:translateY(-3px);
+ }
+ .artwork .roles .key:enabled:hover{transform:none}
+ .artwork .roles:has(.key:enabled:hover):not(:has(:active)){transform:translateY(-3px)}
+ nav a:hover img{transform:translateY(-3px) rotate(-6deg)}
+ .photo:hover img{transform:scale(1.045)}
+ :is(.link,.deletePost,.menu a,.menu button):hover:not(:active){transform:translateX(2px)}
+ #confirmDelete:active,.save:active,.plain:active{transform:translateY(2px)}
+}
 @media(prefers-reduced-motion:reduce){
  :is(.key,.primary,.panelKey,.more):active{transform:none}
 }

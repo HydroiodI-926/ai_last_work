@@ -5,13 +5,13 @@
   --paper-line: #8060fa;
   --paper-shade: #dfd4ff;
 }
-.menu, .empty, .tiles, .breakdown, .event {
+.menu, .empty, .tiles, .breakdown {
   isolation: isolate;
   filter: drop-shadow(2px 4px 0 var(--paper-shade));
 }
-.empty, .tiles, .breakdown, .event {position:relative}
-:is(.menu,.empty,.tiles,.breakdown,.event)::before,
-:is(.menu,.empty,.tiles,.breakdown,.event)::after {
+.empty, .tiles, .breakdown {position:relative}
+:is(.menu,.empty,.tiles,.breakdown)::before,
+:is(.menu,.empty,.tiles,.breakdown)::after {
   content:"";
   position:absolute;
   inset:0;
@@ -20,7 +20,7 @@
   background:var(--paper-line);
   pointer-events:none;
 }
-:is(.menu,.empty,.tiles,.breakdown,.event)::after {
+:is(.menu,.empty,.tiles,.breakdown)::after {
   inset:1.5px;
   background:var(--paper-design,url("/static/ui/screen.svg") top right / 76px auto no-repeat),
     linear-gradient(135deg,white 63%,#f9f7ff);
@@ -38,7 +38,7 @@
   place-items:center;
 }
 .panelKey {height:39px;width:46px;flex:none}
-.panelKey:hover,.stateAction:hover,.more:hover,.event:hover {
+.panelKey:hover,.stateAction:hover,.more:hover {
   filter:brightness(1.03) drop-shadow(0 2px 0 #aa90fc);
 }
 .panelKey:active,.more:active {transform:translateY(2px)}
@@ -102,9 +102,7 @@ html:has(#detail[open]){overflow:hidden}
 }
 #detail[open]{display:flex;flex-direction:column}
 #detail::backdrop{background:rgba(19,16,55,.58)}
-#detail[data-panel=photos]{width:min(800px,94vw)}
-#detail[data-panel=agenda]{width:min(570px,94vw)}
-#detail[data-panel=draft]{width:min(490px,94vw)}
+#detail:is([data-panel=draft],[data-panel=delete]){width:min(490px,94vw)}
 .dialogTop{
   flex:none;
   padding:12px var(--inset);
@@ -115,10 +113,10 @@ html:has(#detail[open]){overflow:hidden}
 }
 .dialogTop h2{margin-right:auto;line-height:1;min-width:0;outline:none}
 .dialogTop .word-plate{font-size:clamp(15px,4.8vw,25px)}
-.artwork .dialogTop h2 .word-plate:not(.plate-draft){
+.artwork .dialogTop h2 .word-plate:not(.plate-draft,.plate-delete){
   height:auto;width:min(182px,46vw);max-width:100%;
 }
-.dialogTop .plate-draft{font-size:clamp(14px,5.7vw,26px);padding-left:.65em}
+.dialogTop :is(.plate-draft,.plate-delete){font-size:clamp(14px,5.7vw,26px);padding-left:.65em}
 #detailBody{
   padding:18px var(--inset) 22px;
   overflow:auto;
@@ -156,10 +154,6 @@ summary::marker{color:var(--blue)}
 .work figcaption span{font-weight:650}
 .work figcaption a{color:var(--blue);margin-left:auto;font-weight:650}
 .work figcaption small,.photoNote{display:block;width:100%;font-size:12px;color:var(--muted);margin-top:3px}
-.galleryTools{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
-.galleryTools b{font:24px/1.3 var(--display)}
-#frame h3{text-align:center;font-size:18px}
-#frame .work img{max-height:45dvh}
 
 .explanation{
   margin:14px 0;
@@ -213,35 +207,14 @@ summary::marker{color:var(--blue)}
 .basis details[open] summary::after{content:" ⌄"}
 .basis details[open] small{text-align:left;font-variant-numeric:tabular-nums}
 
-/* 日程和草稿确认 */
-.event {
-  width:100%;display:flex;align-items:center;gap:clamp(10px,3vw,19px);
-  padding:15px 16px;text-align:left;
-}
-.event+.event{margin-top:16px}
-.eventDay {
-  flex:none;display:grid;place-items:center;
-  width:22%;max-width:85px;min-height:50px;aspect-ratio:1.45;
-  padding-bottom:4px;
-  font:900 italic clamp(18px,5vw,24px)/1 var(--headline);
-  background:url('/static/ui/role-key.svg') center/100% 100% no-repeat;
-}
-.event:first-child .eventDay{background-image:url('/static/ui/role-selected.svg')}
-.artwork.has-key-off .event:not(:first-child) .eventDay{background-image:url('/static/pieces/key-off.png')}
-.artwork.has-key-on .event:first-child .eventDay{background-image:url('/static/pieces/key-on.png')}
-.eventCopy{display:grid;flex:1;gap:2px}
-.eventCopy b{display:flex;align-items:center;gap:7px}
-.eventCopy .ico{width:17px;height:17px}
-.eventCopy strong{font-size:clamp(15px,4vw,18px);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
-.eventCopy small{font-weight:600}
-.event>.ico{color:var(--blue);stroke-width:3}
+/* 帖子操作确认 */
 #draftMessage{font-size:16px;line-height:1.8}
 .draftChoices{display:grid;grid-template-columns:1fr 1.08fr;gap:10px;margin:20px 0 4px}
 .draftChoices button{
   width:100%;padding:0 0 4px;min-height:40px;aspect-ratio:3;min-width:0;
   font-size:clamp(15px,4vw,20px);
 }
-#detail[data-panel=draft] .dialogTop{padding-block:20px}
+#detail:is([data-panel=draft],[data-panel=delete]) .dialogTop{padding-block:20px}
 
 /* 空列表、错误与完成提示 */
 #logs:has(.empty){border:none;padding-left:0;margin-left:0}
@@ -294,34 +267,6 @@ summary::marker{color:var(--blue)}
 #toast:not(.caution)::before{content:"✓";border-color:#008a51;background:#008a51;color:white}
 #toast::after{content:"";position:absolute;width:35px;height:30px;right:-14px;top:-16px;background:url('/static/ui/traces.svg') center/contain no-repeat}
 
-/* 影像、日程和动效开关 */
-footer :is(#gallery,#agenda),footer label{
-  display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:4px 10px;
-  font-weight:650;font-size:13px;cursor:pointer;
-  color:var(--ink);border-radius:9px;
-}
-footer :is(#gallery,#agenda){background:#f5f2ff;border:1px solid #cfc3ff;border-bottom-width:2px}
-footer :is(#gallery,#agenda):hover{background:#ebe4ff;color:var(--blue)}
-footer .ico{width:17px;height:17px;stroke-width:2.4}
-@media(forced-colors:none){
-  #noMotion{
-    appearance:none;width:32px;height:18px;margin:0;
-    background:#eae5ff;border:1px solid #6953ba;border-radius:20px;
-    padding:2px;cursor:pointer;
-  }
-  #noMotion::before{
-    content:"";display:block;width:12px;height:12px;
-    border:1px solid #14102f;border-radius:50%;background:white;box-sizing:border-box;
-  }
-  #noMotion:checked{background:var(--blue)}
-  #noMotion:checked::before{background:var(--yellow);margin-left:auto}
-}
-@media(max-width:720px){
-  footer{justify-content:space-between;gap:10px 6px}
-  footer :is(#gallery,#agenda),footer label{gap:4px;font-size:12px;padding-inline:6px}
-  footer label{padding-inline:0}
-}
-
 /* 管理员数据与筛选 */
 .tile{--signal:#7154ff;min-width:0;overflow-wrap:anywhere}
 .tile.pass{--signal:#10bc75}
@@ -345,8 +290,6 @@ footer .ico{width:17px;height:17px;stroke-width:2.4}
   .menu{max-height:calc(100dvh - var(--head) - 24px)}
   .empty{margin-block:18px}
   .empty p{font-size:13px}
-  .event{padding:14px 10px;gap:9px}
-  .eventDay{min-height:46px}
   .basis li{padding-left:39px}
   .basis li::before{width:34px;height:27px;font-size:15px}
   .basisRow{flex-wrap:wrap;gap:4px}
@@ -362,9 +305,6 @@ footer .ico{width:17px;height:17px;stroke-width:2.4}
 }
 @media(max-width:355px){
   #detail{--inset:12px}
-  .event{gap:7px}
-  .eventDay{font-size:15px}
-  .event>.ico{width:14px}
   .draftChoices{gap:6px}
   .draftChoices button{font-size:14px}
   .menuTitle b{height:29px;width:29px;font-size:16px}
@@ -375,9 +315,6 @@ footer .ico{width:17px;height:17px;stroke-width:2.4}
   .draftChoices{grid-template-columns:1fr;justify-items:center;gap:10px}
   .draftChoices button{width:min(100%,162px)}
   .empty [data-topic]{width:100%}
-  .eventDay{min-height:35px;font-size:14px}
-  .event{gap:5px}
-  .event>.ico{width:12px}
 }
 
 /* 预置帖沿用审核卡片，编号替代不具备真实日期的模拟时间。 */
@@ -406,4 +343,65 @@ footer .ico{width:17px;height:17px;stroke-width:2.4}
 }
 @media(min-width:321px) and (max-width:720px){
   #filters #author{grid-column:1/-1}
+}
+
+/* 删帖需要二次确认。保留原审核记录供作者和管理员复核。 */
+.postManage{display:flex;justify-content:flex-end;margin-top:15px;border-top:1px solid var(--line);padding-top:10px}
+.deletePost{color:#922449;display:inline-flex;align-items:center;gap:4px;min-height:34px;
+  border-radius:7px;font-size:14px;font-weight:650;padding:5px 8px}
+.deletePost .ico{width:16px;height:16px}
+.deletePost:hover,.deletePost:focus-visible{color:#ae1037;background:#ffe8ee}
+.reviewActions .deletePost{order:2}
+.receipt[data-verdict=removed]{--dot:#bebbd0}
+.removedBadge{display:inline-block;background:#e8e5f3;color:#524968;border-radius:9px;padding:3px 10px}
+.deleteMessage{font-size:16px;line-height:1.8}
+.deleteMessage strong{background:#fff5a9;padding:1px 5px}
+.deleteChoices{display:flex;gap:12px;margin-top:22px}
+.deleteChoices button{flex:1;min-height:44px;font-size:17px}
+#confirmDelete{font-weight:800;color:white;background:#a61943;border-radius:8px;box-shadow:0 4px #590729}
+
+/* D2 样本与帖子记录独立显示，避免把风险标签当成拦截事件。 */
+#reviewModes{display:flex;gap:8px;margin:-8px 0 20px}
+#reviewModes .key,#resetCorpus{min-height:42px;padding:6px 22px 10px;font-size:16px}
+#reviewModes .key:after{height:11px;bottom:-4px}
+.corpusNote,#matches{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 0}
+#corpusFilters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#corpusFilters input,#corpusFilters select{padding:8px 10px;border:1px solid #af9df7;
+  border-bottom-width:2px;border-radius:9px;font-size:14px;background:white;max-width:100%}
+#corpusFilters input{flex:1 1 190px}
+#examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#examples .empty{grid-column:1/-1}
+.corpusRow{padding:15px 17px;background:white;border:1px solid #c5b6ff;
+  border-radius:10px 16px 10px 16px;box-shadow:2px 3px #e0d7ff;overflow-wrap:anywhere}
+.corpusMeta,.pair{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:13px;color:var(--muted)}
+.corpusMeta b{font-size:15px;color:var(--blue)}
+.blindResult{margin-left:auto}
+.corpusRow .full{margin:8px 0 12px;font-weight:620}
+.pair span,.pair b{padding:3px 9px;background:#f0ecff;border-radius:7px;color:#3f3274}
+.pair span:nth-child(2){background:#d8fae8;color:#085a40}
+.pair b{background:#fff3a7;color:#704600}
+@media(max-width:840px){
+  #examples{grid-template-columns:minmax(0,1fr)}
+  #reviewModes{margin:8px 0 16px;flex-wrap:wrap}
+  #reviewModes .key{flex:1;min-height:40px;font-size:15px;padding-inline:10px}
+  #corpusFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #textQuery,#resetCorpus{grid-column:1/-1}
+  #resetCorpus{justify-self:center;width:116px}
+  #corpusFilters select{width:100%;min-width:0;font-size:13px;padding-inline:6px}
+}
+@media(max-width:350px){
+  #corpusFilters{grid-template-columns:minmax(0,1fr)}
+  .blindResult{margin-left:0}
+  .deleteChoices{flex-direction:column}
+  .deletePost{font-size:13px;padding-inline:2px}
+}
+@media(max-width:720px){
+  #logs .reviewActions:has(.deletePost){gap:4px}
+  #logs .reviewActions:has(.deletePost) button{font-size:clamp(13px,3.7vw,16px)}
+  #logs .reviewActions:has(.deletePost) .ico{width:14px;height:14px}
+  #logs .deletePost{padding-inline:2px}
+}
+@media(max-width:335px){
+  #logs .reviewActions:has(.deletePost) .ico{display:none}
+  #reviewModes .key{white-space:normal}
 }

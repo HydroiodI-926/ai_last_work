@@ -88,10 +88,8 @@ async function inspectPanels(p) {
   await p.click('#searchBtn');
   await p.click('[data-topic="为你推荐"]');
 
-  await p.click('#agenda');
-  await measure(p,'agenda');
-  await p.setViewportSize(phone);
-  await p.click('[data-event=i0007]');
+  assert.equal(await p.locator('#agenda,#gallery,#noMotion').count(),0);
+  await p.click('.story[data-id=i0007] .headline');
   await measure(p,'story');
   await p.setViewportSize(phone);
   const proof = p.locator('#detail [data-all]');
@@ -115,24 +113,14 @@ async function inspectPanels(p) {
   await p.click('#back');
   assert.ok(await proof.evaluate(el => document.activeElement === el));
   assert.equal(await p.locator('#detailBody').evaluate(el => el.scrollTop), scroll);
-  await p.click('#back');
-  assert.equal(await p.getAttribute('#detail','data-panel'),'agenda');
-  assert.equal(await p.evaluate(() => document.activeElement.dataset.event),'i0007');
+  assert.equal(await p.locator('#detail [data-delete-post]').count(),0);
   await p.keyboard.press('Escape');
-  assert.equal(await p.evaluate(() => document.activeElement.id),'agenda');
-
-  await p.click('#gallery');
-  await measure(p,'photos');
-  await p.setViewportSize(phone);
-  await p.keyboard.press('ArrowRight');
-  assert.equal(await p.innerText('#photoIndex'), '2 / 3');
-  assert.equal(await p.locator('#detail .work').count(),1);
-  await p.route('**/photos/sunset.jpg',route => route.abort());
-  await p.click('[data-step="1"]');
-  await p.waitForSelector('#frame .warning');
-  assert.equal(await p.locator('#frame img:visible').count(),0);
-  await p.click('[data-step="-1"]');
-  assert.equal(await p.locator('#frame .warning').count(),0);
+  assert.ok(await p.locator('.story[data-id=i0007] .headline').evaluate(el => el === document.activeElement));
+  await p.route('**/photos/camera.jpg', route => route.abort());
+  await p.click('.story[data-id=i0007] .headline');
+  await p.waitForSelector('#detail .warning');
+  assert.match(await p.innerText('#detail .full'), /图书馆门口集合/);
+  await p.unroute('**/photos/camera.jpg');
   await p.click('#close');
 
   await p.click('nav a[href="#history"]');
@@ -173,10 +161,9 @@ async function inspectDraft(p) {
   assert.equal(await p.inputValue('#copy'),'寻人代写期末报告');
 }
 
-// 分别验证系统偏好、手动开关，以及收藏和搜索引起的列表重绘。
+// 验证系统偏好、鼠标反馈、收藏和搜索引起的列表重绘。
 async function inspectMotion(p) {
   await p.setViewportSize({width:1280,height:720});
-  const toggle = p.locator('#noMotion');
   async function pressWithoutMoving(selector) {
     const button = p.locator(selector);
     await button.hover();
@@ -185,20 +172,16 @@ async function inspectMotion(p) {
     await p.mouse.up();
     assert.equal(transform,'none',selector);
   }
-  assert.ok(await toggle.isChecked() && await toggle.isDisabled());
+  assert.equal(await p.locator('#noMotion').count(),0);
   await p.click('.story .headline');
   await pressWithoutMoving('#close');
-  await p.emulateMedia({reducedMotion:'no-preference'});
-  await p.waitForSelector('#noMotion:enabled');
-  await toggle.check();
-  await p.reload();
-  await p.waitForSelector('#list .story');
-  assert.ok(await toggle.isChecked());
   await p.click('[data-topic="全部"]');
   await pressWithoutMoving('#loadMore');
-  await toggle.uncheck();
-  assert.equal(await p.evaluate(() =>
-    document.getAnimations().filter(a => a instanceof CSSAnimation).length),0);
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  const key = p.locator('[data-topic=课程资料]');
+  await key.hover();
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('[data-topic=课程资料]')).transform !== 'none');
+  assert.equal(await key.evaluate(el => getComputedStyle(el).transitionDuration),'0.18s');
 
   await p.click('[data-topic="为你推荐"]');
   const save = p.locator('[data-bookmark=i0007]');
@@ -210,6 +193,8 @@ async function inspectMotion(p) {
   });
   await save.click();
   await p.waitForFunction(() => window.starCount === 1);
+  assert.equal(await save.evaluate(el => getComputedStyle(el, '::after').animationDuration),'0.56s');
+  assert.equal(await p.locator('[data-topic=为你推荐]').evaluate(el => getComputedStyle(el,'::after').animationDuration),'0.46s');
   await p.fill('#query','摄影');
   const note = await p.waitForSelector('#why .note');
   await p.fill('#query','摄影协会');
@@ -219,7 +204,7 @@ async function inspectMotion(p) {
   await p.waitForSelector('[data-bookmark=i0007][aria-pressed=false]');
   await p.fill('#query','');
   await p.emulateMedia({reducedMotion:'reduce'});
-  await p.waitForSelector('#noMotion:disabled');
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.flight')).animationName === 'none');
 }
 
 // 用浏览器实际收到的 Top-K 验证筛选顺序，搜索和浏览频道仍能看完整目录。
@@ -298,6 +283,57 @@ async function verifyPostWorkflow(p,a) {
   await a.click('#clearFilters');
   await a.waitForSelector('#logs [data-source=submission] post-photo img[src]');
   assert.match(await a.locator('#logs .receipt').first().innerText(),/周末慢跑/);
+}
+
+async function verifyCorpusAndDelete(p, a) {
+  await a.setViewportSize({width:1366,height:800});
+  await a.click('#corpusMode');
+  await a.waitForSelector('.corpusRow');
+  assert.deepEqual(await a.locator('#corpusSummary strong').allTextContents(),['900','500','422','180']);
+  await measure(a,'corpus');
+  await a.setViewportSize({width:375,height:812});
+  await a.selectOption('#sample','blind');
+  await a.selectOption('#comparison','disagree');
+  assert.equal(await a.locator('.corpusRow').count(),2);
+  await a.click('#resetCorpus');
+  for (const [filter, n] of [['miss',104],['extra',26],['cross',50]]) {
+    await a.selectOption('#comparison',filter);
+    assert.ok((await a.innerText('#matches')).startsWith('找到 '+n+' 条'));
+  }
+  await a.click('#resetCorpus');
+  await a.fill('#textQuery','t0758');
+  assert.match(await a.innerText('#examples'),/原标签 · 辱骂/);
+  assert.match(await a.innerText('#examples'),/离线规则 · 正常/);
+  await a.click('#postMode');
+  await a.waitForSelector('#logs [data-delete-post]');
+  assert.equal(await p.locator('#corpusMode:visible').count(),0);
+
+  // 当前学生在上个用例中刚发布了带图的 i0062。
+  await p.locator('#list .story[data-id=i0062] .headline').click();
+  await p.click('#detail [data-delete-post]');
+  assert.equal(await p.evaluate(() => document.activeElement.id),'cancelDelete');
+  await measure(p,'delete-confirm');
+  await p.setViewportSize({width:375,height:812});
+  await p.click('#cancelDelete');
+  assert.equal(await p.getAttribute('#detail','data-panel'),'story');
+  await p.click('#detail [data-delete-post]');
+  await Promise.all([
+    p.waitForResponse(r => r.request().method() === 'DELETE' && r.url().endsWith('/api/posts/i0062') && r.ok()),
+    p.click('#confirmDelete'),
+  ]);
+  await p.waitForSelector('#list .story[data-id=i0062]',{state:'detached'});
+  await p.waitForSelector('#list .story[data-id=i0061]');
+  assert.equal(await p.locator('#list .story[data-id=i0062]').count(),0);
+  await p.click('nav a[href="#history"]');
+  await p.waitForSelector('#logs .removedBadge');
+  const removed = p.locator('#logs [data-verdict=removed]');
+  assert.equal(await removed.locator('[data-checked],[data-delete-post],[data-revise]').count(),0);
+  await a.click('#reloadLogs');
+  await a.waitForSelector('#logs .removedBadge');
+  await a.click('#logs [data-delete-post=i0007]');
+  await a.click('#confirmDelete');
+  await a.waitForFunction(() => document.querySelectorAll('#logs .removedBadge').length === 2);
+  await measure(a,'deleted');
 }
 
 async function run() {
@@ -469,6 +505,7 @@ async function run() {
     assert.equal(new Set(ids).size,60);
     assert.equal(await a.isVisible('#more'),false);
     await verifyPostWorkflow(p,a);
+    await verifyCorpusAndDelete(p,a);
     assert.deepEqual(errors,[]);
     console.log('浏览器检查通过，共', checked, '组视口与页面组合');
   } finally {

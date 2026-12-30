@@ -1,5 +1,6 @@
 import {$, message, openDialog} from './ui.js';
 import {renderPostDetail} from './feed.js';
+import {createCorpus} from './corpus.js';
 import {photoCredits} from './reader.js';
 import {panelState, retryState} from './controls.js';
 import {renderRecord, renderAudit, renderStats} from './records.js';
@@ -8,7 +9,8 @@ const states = { '':'全部', published:'已发布', blocked:'已拦截', degrad
 
 export function createHistory(api, revise) {
   const rows = new Map();
-  let admin = false;
+  const corpus = createCorpus(api);
+  let admin = false, showingCorpus = false;
   let state = '', author = '', label = '', source = 'all';
   let credits = {};
   let selected, cursor, counts, sequence = 0;
@@ -17,7 +19,8 @@ export function createHistory(api, revise) {
     $('myTotals').hidden = admin || !counts;
     $('myTotals').textContent = !counts || admin ? '' :
       `共 ${counts.total} 条 · 已发布 ${counts.published} · 已拦截 ${counts.blocked} · 异常 ${counts.degraded}` +
-      (counts.presets ? ` · 含预置帖 ${counts.presets} 条` : '');
+      (counts.presets ? ` · 含预置帖 ${counts.presets} 条` : '') +
+      (counts.deleted ? ` · 已删除 ${counts.deleted} 条` : '');
     for (const button of $('states').children) {
       const key = button.dataset.state;
       button.setAttribute('aria-pressed', String(key === state));
@@ -145,8 +148,8 @@ export function createHistory(api, revise) {
         created_at:record.created_at, category:preset ? record.category : '用户投稿',
       };
       const catalog = preset && record.body ? {[record.item_id]:record} : {};
-      openDialog('story', renderPostDetail(item, catalog, credits));
-    } else if (edit && !admin && !record.published) {
+      openDialog('story', renderPostDetail(item, catalog, credits, true));
+    } else if (edit && !admin && !record.published && !record.deleted_at) {
       revise(record);
     }
   };
@@ -157,18 +160,35 @@ export function createHistory(api, revise) {
     selected = null;
     $('filters').reset();
   }
+  function display(chooseCorpus) {
+    sequence++;
+    showingCorpus = admin && chooseCorpus;
+    $('reviewModes').hidden = !admin;
+    $('postMode').setAttribute('aria-pressed', String(!showingCorpus));
+    $('corpusMode').setAttribute('aria-pressed', String(showingCorpus));
+    $('filters').hidden = $('overview').hidden = !admin || showingCorpus;
+    $('states').hidden = $('logs').closest('.receipts').hidden = showingCorpus;
+    $('corpus').hidden = !showingCorpus;
+    message();
+    if (showingCorpus) corpus.load();
+    else { corpus.clear(); load(); }
+  }
+  $('postMode').onclick = () => { if (showingCorpus) display(false); };
+  $('corpusMode').onclick = () => { if (!showingCorpus) display(true); };
+
   return {
     open(isAdmin) {
       admin = isAdmin;
-      $('filters').hidden = $('overview').hidden = !admin;
-      load();
+      display(showingCorpus);
     },
-    leave() { sequence++; },
+    leave() { sequence++; corpus.clear(); },
     afterSubmit(id) {
       resetFilters();
       selected = String(id);
     },
     clear() {
+      showingCorpus = admin = false;
+      corpus.clear();
       resetFilters();
       counts = null;
       rows.clear();

@@ -167,8 +167,8 @@ test('固定键面只使用本地图片，交互与可变文案保留原生控�
   const parts = [...css.matchAll(/url\(["']\/static\/pieces\/([^"']+\.png)["']\)/g)].map(m => m[1]);
   for (const key of ['enter', 'enter-admin', 'enter-register', 'send', 'revise', 'roles', 'roles-admin',
     'states', 'topic-pick', 'topic-study', 'title-bookmarks', 'title-admin', 'title-audit',
-    'title-story', 'title-evidence', 'title-agenda', 'title-photos', 'title-account', 'title-info',
-    'keep-draft', 'replace-draft', 'dismiss', 'back', 'next', 'empty-search', 'empty-saved',
+    'title-story', 'title-evidence', 'title-account', 'title-info',
+    'keep-draft', 'replace-draft', 'dismiss', 'back', 'empty-search', 'empty-saved',
     'empty-history', 'retry', 'browse', 'load-more']) {
     assert.ok(parts.includes(key + '.png'), key);
   }

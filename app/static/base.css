@@ -28,4 +28,4 @@ select{border:1px solid #cbc6e4;border-radius:9px;background:white;padding:7px 1
 .pass{color:#076b3c;background:#d4f9df}.stop{color:#744107;background:#fff2af}.warn{color:#a23c30;background:#ffdfdd}
 mark{background:#ffdf25;color:#24183e;font-weight:700;border-radius:3px}
 footer{display:flex;gap:12px 26px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 32px;margin-top:28px;color:var(--muted);font-size:13px;align-items:center}
-footer span{margin-right:auto}footer a{color:var(--blue)}footer label{display:flex;align-items:center;gap:5px}
+footer span{margin-right:auto}footer a{color:var(--blue)}

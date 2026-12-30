@@ -12,13 +12,13 @@ export function notice(text, warning = false) {
   clearTimeout(timer);
   $('toast').classList.toggle('caution', warning);
   message(text, 'toast');
-  timer = setTimeout(() => message('', 'toast'), 2200);
+  timer = setTimeout(() => message('', 'toast'), 4400);
 }
 
 const dialog = $('detail');
 const body = $('detailBody');
 const titles = {
-  story:'帖子详情', evidence:'推荐依据', agenda:'社团日程', photos:'校园影像',
+  story:'帖子详情', evidence:'推荐依据', delete:'删除帖子？',
   audit:'审核详情', draft:'替换当前草稿？',
 };
 const trail = [];
@@ -113,37 +113,21 @@ document.addEventListener('error', event => {
   }
 }, true);
 
-// 在首屏播放前读取偏好。系统要求减少动效时，保留用户先前的选择。
-const motionToggle = $('noMotion');
-const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const motionKey = 'campus.reduceMotion';
-let reduce = false;
-try { reduce = localStorage.getItem(motionKey) === '1'; }
-catch { /* 浏览器禁用存储时，偏好在当前页面内生效。 */ }
-
-function syncMotion() {
-  const disabled = systemMotion.matches || reduce;
-  motionToggle.checked = disabled;
-  motionToggle.disabled = systemMotion.matches;
-  motionToggle.parentElement.title = systemMotion.matches ? '已跟随系统减少动效' : '';
-  document.documentElement.classList.toggle('reduce', disabled);
+export function confirmDelete(itemId, onConfirm) {
+  openDialog('delete', `
+    <p class="deleteMessage">删除 <strong id="deleteId"></strong> 后，帖子会从推荐流、搜索和所有人的收藏中移除。作者和管理员仍可查看审核记录。</p>
+    <div class="deleteChoices">
+      <button type="button" class="key" id="cancelDelete">取消</button>
+      <button type="button" id="confirmDelete">确认删除</button>
+    </div>`);
+  $('deleteId').textContent = itemId;
+  $('cancelDelete').onclick = () => {
+    if (trail.length) $('back').click();
+    else closeDialog();
+  };
+  $('confirmDelete').onclick = () => {
+    closeDialog();
+    onConfirm();
+  };
+  $('cancelDelete').focus();
 }
-
-function changeMotion() {
-  syncMotion();
-  // 恢复动效时结束当前已显示元素的入场动画，下次交互正常播放。
-  if (!motionToggle.checked) {
-    for (const animation of document.getAnimations()) {
-      if (animation instanceof CSSAnimation) animation.finish();
-    }
-  }
-}
-
-motionToggle.onchange = () => {
-  reduce = motionToggle.checked;
-  try { localStorage.setItem(motionKey, reduce ? '1' : '0'); }
-  catch { /* 继续使用当前页的偏好。 */ }
-  changeMotion();
-};
-systemMotion.addEventListener('change', changeMotion);
-syncMotion();

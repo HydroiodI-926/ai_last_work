@@ -1,25 +1,4 @@
 {
-  "grove": {
-    "alt": "树荫下的校园草地",
-    "author": "Mikheil Kuzmidi",
-    "device": "NIKON CORPORATION, NIKON D7200",
-    "published": "May 18, 2026",
-    "source": "https://unsplash.com/photos/a-large-tree-shades-a-green-lawn-and-brick-buildings-n8oKOBd28Gs"
-  },
-  "plaza": {
-    "alt": "教学楼前的广场",
-    "author": "Srini Somanchi",
-    "device": "NIKON CORPORATION, NIKON D850",
-    "published": "August 26, 2026",
-    "source": "https://unsplash.com/photos/crowd-on-lawn-at-ucla-royce-hall-l9mdggIsP-k"
-  },
-  "sunset": {
-    "alt": "傍晚的红砖楼",
-    "author": "jason hu",
-    "device": "SONY, ILCE-7RM5",
-    "published": "August 26, 2026",
-    "source": "https://unsplash.com/photos/red-brick-building-on-green-lawn-tXasdMajr8E"
-  },
   "camera": {
     "alt": "户外取景的摄影爱好者",
     "author": "Yang Deng",

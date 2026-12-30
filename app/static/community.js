@@ -3,7 +3,7 @@ import {renderRecord} from './records.js';
 import {registerPhotos, imageEditor} from './attachments.js';
 import {createReader} from './reader.js';
 import {createHistory} from './audit.js';
-import {$, message, notice, closeDialog, confirmDraft} from './ui.js';
+import {$, message, notice, closeDialog, confirmDraft, confirmDelete} from './ui.js';
 
 const storageKey = 'campus.session';
 let token = sessionStorage.getItem(storageKey);
@@ -14,13 +14,12 @@ let publishing = false;
 registerPhotos(api);
 const picture = imageEditor(edit, text => message(text, 'postError'));
 
-async function api(path, body) {
+async function api(path, body, method = body ? 'POST' : 'GET') {
   const activeToken = token;
   const headers = activeToken ? {Authorization: 'Bearer ' + activeToken} : {};
-  const options = {headers, cache:'no-store'};
+  const options = {method, headers, cache:'no-store'};
   if (body) {
     headers['Content-Type'] = 'application/json';
-    options.method = 'POST';
     options.body = JSON.stringify(body);
   }
   let response, data;
@@ -222,7 +221,7 @@ function route() {
     if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  if (reading) reader.open(view === 'saved');
+  if (reading) reader.open(view === 'saved', profile.user_id);
   if (view === 'history') records.open(admin);
   if (view === 'post') countChars();
   else {
@@ -360,6 +359,28 @@ $('student').onclick = () => { if (mode !== 'student') setMode('student'); };
 $('admin').onclick = () => { if (mode !== 'admin') setMode('admin'); };
 $('register').onclick = () => setMode(mode === 'student' ? 'register' : 'student');
 $('login').onsubmit = login;
+const deleting = new Set();
+document.addEventListener('click', event => {
+  const id = event.target.closest('[data-delete-post]')?.dataset.deletePost;
+  if (!id || !profile || deleting.has(id)) return;
+  confirmDelete(id, async () => {
+    deleting.add(id);
+    try {
+      await api('posts/' + encodeURIComponent(id), null, 'DELETE');
+      if (view === 'history') records.open(profile.role === 'admin');
+      if (view === 'feed' || view === 'saved') reader.open(view === 'saved', profile.user_id);
+      stats();
+      notice('帖子已删除');
+    } catch (err) {
+      if (err.name === 'AbortError' || !profile) return;
+      if (err.status === 404) route();
+      message(err.message);
+    } finally {
+      deleting.delete(id);
+    }
+  });
+});
+
 $('reloadLogs').onclick = () => { records.open(profile.role === 'admin'); stats(); };
 $('logout').onclick = async () => {
   try { await api('logout', {}); signOut(); }
@@ -391,8 +412,8 @@ function useArtwork() {
   sync();
   contrast.addEventListener('change', sync);
   const names = [
-    'title-story', 'title-photos', 'title-agenda', 'title-info', 'title-evidence', 'title-account',
-    'browse', 'keep-draft', 'replace-draft', 'retry', 'load-more', 'back', 'dismiss', 'next',
+    'title-story', 'title-info', 'title-evidence', 'title-account',
+    'browse', 'keep-draft', 'replace-draft', 'retry', 'load-more', 'back', 'dismiss',
     'empty-saved', 'empty-search', 'empty-history',
     'brand', 'bookmark', 'title-feed', 'title-history', 'title-post', 'title-bookmarks', 'title-admin',
     'title-audit', 'why', 'note', 'roles', 'roles-admin', 'states', 'quick-post',

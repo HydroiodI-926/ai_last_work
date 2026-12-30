@@ -1,5 +1,5 @@
 import {channelKey, panelState, retryState} from './controls.js';
-import {esc, icon, photoNote, sticker, heading, selectPosts, renderPostCard, renderPostDetail, renderPhoto, renderWhy} from './feed.js';
+import {sticker, heading, selectPosts, renderPostCard, renderPostDetail, renderWhy} from './feed.js';
 import {$, message, notice, openDialog} from './ui.js';
 
 const channels = [
@@ -18,7 +18,7 @@ export function createReader(api) {
   let posts = {}, credits = {};
   let page = new Map(), selected, displayedItem, saved = false;
   let channel = '为你推荐', visible = 12, sequence = 0;
-  let bookmarked = 0, slide = 0, recommendedOnly = false;
+  let bookmarked = 0, viewerId = null, recommendedOnly = false;
   const saving = new Set();
 
   $('channels').innerHTML = channels.slice(0, 4).map(channelKey).join('') +
@@ -126,8 +126,8 @@ export function createReader(api) {
       if (stamp === bookmarked) bookmarks = community.bookmarks;
       posts = content;
       credits = photos;
-      $('gallery').hidden = !galleryKeys().length;
-      $('agenda').hidden = !posts.i0022;
+
+
       render();
     } catch (err) {
       if (request !== sequence) return;
@@ -183,7 +183,7 @@ export function createReader(api) {
       else {
         for (const b of $('list').querySelectorAll('[data-bookmark]')) {
           if (b.dataset.bookmark !== id) continue;
-          b.classList.toggle('justSaved', value && !document.documentElement.classList.contains('reduce'));
+          b.classList.toggle('justSaved', value && !matchMedia('(prefers-reduced-motion: reduce)').matches);
           b.setAttribute('aria-pressed', String(value));
           b.setAttribute('aria-label', value ? '取消收藏' : '收藏');
         }
@@ -239,63 +239,14 @@ export function createReader(api) {
       const p = page.get(x.read);
       if (!p) return;
       if (selected !== x.read) select(x.read);
-      openDialog('story', renderPostDetail(p, posts, credits));
+      const own = (p.owner_id || posts[p.item_id]?.owner_id) === viewerId;
+      openDialog('story', renderPostDetail(p, posts, credits, own));
     }
-  };
-
-  const galleryKeys = () => ['grove', 'plaza', 'sunset'].filter(key => credits[key]);
-
-  function advancePhoto(step) {
-    const keys = galleryKeys();
-    slide = (slide + step + keys.length) % keys.length;
-    const key = keys[slide];
-    $('frame').innerHTML = `<h3>${esc(credits[key].alt)}</h3>${renderPhoto(key, credits)}`;
-    $('photoIndex').textContent = (slide + 1) + ' / ' + keys.length;
-    $('detailBody').scrollTop = 0;
-  }
-
-  $('gallery').onclick = () => {
-    slide = 0;
-    openDialog('photos', `
-      <div class="galleryTools">
-        <button class="panelKey" data-step="-1" aria-label="上一张">←</button>
-        <b id="photoIndex"></b>
-        <button class="panelKey" data-step="1" aria-label="下一张">→</button>
-      </div>
-      <div id="frame" aria-live="polite"></div>${photoNote}`);
-    advancePhoto(0);
-  };
-  $('detail').addEventListener('keydown', e => {
-    if ($('detail').dataset.panel !== 'photos' || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
-    e.preventDefault();
-    advancePhoto(e.key === 'ArrowRight' ? 1 : -1);
-  });
-  $('agenda').onclick = () => {
-    const events = [
-      ['i0022', '周三', '19:00', '活动中心小剧场'],
-      ['i0007', '周六', '15:00', '图书馆门口'],
-      ['i0017', '周日', '14:00', '东区球馆 3 号场'],
-    ];
-    openDialog('agenda', events.filter(([id]) => posts[id]).map(([id,day,time,where]) =>
-      `<button class="event" data-event="${id}">
-        <span class="eventDay">${day}</span>
-        <span class="eventCopy">
-          <b>${icon('clock')}${time}</b><strong>${esc(posts[id].title)}</strong>
-          <small>${where}</small>
-        </span>${icon('chevron-right')}
-      </button>`).join(''));
   };
 
   $('detailBody').addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const {all, step, event} = btn.dataset;
-    if (all) showEvidence(all);
-    if (step) advancePhoto(Number(step));
-    if (event) {
-      const item = page.get(event) || items.find(i => i.item_id === event);
-      if (item) openDialog('story', renderPostDetail(item, posts, credits));
-    }
+    const btn = e.target.closest('button[data-all]');
+    if (btn) showEvidence(btn.dataset.all);
   });
   $('searchBtn').onclick = () => {
     const open = !$('searchBox').classList.contains('open');
@@ -309,7 +260,8 @@ export function createReader(api) {
   $('loadMore').onclick = () => { visible += 12; render(); };
 
   return {
-    open(isSaved) {
+    open(isSaved, userId) {
+      viewerId = userId;
       saved = isSaved;
       recommendedOnly = false;
       $('resultScope').hidden = true;
@@ -332,6 +284,7 @@ export function createReader(api) {
       selected = null;
     },
     clear() {
+      viewerId = null;
       items = []; recommendations = []; bookmarks = [];
       saved = false;
       page.clear();
@@ -340,7 +293,7 @@ export function createReader(api) {
       $('query').value = '';
       $('list').replaceChildren();
       updateWhy();
-      $('agenda').hidden = $('gallery').hidden = true;
+
       $('count').textContent = $('countHint').textContent = '';
       this.resetRanking();
     },

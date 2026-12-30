@@ -1,8 +1,8 @@
 import {photoMarkup} from './attachments.js';
 import {keyAction} from './controls.js';
-import {esc, icon, heading} from './feed.js';
+import {esc, icon, heading, deleteButton} from './feed.js';
 
-const labels = {normal:'正常', ad:'广告', abuse:'辱骂', privacy:'隐私'};
+export const labels = {normal:'正常', ad:'广告', abuse:'辱骂', privacy:'隐私'};
 const errors = {
   transport_error:'审核服务连接失败', invalid_json:'返回格式错误', invalid_label:'分类无效',
   confidence_out_of_range:'置信度越界', invalid_evidence:'证据无效',
@@ -42,12 +42,14 @@ function stamp(value) {
 }
 
 export function recordState(r) {
+  if (r.deleted_at) return 'removed';
   if (r.source === 'preset') return 'pass'; // 发布状态来自原始目录，与后续复核分开。
   return r.status === 'degraded' ? 'warn' : r.published ? 'pass' : 'stop';
 }
 
 function verdict(r) {
   const state = recordState(r);
+  if (state === 'removed') return '<strong class="removedBadge">已删除</strong>';
   const text = {pass:'已发布', stop:'已拦截', warn:'审核异常 · 未发布'}[state];
   const status = state === 'warn'
     ? '<span class="statusTag warn">' + icon('info') + '审核异常</span> · 未发布'
@@ -73,13 +75,16 @@ function detailList(r, evidence) {
 }
 
 function explanation(r, evidence) {
+  if (r.deleted_at) return '帖子已删除，保留原始审核记录。';
   if (r.status === 'degraded') return '审核服务暂时不可用，帖子未公开。请稍后重试。';
   if (r.published) return '已加入推荐池，可在推荐流或审核记录中查看。';
   return `系统标记为${esc(labels[r.label] || '风险')}内容，未公开。${evidence.valid ? '请检查高亮片段' : '请核对原文'}，修改后再提交。`;
 }
 
 function action(r, admin) {
-  if (r.published) return `<button class="link" data-checked="${esc(r.id)}">查看帖子 ${icon('chevron-right')}</button>`;
+  if (r.deleted_at) return '';
+  if (r.published) return `<button class="link" data-checked="${esc(r.id)}">查看帖子 ${icon('chevron-right')}</button>
+    ${deleteButton(r.item_id)}`;
   if (admin) return '';
   return keyAction(r.id, '修改重发');
 }
@@ -135,7 +140,7 @@ export function renderRecord(r, admin = false, inHistory = false) {
 export function renderAudit(r, admin, inline = false) {
   const evidence = reviewContent(r);
   const preset = r.source === 'preset';
-  const note = preset
+  const note = r.deleted_at ? `<p class="hint">已于 ${stamp(r.deleted_at)} 删除，保留原始审核记录。</p>` : preset
     ? `<p class="presetReview">预置帖 · ${esc(r.item_id)} · ${esc(r.author_id)}<br>离线复核 · ${r.status === 'degraded' ? '异常' : esc(labels[r.label] || r.label)}。复核不改变原有公开状态。</p>`
     : admin ? '' : `<p class="hint">${explanation(r, evidence)}</p>`;
   const body = `${verdict(r)}<h3 class="originalLabel">原文内容</h3>${evidence.original}${evidence.strip}
@@ -144,7 +149,7 @@ export function renderAudit(r, admin, inline = false) {
     <details class="technical" ${inline ? '' : 'open'}><summary>审核数据</summary>
       ${detailList(r, evidence)}
     </details>`;
-  if (inline) return body;
+  if (inline) return body + (r.published ? `<div class="postManage">${deleteButton(r.item_id)}</div>` : '');
   return `<div class="note reveal">
     <h2>${heading('audit','审核详情')}</h2>
     ${body}
@@ -156,7 +161,7 @@ export function renderStats(s) {
   const percent = n => s.total ? (n * 100 / s.total).toFixed(1) + '%' : '—';
   const presets = s.presets ?? 0;
   const tiles = [
-    ['全部记录', s.total, s.authors + ' 位作者', 'all'],
+    ['全部记录', s.total, s.authors + ' 位作者' + (s.deleted ? ' · 已删除 ' + s.deleted : ''), 'all'],
     ['已发布', s.published, `预置 ${presets} · 新发 ${s.published - presets}`, 'pass'],
     ['已拦截', s.blocked, '占全部 ' + percent(s.blocked), 'stop'],
     ['审核异常', s.degraded, '占全部 ' + percent(s.degraded), 'warn'],

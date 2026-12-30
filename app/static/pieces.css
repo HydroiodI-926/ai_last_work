@@ -6,9 +6,7 @@
 
 /* 内容层与主页面使用相同的标题/键面规则。 */
 .artwork.has-title-story .plate-story{--title:url("/static/pieces/title-story.png");--shape:438/167}
-.artwork.has-title-photos .plate-photos{--title:url("/static/pieces/title-photos.png");--shape:437/169}
 .artwork.has-title-evidence .plate-evidence{--title:url("/static/pieces/title-evidence.png");--shape:436/165}
-.artwork.has-title-agenda .plate-agenda{--title:url("/static/pieces/title-agenda.png");--shape:439/167}
 .artwork.has-title-account .plate-account{--title:url("/static/pieces/title-account.png");--shape:436/169}
 .artwork.has-title-info .plate-info{--title:url("/static/pieces/title-info.png");--shape:438/169}
 .artwork.has-title-feed .plate-feed{--title:url("/static/pieces/title-feed.png");--shape:348/160}
@@ -20,8 +18,8 @@
 .artwork.has-why .plate-reason{--title:url("/static/pieces/why.png");--shape:345/92}
 .artwork :is(.has-title-feed .plate-feed,.has-title-post .plate-post,.has-title-history .plate-history,
   .has-title-admin .plate-admin,.has-title-bookmarks .plate-bookmarks,.has-title-audit .plate-audit,.has-why .plate-reason,
-  .has-title-story .plate-story,.has-title-evidence .plate-evidence,.has-title-photos .plate-photos,
-  .has-title-agenda .plate-agenda,.has-title-account .plate-account,.has-title-info .plate-info){
+  .has-title-story .plate-story,.has-title-evidence .plate-evidence,
+  .has-title-account .plate-account,.has-title-info .plate-info){
   background:var(--title) center/contain no-repeat;
   display:block;
   height:clamp(53px,4.8vw,72px);
@@ -208,8 +206,7 @@
 .artwork.has-keep-draft #keepDraft{--surface-key:url("/static/pieces/keep-draft.png");color:transparent}
 .artwork.has-replace-draft #replaceDraft{--print:url("/static/pieces/replace-draft.png");color:transparent}
 .artwork.has-load-more .more{--surface-key:url("/static/pieces/load-more.png");color:transparent}
-.artwork.has-back :is(#back,[data-step="-1"]){--surface-key:url('/static/pieces/back.png');color:transparent}
-.artwork.has-next [data-step="1"]{--surface-key:url('/static/pieces/next.png');color:transparent}
+.artwork.has-back #back{--surface-key:url('/static/pieces/back.png');color:transparent}
 .artwork.has-dismiss #close{--surface-key:url('/static/pieces/dismiss.png');color:transparent}
 .artwork .panelKey,.artwork .more,.artwork #keepDraft,.artwork .empty [data-reset]{
   background:var(--surface-key,url("/static/ui/role-key.svg")) center/100% 100% no-repeat;

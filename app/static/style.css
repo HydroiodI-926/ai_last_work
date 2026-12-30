@@ -35,7 +35,7 @@ nav a[aria-current]:after{position:absolute;content:"";inset:auto -6px 10% 0;hei
 .menu img{width:20px}
 #error,#postError,#loginError,.warning{padding:10px 14px;background:#fff8ce;color:#702900;border-radius:9px;margin-top:12px;overflow-wrap:anywhere;font-size:14px}
 #error{position:sticky;top:78px;z-index:4;border:1px solid #f6ccbc}
-footer button{color:var(--blue)}#stat{overflow-wrap:anywhere;text-wrap:balance}
+#stat{overflow-wrap:anywhere;text-wrap:balance}
 footer{font-size:12px}
 .sectionTop{gap:15px;justify-content:space-between;padding:13px 0 10px;border-bottom:1px solid #c5beff}
 .sectionTop h1{flex:none}
@@ -148,7 +148,6 @@ footer{position:relative;z-index:1;text-shadow:0 0 4px white}
 .note .muted{margin-bottom:10px;color:var(--muted);font-size:12px}
 .mobileReason{display:none}
 
-#agenda,#gallery{padding:5px}
 
 /* 稿纸与回执 */
 .write-layout,.receipts{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);gap:32px;align-items:start}

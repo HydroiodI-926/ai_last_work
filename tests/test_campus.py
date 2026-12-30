@@ -303,9 +303,91 @@ class CampusTest(unittest.TestCase):
             moderate.assert_not_called()
             self.assertEqual(c.get("/api/audit", headers=author).json(), [])
 
+    def test_corpus_is_a_separate_admin_only_comparison(self):
+        with TestClient(M.app) as c:
+            user = bearer(c.post("/api/register", json=self.student))
+            admin = bearer(c.post("/api/login", json=self.admin))
+            api = "/api/admin/corpus"
+            self.assertEqual(c.get(api).status_code, 401)
+            self.assertEqual(c.get(api, headers=user).status_code, 403)
+            before = c.get("/api/admin/stats?source=all", headers=admin).json()
+            with patch.object(M.llm_client, "_post_json", side_effect=AssertionError("no network")) as post:
+                rows = c.get(api, headers=admin).json()
+            post.assert_not_called()
+            self.assertEqual(len(rows), 900)
+            self.assertEqual(len({r["text_id"] for r in rows}),900)
+            self.assertEqual(sum(r["sampled"] for r in rows),200)
+            self.assertEqual(sum(r["label"] != "normal" for r in rows),500)
+            self.assertEqual({r["text_id"] for r in rows if r["annotator_a"] != r["annotator_b"]},
+                             {"t0774", "t0777"})
+            for original, row in zip(M.DATA["texts"], rows):
+                self.assertTrue(all(row[k] == original[k] for k in original))
+                self.assertNotIn("item_id", row)
+                self.assertNotIn("author_id", row)
+                if row["evidence_span"]:
+                    self.assertEqual(row["text"][slice(*row["evidence_span"])], row["evidence"])
+            self.assertEqual(before, c.get("/api/admin/stats?source=all", headers=admin).json())
+            self.assertEqual(c.get("/api/stats").json()["items"],60)
+
+    def test_remove_post_owner_admin_restart_and_stable_ids(self):
+        def visible(c, h):
+            return {row["item_id"] for row in c.get("/api/community", headers=h).json()["items"]}
+
+        def verify(c, h, admin):
+            removed = {"i0007", "i0061"}
+            self.assertFalse(visible(c,h) & removed)
+            self.assertEqual(c.get("/api/community",headers=h).json()["bookmarks"],[])
+            self.assertEqual(c.get(url,headers=h).status_code,404)
+            self.assertEqual(c.get(url,headers=admin).status_code,200)
+            self.assertEqual(c.post("/api/bookmarks",headers=h,
+                                    json={"item_id":"i0061","saved":True}).status_code,404)
+            rows = c.get("/api/audit?source=all&limit=100", headers=admin).json()
+            self.assertEqual({r["item_id"] for r in rows if r["deleted_at"]},removed)
+            self.assertTrue(all(not r["published"] for r in rows if r["deleted_at"]))
+            self.assertEqual(c.get("/api/audit?source=all&published=false",headers=admin).json(),[])
+            totals = c.get("/api/admin/stats?source=all",headers=admin).json()
+            self.assertEqual([totals[k] for k in ("published","deleted","presets","blocked")],[60,2,59,0])
+            batch = c.post("/api/recommend/batch",headers=admin,json={"requests":[
+                {"request_id":"one","user_id":"u0025","k":60},
+                {"request_id":"two","user_id":"u0033","k":60}]}).json()
+            for block in batch["results"]:
+                for item in block["items"]:
+                    self.assertNotIn(item["item_id"],removed)
+                    self.assertFalse({b.get("source_item_id") for b in item["reason_basis"]} & removed)
+            self.assertEqual(c.get("/api/stats").json()["content_version"],4)
+
+        with TestClient(M.app) as c:
+            a = bearer(c.post("/api/register",json=self.student))
+            b = bearer(c.post("/api/register",json=self.other))
+            author = bearer(c.post("/api/register",json={**self.student,"user_id":"u0100"}))
+            admin = bearer(c.post("/api/login",json=self.admin))
+            old = c.post("/api/publish", headers=b, json={
+                "title":"旧帖","text":"一起学习摄影","image":self.photo_file()}).json()
+            url = "/api/attachments/" + str(old["image_id"])
+            c.post("/api/publish",headers=b,json={"text":"保留这条消息"})
+            self.assertEqual(c.get(url,headers=a).status_code,200)
+            for key in ("i0007","i0061"):
+                self.assertEqual(c.delete("/api/posts/"+key).status_code,401)
+                self.assertEqual(c.delete("/api/posts/"+key,headers=a).status_code,403)
+                self.assertEqual(c.post("/api/bookmarks",headers=a,json={"item_id":key,"saved":True}).status_code,200)
+            c.get("/api/recommend",headers=a)
+            self.assertEqual(c.get("/api/recommend",headers=a).headers["X-Cache-Hit"],"1")
+            self.assertEqual(c.delete("/api/posts/i0007",headers=author).status_code,200)
+            self.assertEqual(c.delete("/api/posts/i0061",headers=admin).status_code,200)
+            self.assertEqual(c.delete("/api/posts/i0061",headers=admin).status_code,404)
+            self.assertEqual(c.get("/api/recommend",headers=a).headers["X-Cache-Hit"],"0")
+            verify(c,a,admin)
+        with TestClient(M.app) as c:
+            a = bearer(c.post("/api/login",json=self.student))
+            admin = bearer(c.post("/api/login",json=self.admin))
+            verify(c,a,admin)
+            self.assertEqual(c.post("/api/publish",headers=a,json={"text":"新消息编号不冲突"}).json()["item_id"],"i0063")
+            self.assertIn("i0062",visible(c,a))
+
     def test_compat_read_only(self):
         with patch.dict(os.environ, APP_AUTH_MODE="compat"), TestClient(M.app) as c:
             self.assertEqual(c.get("/api/audit").status_code, 401)
             h = bearer(c.post("/api/register", json=self.student))
             self.assertEqual(c.post("/api/publish", headers=h, json={"text":"测试隔离模式"}).status_code, 403)
+            self.assertEqual(c.delete("/api/posts/i0007", headers=h).status_code, 403)
             self.assertTrue(c.get("/api/stats").json()["benchmark"])

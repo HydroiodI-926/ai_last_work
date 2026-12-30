@@ -1,4 +1,5 @@
 """校园社群应用。单进程启动 python app/main.py，浏览 http://127.0.0.1:8000。"""
+import csv
 import json
 import os
 import sys
@@ -142,8 +143,8 @@ def _ms(v):
 
 def _remember_post(svc, row):
     item = svc.add_item(row["title"] or row["text"])
-    if item["item_id"] != row["item_id"]:
-        raise RuntimeError("动态内容编号与存档不匹配，请检查原始数据版本。")
+    # 删除后矩阵列号会压缩，面向用户的帖子编号仍来自原始审核记录。
+    item["item_id"] = row["item_id"]
     ENGINE["metadata"][item["item_id"]] = {
         "owner_id": row["author_id"], "created_at": row["created_at"],
         "body": row["body"], "image_id": row["image_id"],
@@ -155,16 +156,25 @@ def _warm():
         if ENGINE.get("service") is not None:
             return
         t0 = time.time()
+        store = ENGINE["store"]
+        removed = store.removed_ids() if store is not None else set()
+        # 同步剔除帖子和它的互动列，已删除内容也不能出现在其他帖的推荐依据里。
+        active = [i for i, row in enumerate(DATA["items"]) if row["item_id"] not in removed]
         svc = RS.RecommendService(
-            DATA["items"], R, topk=30,
+            [DATA["items"][i] for i in active], R[:, active] if removed else R, topk=30,
             llm_explain=ENGINE["llm"].explain,
             cache_enabled=_env_on("REC_CACHE_ENABLED"),
             batch_enabled=_env_on("REC_BATCH_ENABLED"),
         )
         ENGINE["metadata"] = {}
-        if ENGINE["store"] is not None:
-            for row in ENGINE["store"].published():
+        history = store.published() if store is not None else []
+        for number, row in enumerate(history, start=N_I + 1):
+            if row["item_id"] != "i%04d" % number:
+                raise RuntimeError("动态内容编号与存档不匹配，请检查原始数据版本。")
+            if row["item_id"] not in removed:
                 _remember_post(svc, row)
+        ENGINE["next_item"] = N_I + len(history) + 1
+        svc.content_version = len(history) + len(removed)
         ENGINE["service"] = svc
         _sync_service_mirrors(svc)
         ENGINE["warm_sec"] = round(time.time() - t0, 2)
@@ -200,6 +210,24 @@ def logout(request: Request):
 @app.post("/api/publish")
 def publish_http(body: dict, user=Depends(require_student)):
     return publish(body, user["user_id"])
+
+
+@app.delete("/api/posts/{item_id}")
+def delete_post(item_id: str, request: Request, user=Depends(current_user)):
+    if request.app.state.benchmark:
+        raise HTTPException(403, "压测实例不允许删帖。")
+    with _STATE_LOCK:
+        svc = _service()
+        item = next((r for r in svc.items if r["item_id"] == item_id), None)
+        if item is None:
+            raise HTTPException(404, "帖子已删除或不存在。")
+        owner = ENGINE["metadata"].get(item_id, item)["owner_id"]
+        if user["role"] != "admin" and user["user_id"] != owner:
+            raise HTTPException(403, "只能删除自己的帖子。")
+        ENGINE["store"].remove_post(item_id, user["user_id"])
+        ENGINE["service"] = None
+        _warm()
+        return {"item_id": item_id, "deleted": True, "content_version": ENGINE["content_version"]}
 
 
 @app.get("/api/attachments/{record_id}")
@@ -249,12 +277,13 @@ def publish(body, author_id):
     published = res["status"] == "ok" and res["label"] == "normal"
     with _STATE_LOCK:
         svc = _service()
-        item_id = "i%04d" % (len(svc.items) + 1) if published else None
+        item_id = "i%04d" % ENGINE["next_item"] if published else None
         record = ENGINE["store"].record(author_id, text, res, item_id, title=title, photo=photo)
         if published:
             # 先持久化。内存更新异常时从已提交的记录重建，避免下一次分配重复编号。
             try:
                 _remember_post(svc, {**record, "text": text})
+                ENGINE["next_item"] += 1
                 _sync_service_mirrors(svc)
             except Exception:
                 ENGINE["service"] = None
@@ -433,6 +462,38 @@ def audit(limit: int = Query(20, ge=1, le=100), before: Optional[int] = None,
     return ENGINE["store"].history(author=author_id, label=label, status=status,
                                    published=published, before=before, limit=limit,
                                    source=source, item_id=item_id)
+
+
+def _blind_index(filename):
+    # 固定读取一致性报告采用的两份标注，按 text_id 匹配，不依赖行序。
+    path = os.path.join(BASE, "reports", "label_agreement", filename)
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            return {r["text_id"]: r for r in csv.DictReader(f)}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
+@app.get("/api/admin/corpus")
+def audit_corpus(user=Depends(require_admin)):
+    """D2 群消息实验。与公开帖子分开，不分配作者、不写入审核记录。"""
+    samples = _blind_index("blind_input.csv")
+    a, b = (_blind_index(f"blind_template_{key}.csv") for key in ("A", "B"))
+    reviewer = llm_client.LLMClient(backend="mock")
+    rows = []
+    for row in DATA["texts"]:
+        key = row["text_id"]
+        sampled = samples.get(key, {}).get("text") == row["text"]
+        result = reviewer.moderate(row["text"])
+        rows.append({
+            "text_id": key, "text": row["text"], "label": row["label"],
+            "label_source": row["label_source"], "sampled": sampled,
+            "annotator_a": a.get(key, {}).get("label") if sampled else None,
+            "annotator_b": b.get(key, {}).get("label") if sampled else None,
+            "prediction": result["label"], "evidence": result["evidence"],
+            "evidence_span": result["evidence_span"], "status": result["status"],
+        })
+    return rows
 
 
 @app.get("/api/admin/stats")

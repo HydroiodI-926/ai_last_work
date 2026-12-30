@@ -36,6 +36,10 @@ class Store:
                 item_id TEXT NOT NULL, UNIQUE(user_id, item_id)
             );
 
+            CREATE TABLE IF NOT EXISTS removed_posts (
+                item_id TEXT PRIMARY KEY NOT NULL, deleted_by TEXT NOT NULL, deleted_at TEXT NOT NULL
+            );
+
             -- 原审核表保留完整送审文本。扩展信息和图片与审核行同时提交。
             CREATE TABLE IF NOT EXISTS post_details (
                 audit_id INTEGER PRIMARY KEY REFERENCES audit(id),
@@ -109,7 +113,9 @@ class Store:
         with self.lock:
             row = self.db.execute(f"""
                 SELECT d.{column} FROM post_details d JOIN audit a ON a.id=d.audit_id
-                WHERE a.id=? AND (a.item_id IS NOT NULL OR a.author_id=? OR ?)
+                WHERE a.id=? AND (a.author_id=? OR ? OR
+                    (a.item_id IS NOT NULL AND NOT EXISTS (
+                        SELECT 1 FROM removed_posts WHERE item_id=a.item_id)))
             """, (record_id, viewer["user_id"], viewer["role"] == "admin")).fetchone()
             return row[0] if row else None
 
@@ -119,6 +125,17 @@ class Store:
                 SELECT text, item_id, author_id, created_at, title, body, image_id FROM submissions
                 WHERE item_id IS NOT NULL ORDER BY id
             """).fetchall()
+
+    def removed_ids(self):
+        with self.lock:
+            return {r[0] for r in self.db.execute("SELECT item_id FROM removed_posts")}
+
+    def remove_post(self, item_id, actor):
+        # 保留送审时的原文与证据，撤回公开展示和所有人的收藏。
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with self.lock, self.db:
+            self.db.execute("INSERT INTO removed_posts VALUES (?,?,?)", (item_id, actor, stamp))
+            self.db.execute("DELETE FROM bookmarks WHERE item_id=?", (item_id,))
 
     def bookmarks(self, uid):
         with self.lock:
@@ -142,22 +159,25 @@ class Store:
                 conditions.append(field + "=?")
                 params.append(value)
         if published is not None:
-            conditions.append("item_id IS NOT NULL" if published else "item_id IS NULL")
+            conditions.append("item_id IS NOT NULL AND deleted_at IS NULL" if published else "item_id IS NULL")
         if before is not None:
             conditions.append("id < ?")
             params.append(before)
         where = " AND ".join(conditions) or "1"
         table = _REVIEW_TABLES[source]
         with self.lock:
-            rows = self.db.execute(f"SELECT * FROM {table} WHERE " + where +
-                                   " ORDER BY id DESC LIMIT ?", [*params, limit]).fetchall()
+            rows = self.db.execute(f"""
+                SELECT * FROM (
+                    SELECT a.*, r.deleted_at FROM {table} a LEFT JOIN removed_posts r USING(item_id)
+                ) WHERE {where} ORDER BY id DESC LIMIT ?
+            """, [*params, limit]).fetchall()
         result = []
         for row in reversed(rows):  # 保留旧接口的时间正序，取最近的一页
             entry = dict(row)
             if source != "submission":
                 entry["source"] = "preset" if entry["id"] < 0 else "submission"
             entry["evidence_span"] = json.loads(entry.pop("span"))
-            entry["published"] = entry["item_id"] is not None
+            entry["published"] = entry["item_id"] is not None and entry["deleted_at"] is None
             result.append(entry)
         return result
 
@@ -167,12 +187,12 @@ class Store:
         args = (author,) if author is not None else ()
         with self.lock:
             stats = dict(self.db.execute(f"""
-                SELECT COUNT(*) AS total, COUNT(item_id) AS published,
-                       COUNT(DISTINCT author_id) AS authors,
-                       COUNT(CASE WHEN id < 0 THEN 1 END) AS presets,
+                SELECT COUNT(*) AS total, COUNT(item_id) - COUNT(deleted_at) AS published,
+                       COUNT(deleted_at) AS deleted, COUNT(DISTINCT author_id) AS authors,
+                       COUNT(CASE WHEN id < 0 AND deleted_at IS NULL THEN 1 END) AS presets,
                        COUNT(CASE WHEN status='degraded' THEN 1 END) AS degraded,
                        COUNT(CASE WHEN status='ok' AND item_id IS NULL THEN 1 END) AS blocked
-                FROM {table}
+                FROM {table} LEFT JOIN removed_posts USING(item_id)
             """ + clause, args).fetchone())
         if source == "submission":
             stats.pop("presets")
