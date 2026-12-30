@@ -1,4 +1,5 @@
 """用隔离的 SQLite 和 ASGI HTTP 请求验证登录、权限、恢复和并发。"""
+import asyncio
 import base64
 import json
 import os
@@ -9,6 +10,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
 from fastapi.testclient import TestClient
 
 from PIL import Image
@@ -287,6 +289,44 @@ class CampusTest(unittest.TestCase):
             self.assertEqual(c.get("/api/stats").json()["items"],60)
             self.assertEqual(c.get("/api/audit", headers=other).json(), [])
 
+    def test_publish_size_limit(self):
+        url = "/api/publish"
+        limit = 7 * 1024 * 1024
+
+        async def chunks():
+            yield b" " * limit
+            yield b" "
+            self.fail("超限后不应继续读取请求")
+
+        async def check_stream(headers):
+            # ASGITransport 逐块转交异步生成器，不预先拼接请求正文。
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=M.app),
+                                         base_url="http://testserver") as client:
+                response = await client.post(url, headers=headers, content=chunks())
+                self.assertNotIn("content-length", response.request.headers)
+                self.assertEqual(response.status_code, 413)
+                self.assertIn("7 MB", response.json()["detail"])
+                self.assertEqual(response.headers["cache-control"], "no-store")
+
+        with patch.dict(os.environ, APP_DB_PATH=":memory:"), TestClient(M.app) as c:
+            author = bearer(c.post("/api/register", json=self.student))
+            for value, expected in [("", 400), ("abc", 400), ("-1", 400), ("+1", 400),
+                                    (str(limit + 1), 413), ("9" * 5000, 413)]:
+                with self.subTest(length=value[:15]):
+                    r = c.post(url, headers={**author, "Content-Length": value}, json={"text": "一起上自习"})
+                    self.assertEqual(r.status_code, expected)
+                    self.assertEqual(r.headers["cache-control"], "no-store")
+            asyncio.run(check_stream(author))
+            self.assertEqual(c.get("/api/audit", headers=author).json(), [])
+            text = json.dumps({"text": "一起上自习"}).encode()
+            response = c.post(url, headers={**author, "Content-Type": "application/json"},
+                              content=iter([text[:5], text[5:]]))
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn("content-length", response.request.headers)
+            photo = c.post(url, headers=author, json={"text": "操场晨跑", "image": self.photo_file()})
+            self.assertEqual(photo.status_code, 200)
+            self.assertIsNotNone(photo.json()["image_id"])
+
     def test_reject_bad_images_and_invalid_titles_before_moderation(self):
         with TestClient(M.app) as c, patch.object(M.ENGINE["llm"], "moderate") as moderate:
             author = bearer(c.post("/api/register", json=self.student))
@@ -303,31 +343,36 @@ class CampusTest(unittest.TestCase):
             moderate.assert_not_called()
             self.assertEqual(c.get("/api/audit", headers=author).json(), [])
 
-    def test_corpus_is_a_separate_admin_only_comparison(self):
+    def test_context_rules_apply_to_publish_and_evidence(self):
         with TestClient(M.app) as c:
-            user = bearer(c.post("/api/register", json=self.student))
+            student = bearer(c.post("/api/register", json=self.student))
+            for text, expected in [
+                ("我们组怎样分配任务？", "normal"),
+                ("📖出售期末答案，私聊", "ad"),
+                ("你是不是没上过学？", "abuse"),
+                ("宿舍 3 栋 402 钥匙我配了一把，随便进", "privacy"),
+            ]:
+                r = c.post("/api/publish", headers=student, json={"text": text}).json()
+                audit = r["audit"]
+                self.assertEqual((audit["status"], audit["label"]), ("ok", expected))
+                self.assertEqual(r["published"], expected == "normal")
+                if not r["published"]:
+                    self.assertTrue(audit["evidence"])
+                    self.assertEqual(text[slice(*audit["evidence_span"])], audit["evidence"])
+            self.assertEqual(c.get("/api/stats").json()["content_version"], 1)
+
+    def test_experiment_texts_are_not_exposed_by_the_app(self):
+        with TestClient(M.app) as c:
+            student = bearer(c.post("/api/register", json=self.student))
             admin = bearer(c.post("/api/login", json=self.admin))
-            api = "/api/admin/corpus"
-            self.assertEqual(c.get(api).status_code, 401)
-            self.assertEqual(c.get(api, headers=user).status_code, 403)
-            before = c.get("/api/admin/stats?source=all", headers=admin).json()
-            with patch.object(M.llm_client, "_post_json", side_effect=AssertionError("no network")) as post:
-                rows = c.get(api, headers=admin).json()
-            post.assert_not_called()
-            self.assertEqual(len(rows), 900)
-            self.assertEqual(len({r["text_id"] for r in rows}),900)
-            self.assertEqual(sum(r["sampled"] for r in rows),200)
-            self.assertEqual(sum(r["label"] != "normal" for r in rows),500)
-            self.assertEqual({r["text_id"] for r in rows if r["annotator_a"] != r["annotator_b"]},
-                             {"t0774", "t0777"})
-            for original, row in zip(M.DATA["texts"], rows):
-                self.assertTrue(all(row[k] == original[k] for k in original))
-                self.assertNotIn("item_id", row)
-                self.assertNotIn("author_id", row)
-                if row["evidence_span"]:
-                    self.assertEqual(row["text"][slice(*row["evidence_span"])], row["evidence"])
-            self.assertEqual(before, c.get("/api/admin/stats?source=all", headers=admin).json())
-            self.assertEqual(c.get("/api/stats").json()["items"],60)
+            for headers in ({}, student, admin):
+                self.assertEqual(c.get("/api/admin/corpus", headers=headers).status_code, 404)
+            stats = c.get("/api/admin/stats?source=all", headers=admin).json()
+            self.assertEqual(stats["total"], stats["presets"])
+            self.assertEqual(stats["presets"], 60)
+            rows = c.get("/api/audit?source=all&limit=100", headers=admin).json()
+            self.assertEqual(len(rows), 60)
+            self.assertTrue(all(r["source"] == "preset" and "text_id" not in r for r in rows))
 
     def test_remove_post_owner_admin_restart_and_stable_ids(self):
         def visible(c, h):

@@ -36,7 +36,8 @@ class F07SocialTermDirectionTest(unittest.TestCase):
         R = np.zeros((2, 4))
         W = np.zeros((2, 2))
         W[0, 1] = W[1, 0] = 1.0
-        m = RC.SocialMF(k=2, epochs=1, lr=0.01, lam=0.05, alpha=0.6, seed=42)
+        # 复算逐条更新时单独改社交项符号的结果。默认批量目标另验同步梯度。
+        m = RC.SocialMF(k=2, epochs=1, lr=0.01, lam=0.05, alpha=0.6, seed=42, objective="positive")
         p0 = np.random.default_rng(42).normal(0, 0.1, (2, 2))   # fit 的初始化同 rng(seed).normal
         return m, R, W, p0
 

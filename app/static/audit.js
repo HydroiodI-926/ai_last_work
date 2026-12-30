@@ -1,6 +1,5 @@
 import {$, message, openDialog} from './ui.js';
 import {renderPostDetail} from './feed.js';
-import {createCorpus} from './corpus.js';
 import {photoCredits} from './reader.js';
 import {panelState, retryState} from './controls.js';
 import {renderRecord, renderAudit, renderStats} from './records.js';
@@ -9,8 +8,7 @@ const states = { '':'全部', published:'已发布', blocked:'已拦截', degrad
 
 export function createHistory(api, revise) {
   const rows = new Map();
-  const corpus = createCorpus(api);
-  let admin = false, showingCorpus = false;
+  let admin = false;
   let state = '', author = '', label = '', source = 'all';
   let credits = {};
   let selected, cursor, counts, sequence = 0;
@@ -66,6 +64,9 @@ export function createHistory(api, revise) {
     message();
     $('more').disabled = true;
     if (!append) {
+      // 切换来源期间不显示上一组选项的数字，统计和列表共用请求序号。
+      counts = null;
+      $('overview').replaceChildren();
       rows.clear();
       $('logs').innerHTML = panelState('loading', '正在读取审核记录…');
       $('more').hidden = true;
@@ -74,7 +75,7 @@ export function createHistory(api, revise) {
     showCounts();
     try {
       const [data, totals, images] = await Promise.all([
-        api('audit?' + params), append ? null : api((admin ? 'admin/stats' : 'me/stats') + '?source=all'),
+        api('audit?' + params), append ? null : api((admin ? 'admin/stats' : 'me/stats') + '?source=' + encodeURIComponent(source)),
         photoCredits,
       ]);
       if (request !== sequence) return;
@@ -82,7 +83,7 @@ export function createHistory(api, revise) {
       if (totals) {
         counts = totals;
         showCounts();
-        if (admin) $('overview').innerHTML = renderStats(counts);
+        if (admin) $('overview').innerHTML = renderStats(counts, source);
       }
       // 倒序后先显示最新投稿，再按编号显示预置帖。多取一条用于判断能否翻页。
       const entries = data.reverse().slice(0, 20);
@@ -160,35 +161,21 @@ export function createHistory(api, revise) {
     selected = null;
     $('filters').reset();
   }
-  function display(chooseCorpus) {
-    sequence++;
-    showingCorpus = admin && chooseCorpus;
-    $('reviewModes').hidden = !admin;
-    $('postMode').setAttribute('aria-pressed', String(!showingCorpus));
-    $('corpusMode').setAttribute('aria-pressed', String(showingCorpus));
-    $('filters').hidden = $('overview').hidden = !admin || showingCorpus;
-    $('states').hidden = $('logs').closest('.receipts').hidden = showingCorpus;
-    $('corpus').hidden = !showingCorpus;
-    message();
-    if (showingCorpus) corpus.load();
-    else { corpus.clear(); load(); }
-  }
-  $('postMode').onclick = () => { if (showingCorpus) display(false); };
-  $('corpusMode').onclick = () => { if (!showingCorpus) display(true); };
 
   return {
     open(isAdmin) {
       admin = isAdmin;
-      display(showingCorpus);
+      $('filters').hidden = $('overview').hidden = !admin;
+      load();
     },
-    leave() { sequence++; corpus.clear(); },
+    leave() { sequence++; },
     afterSubmit(id) {
       resetFilters();
       selected = String(id);
     },
     clear() {
-      showingCorpus = admin = false;
-      corpus.clear();
+      sequence++;
+      admin = false;
       resetFilters();
       counts = null;
       rows.clear();

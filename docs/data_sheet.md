@@ -1,14 +1,16 @@
 # 数据说明书（Data Sheet）— D1–D4
 
+> 本文保留原始数据和当时的检查记录。当前生成与训练步骤见[复现说明](reproduction.md)，各问题的处理结果见[修正记录](defect_ledger.md)，两人标注见[配对结果](../reports/label_agreement/review/paired.json)。
+
 | 属性 | 内容 |
 | --- | --- |
 | 任务 | Day 2 / 2.1（ML）——字段、噪声标记、D1/D4 对齐、实际分布 |
-| 状态 | 基线快照只读；**2.1 的「双人标注一致率 / Cohen's κ」部分 = 阻塞**（无两份独立盲标，见 §7） |
+| 状态 | 原始数据留存。两份标注已按 93 种原文配对，见第 7 节 |
 | 数据快照 | `snapshot_id = b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b`（与 Day 1 一致，六份 CSV 未改） |
 | 冻结契约 | `docs/schema.md`（字段字典 / 对齐键 / 划分 / 种子）；本文件只补**实测分布与 2.1 的核验** |
 | 原始数据 | `data/{users,items,social,interactions,texts,context}.csv` —— **一字未改**（sha256 见 §1） |
 | 实测数据 | `reports/label_agreement/data_quality_profile.json`（本文件所有数字的机器可读版） |
-| 运行时 | Python 3.9.9 / NumPy 2.0.2（`E:\pyproject\ai_last_work\.venv\Scripts\python.exe`） |
+| 运行时 | Python 3.9.9 / NumPy 2.0.2（早期数据核查） |
 
 > 口径：本文数字均为 2026-12-17 在 `ai_last_work-A` 对 `data/*.csv` **实跑**得到，可按 §8 命令复算。
 > 「原版」= 教师基线（未修改）的实际数据，不是设计文档声称的值。
@@ -91,7 +93,7 @@
 
 **结论**：groupB 是「文本内容与标签**不符**」的**噪声注入**，**不是**第二位标注者的不同判断——
 `texts.csv` 里只有一个 `label` 列（`text_id` 只出现一次），**无法直接算双人 κ**。
-若要算「标注一致性」，必须另取**两份独立盲标**（见 §7，当前阻塞）。
+两位成员另行标注同一批消息，按消息编号配对，具体方法见第 7 节。
 
 ### 4.3 其他与「字段名 / 声称」不符的实测
 
@@ -187,20 +189,11 @@
 
 ---
 
-## 7. 2.1 的「双人标注一致率 / Cohen's κ」= **阻塞登记**（不编数字）
+## 7. 双人标注
 
-- **全工作区没有两份独立人工标注**（文件名/内容双检索，只有 `.venv` 第三方库和本轮新建模板；详见
-  `reports/label_agreement/blocked.md` / `blocked.json`）。
-- 按 `tasks/day-02.md` Acceptance：**欠缺标注则登记阻塞**。本文件**不写任何 κ / 一致率数字**。
-- 已备好：`scripts/label_agreement.py`（`template` / `pair` / `status` 三个子命令）与两张**空白**模板
-  `reports/label_agreement/blind_template_A.csv`、`_B.csv`（仅 `text_id,label` 两列，`label` 全空，200 行，
-  顺序 = `reports/day-01/d2-audit-sample-ids.json` 的 `text_ids`：首 `t0773`、尾 `t0821`）。
-- 收齐两份后一条命令出结果（统计口径：多分类非加权 κ，`po=(1/n)Σ1[a_i=b_i]`，`pe=Σ_c P_A(c)P_B(c)`，
-  `κ=(po−pe)/(1−pe)`）：
-  `python scripts/label_agreement.py pair --a reports/label_agreement/annotator_A.csv --b reports/label_agreement/annotator_B.csv --out reports/label_agreement`
-- `python scripts/label_agreement.py status --out reports/label_agreement` 现在打印 `blocked`，退出码 2。
+刘星宇和李想分别为 93 条不同原文标注类别。第一份文件沿用 200 个输入编号，同文组内标签一致。第二份使用 93 个代表编号。先合并相同原文，再按编号连接，两份首次标注一致 88 条，一致率 94.62%，Cohen’s κ 为 0.926691。
 
----
+运行 `python -B scripts/check_annotation_pair.py --check` 可核对两份标注。见[配对方法与首次标签](../reports/label_agreement/review/README.md)与[逐条明细](../reports/label_agreement/review/paired.json)。早期按 200 行统计的记录不用于第 2.4 节。
 
 ## 8. 复算命令（可在 `ai_last_work-A` 下直接跑）
 
@@ -227,6 +220,6 @@ python scripts/label_agreement.py template --ids ../reports/day-01/d2-audit-samp
 
 | 项 | 状态 |
 | --- | --- |
-| 两份独立盲标 + Cohen's κ | **阻塞**（无人标文件）；模板与脚本已就绪 |
+| 双人标注与一致性 | 93 条不同原文，88 条一致，κ 为 0.926691 |
 | 是否把 `context_evening.csv` 作为正式特征 | 未定；只另存，未改冻结的 `data/*.csv` 与 `docs/schema.md` |
 | 这些「字段名与实现不符」的观察是否升级成 F 编号 | 见 `docs/baseline-audit.md` 补充观察表；待人工确认归口 |

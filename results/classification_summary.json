@@ -1,10 +1,10 @@
 {
   "schema": "supplementary-classification/v1",
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
   "environment": {
-    "python": "3.9.9",
-    "numpy": "2.0.2",
-    "os": "Windows-10-10.0.26300-SP0"
+    "python": "3.14.0",
+    "numpy": "2.5.2",
+    "os": "Windows-11-10.0.26200-SP0"
   },
   "data": {
     "rows": 900,
@@ -16,6 +16,7 @@
     "sealed_test_used_for_fit_or_selection": false,
     "sealed_test_ids_sha256": "96ed3ebbde9109676f43d7829f9fb1e1bca375cc83766fe0e0c8d69de39aab6f"
   },
+  "vocabulary": "每次仅用本折拟合消息建词表，未见字符跳过",
   "protocols": {
     "exact_text": "同一完整原文只能进入 fit 或 val；种子 20261217–20261221",
     "sentence_template": "8 个主题词归一为 {t} 后按 16 个冻结句式分 4 折；同一句式只在 fit 或 val"

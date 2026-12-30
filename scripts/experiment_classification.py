@@ -16,16 +16,7 @@ sys.path.insert(0, str(ROOT / "ml"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import data as D  # noqa: E402
 import supervised as SV  # noqa: E402
-from gen_data import TOPICS  # noqa: E402
-
-# 与 scripts/gen_data.py 的 16 个冻结句式一致；只读用于分组，不修改生成器或数据。
-LABEL_TEMPLATES = {
-    "normal": ["{t}，有人一起吗", "求问{t}怎么安排", "{t}体验不错，分享给大家", "{t}有没有人踩过坑"],
-    "ad": ["{t}资料免费领，加微信", "专业代写，{t}包过", "刷单返利日结，学生优先", "低价出售{t}答案，需要的私聊"],
-    "abuse": ["{t}都不会，你脑子有问题吧", "就这也配问{t}，笑死", "{t}都搞不明白，滚出去", "楼上是不是没上过学，{t}都不懂"],
-    "privacy": ["我把同学手机号放这了，{t}的 138xxxx1234", "{t}群里有人的身份证号，大家评评理",
-                "宿舍 3 栋 402 钥匙我配了一把，{t}随便进", "她的家庭住址我发群里了，{t}的"],
-}
+from gen_data import LABEL_TEMPLATES, TOPICS  # noqa: E402
 TEMPLATES = [template for label in ("normal", "ad", "abuse", "privacy") for template in LABEL_TEMPLATES[label]]
 
 RESULTS = ROOT / "results"
@@ -133,15 +124,16 @@ def main():
     rows = list(csv.DictReader((ROOT / "data" / "texts.csv").open(encoding="utf-8")))
     pool, sealed = D.train_test_split(list(range(len(rows))), 0.25, seed=7)
     assert len(pool) == 675 and len(sealed) == 225
-    X, y, _, label_names = D.build_text_matrix(rows)
     splits = build_protocol_splits(rows, pool)
     grid_rows, curve_rows, split_rows = [], [], []
     for split in splits:
         fit, val = split["fit"], split["val"]
+        X, y, vocab, _ = D.build_text_matrix(rows, fit_indices=fit)
         Xfit, Xval = X[fit].astype(np.float64), X[val].astype(np.float64)
         yfit, yval = y[fit], y[val]
         print("running", split["split_id"], "fit", len(fit), "val", len(val), flush=True)
         split_rows.append({k: v for k, v in split.items() if k not in ("fit", "val")} | {
+            "fit_vocabulary_size": len(vocab),
             "fit_text_ids": ";".join(rows[i]["text_id"] for i in fit),
             "val_text_ids": ";".join(rows[i]["text_id"] for i in val),
             "fit_label_counts": json.dumps(split["fit_label_counts"], ensure_ascii=False),
@@ -225,6 +217,7 @@ def main():
                  "sealed_test_exact_text_also_in_pool": sum(rows[i]["text"] in sealed_train_texts for i in sealed),
                  "sealed_test_used_for_fit_or_selection": False,
                  "sealed_test_ids_sha256": hashlib.sha256(";".join(rows[i]["text_id"] for i in sealed).encode()).hexdigest()},
+        "vocabulary": "每次仅用本折拟合消息建词表，未见字符跳过",
         "protocols": {"exact_text": "同一完整原文只能进入 fit 或 val；种子 20261217–20261221",
                       "sentence_template": "8 个主题词归一为 {t} 后按 16 个冻结句式分 4 折；同一句式只在 fit 或 val"},
         "locked_combo_note": "lr=0.1,l2=0.0001 是 reports/hparam/lr/selection.json 的 lr02；网格与 configs/hparam.json 一致，只作训练池内协议对照，不重评封存测试集。",

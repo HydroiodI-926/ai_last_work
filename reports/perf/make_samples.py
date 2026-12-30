@@ -18,23 +18,11 @@ import data as D  # noqa: E402
 import recommend as RC  # noqa: E402
 
 
-def masked_similarity(rec):
-    """ItemKNN.score() 对 S_ 的 top-k 掩码副本（用于计算逐条 contribution）。"""
-    S = rec.S_.copy()
-    for j in range(S.shape[0]):
-        if rec.topk < S.shape[0]:
-            keep = np.argsort(S[j])[::-1][:rec.topk]
-            mask = np.zeros(S.shape[0], dtype=bool)
-            mask[keep] = True
-            S[j, ~mask] = 0.0
-    return S
-
-
 def build(d):
     n_u, n_i = len(d["users"]), len(d["items"])
     R = D.build_matrix(d["inter"], n_u, n_i)
     rec = RC.ItemKNN(topk=30).fit(R)
-    S2 = masked_similarity(rec)
+    S2 = rec.neighbors()
     # N03/N04 对齐 RecommendService：float64 精确累加，reason 用 N04 冻结文案
     S = R.astype(np.float64) @ S2.astype(np.float64)
     return R, rec, S, S2
@@ -42,7 +30,8 @@ def build(d):
 
 def items_for_user(d, R, rec, S, S2, user_id, k=10, content_version=0):
     i = int(user_id[1:]) - 1
-    cand = [int(j) for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
+    cand = sorted(np.flatnonzero(R[i] == 0), key=lambda j: (
+        -round(float(S[i, j]), 4), d["items"][j]["item_id"]))[:k]
     out = []
     for j in cand:
         it = d["items"][j]
@@ -86,7 +75,7 @@ def main():
 
     single = {
         "schema": "day-03-perf-single-response-sample/v1",
-        "note": "提案形状（以 Day 4 实现为准）；冻结语义来自 docs/api.md §3.3–3.6；数值为 ai_last_work-B/data 的 ItemKNN(topk=30) 实际矩阵计算，非实测时延；本轮未跑计时。",
+        "note": "固定 60 帖，近邻同分按帖子编号升序，单条查询的结果与依据。",
         "request": {"method": "GET", "path": "/api/recommend",
                     "query": {"user_id": uid, "k": 10}},
         "response": items,
@@ -104,7 +93,7 @@ def main():
                         "items": items_for_user(d, R, rec, S, S2, q["user_id"], q["k"], 0)})
     batch = {
         "schema": "day-03-perf-batch-response-sample/v1",
-        "note": "提案（Day 4 批处理入口以实现为准，不是 docs/api.md 已冻结的既有端点）；同 single 的冻结语义；数值为 ItemKNN 实际矩阵计算，非实测时延；本轮未跑计时。",
+        "note": "批量查询与单条查询使用同一近邻和排序规则。",
         "request": {"method": "POST", "path": "/api/recommend/batch",
                     "body": {"requests": requests_batch}},
         "response": {"content_version": 0, "results": results},

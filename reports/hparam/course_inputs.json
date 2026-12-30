@@ -1,0 +1,30 @@
+{
+  "git_commit": "33cd7edff40cfb61d66ecbe10ae818b473696653",
+  "sha256_lf": {
+    "scripts/gen_data.py": "3f6a8e1a0fee9ba8ef477c9dd8aaa868364f9362424a8b8f7029c89910aa10c8",
+    "docs/实验任务书.md": "2910af0982e8c686347caf27bacca1bb61768f22824018b622c1c67fc580efcc",
+    "data/users.csv": "4fcd10eefb8dc15cacf7d5476e025627ce8bd39a486a8f38d826248d6c01dd85",
+    "data/items.csv": "9621ed782d01e1c6b9997c147de29192dcfafb28aabd145d891bca7c558723c2",
+    "data/interactions.csv": "fb8ef5148673cf38b99b1c41175ea1d11d35d34d044e17fac17fe4064dc8d0c5",
+    "data/texts.csv": "e12c3388f1b6e631ca9479a31b616b6dad3a85d5ac996c2202421e75608cb584",
+    "data/social.csv": "998f0ef86fec77301c3bbb0f4697982cec56633f6fa6283a128e850192a87643",
+    "data/context.csv": "eee2f11e0178538128894830319dd27e4c487da53d31b02ea6c0eaa6d4e1fea5",
+    "reports/cluster.json": "7e5c473fb7c443e5d94e56533b270b580f8b240bc9aff3fbe52e899bdd544f00",
+    "reports/cluster.md": "a90363b9eff7fed4e4b9f666d0133227db4504ba3b2d171b2f6fe09b5e078699",
+    "reports/llm.json": "798e7dca93139a2fc53c51e365ebb50ed0cac51a3585945b49ca1704448d06f2",
+    "reports/llm.md": "524cf2b8bd82b4c33ff0c4b4fc9faee41aaea5a692fedb79f59492b2893f4589",
+    "reports/recommend.json": "c2b5755188b33748421654fc0cc7fd8ca1f505f7f29249a09b2eb8cbc04e6064",
+    "reports/recommend.md": "ea2671b353b91a8d446c941d3ce3c7bbccfcc827f687819db000752b5b0ab832",
+    "reports/supervised.json": "ae76f2e62917e5b4d914e9c5212461e545dbc07aa3e27a87f7964e6c5a97992d",
+    "reports/supervised.md": "457cdf3035db252704df52a21e278b3d1ed3ce98e2e67b9721b1c855eb5bc8b3"
+  },
+  "seed": 20260101,
+  "regenerated_csv_rows": {
+    "data/users.csv": 320,
+    "data/items.csv": 60,
+    "data/interactions.csv": 5290,
+    "data/texts.csv": 900,
+    "data/social.csv": 971,
+    "data/context.csv": 5290
+  }
+}

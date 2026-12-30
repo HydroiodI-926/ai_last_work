@@ -243,8 +243,7 @@ class ReasonBasisTest(unittest.TestCase):
     def test_u0025_matches_single_response_sample_except_reason_redaction(self):
         """N04: 与 sample 的 item_id/score/reason_basis 一致；reason 必须等于冻结的 N04 新格式。
 
-        注意：`reports/perf/single_response_sample.json` 的 reason 仍是旧文案，
-        待 APP 按 N04 重新生成 sample；本测试只比较 item_id/score/reason_basis 并独立校验 reason 文案。
+        样例由 reports/perf/make_samples.py 生成。另按首条历史来源独立核查理由。
         """
         d, R, _, _, _ = _base()
         with open(os.path.join(ROOT, "reports", "perf", "single_response_sample.json"),
@@ -460,6 +459,54 @@ class DynamicFallbackTest(unittest.TestCase):
             if "i0061" not in ids:
                 missing.append(i)
         self.assertEqual(missing, [])
+
+    def test_new_posts_preserve_base_rank_scores_and_reasons_for_all_users(self):
+        """零互动投稿只占用优先位，所有可见旧帖应与原列表等长前缀完全相同。"""
+        d, _, rec, _, _ = _base()
+        svc = self._svc()
+        requests = [{"user_id": u["user_id"], "k": 10} for u in d["users"]]
+        before = [svc.recommend(q["user_id"]) for q in requests]
+        # 单位矩阵左乘取出 ItemKNN 的原始 Top30 掩码，防止静态并列规则一同改变。
+        mask = rec.score(np.eye(len(d["items"]), dtype=np.float32))
+        np.testing.assert_array_equal(svc._ensure_s2(), mask)
+        for count in (1, 2, 11):
+            while len(svc.dynamic_items) < count:
+                svc.add_item("新帖%d" % (len(svc.dynamic_items) + 1))
+            batch = svc.recommend_batch(requests)
+            self.assertEqual(batch["content_version"], count)
+            newest = [item["item_id"] for item in svc.dynamic_items[-2:][::-1]]
+            self.assertEqual(len(batch["results"]), len(before))
+            for old, result in zip(before, batch["results"]):
+                got = result["items"]
+                self.assertEqual([x["item_id"] for x in got[:len(newest)]], newest)
+                expected = [dict(x, content_version=count) for x in old[:10 - len(newest)]]
+                self.assertEqual(got[len(newest):], expected, (count, result["user_id"]))
+
+    def test_replay_after_deletion_uses_only_active_base_columns(self):
+        """模拟 _warm 去掉已删基础列，再按原编号回放尚未删除的投稿。"""
+        d, R, _, _, _ = _base()
+        active = [j for j, item in enumerate(d["items"]) if item["item_id"] != "i0024"]
+        items = [d["items"][j] for j in active]
+        n = len(items)
+        replay = ("i0061", "i0062", "i0064", "i0065")
+        mask = RC.ItemKNN(topk=30).fit(R[:, active]).score(np.eye(n, dtype=np.float32))
+        scores = R[:, active].astype(np.float64) @ mask.astype(np.float64)
+        reqs = [{"user_id": uid} for uid in ("u0001", "u0025", "u0225", "u0320")]
+        for ce in (False, True):
+            for be in (False, True):
+                with self.subTest(cache=ce, batch=be):
+                    svc = RecommendService(items, R[:, active], cache_enabled=ce, batch_enabled=be)
+                    np.testing.assert_array_equal(svc._ensure_s2(), mask)
+                    for iid in replay:
+                        svc.add_item("回放投稿")["item_id"] = iid
+                    batch = svc.recommend_batch(reqs)
+                    np.testing.assert_array_equal(svc._ensure_s2(), np.pad(mask, (0, len(replay))))
+                    for row in batch["results"]:
+                        uid = row["user_id"]
+                        self.assertEqual([x["item_id"] for x in row["items"][:2]], ["i0065", "i0064"])
+                        self.assertEqual(svc.recommend(uid), row["items"])
+                        i = int(uid[1:]) - 1
+                        np.testing.assert_array_equal(svc._score_row(i), np.pad(scores[i], (0, len(replay))))
 
     def test_new_item_fallback_fields_and_recompute(self):
         d, R, _, S, _ = _base()

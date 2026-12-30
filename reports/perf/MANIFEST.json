@@ -1,33 +1,87 @@
 {
   "schema": "day-03-perf-manifest/v1",
   "date": "2026-12-18",
-  "updated": "2026-12-19",
-  "update_note": "N04 重生成 single/batch_response_sample.json 与 make_samples.py（mock explain 恒等 + 冻结文案 + float64 评分）；protocol.md §10 同步字节/sha。",
+  "updated": "2026-12-30",
+  "update_note": "同步近邻同分顺序，重新生成单条与批量样例。",
   "task": "3.5",
-  "note": "Day3 只写协议与输入；Day4 N04 仅重生成样例并更新 sha/大小，未运行计时。",
+  "note": "固定请求集与响应示例。当前压力测试见 results/performance.json。",
   "files": [
-    {"name": "protocol.md", "bytes": 16890, "sha256": "24c44b26dfb3c68664fbff4c597bd4af8e80ac1513bb33276662c0eadbac8fd6"},
-    {"name": "requests.json", "bytes": 41433, "sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d"},
-    {"name": "single_response_sample.json", "bytes": 42692, "sha256": "a907fc7980895a39b32b503674c3fa7bbae8b3ba57b613647a19912770449cfb"},
-    {"name": "batch_response_sample.json", "bytes": 100765, "sha256": "707e5d2a99d74c0758dc9890914ae9b04860e188cd5dc6f61baede4b0b490691"},
-    {"name": "make_requests.py", "bytes": 3812, "sha256": "f8f02fa23da3410429e213d092ecd40aabcd3071c6ccacf042456c539e2211b0"},
-    {"name": "make_samples.py", "bytes": 5528, "sha256": "9d163984068a74adee5820c6ea75b9aed293adb75468c1db9943526fd875abdf"},
-    {"name": "README.md", "bytes": 2152, "sha256": "605c91b4acd3a1757d8bfc56cf73ac1bb97a606312185aac095ce99d5c4255bc"}
+    {
+      "name": "protocol.md",
+      "bytes": 16713,
+      "sha256": "452ae9783fa792f32bcfcd89848fa0b4368c9164cf72341c39b5b882d98419dc"
+    },
+    {
+      "name": "requests.json",
+      "bytes": 41433,
+      "sha256": "3c2a16dd68dd3b93a3705c063a840a7faff6f1cc20ae04c4eb1a9c35103acc2d"
+    },
+    {
+      "name": "single_response_sample.json",
+      "bytes": 42361,
+      "sha256": "e3ab3127a63f1ff8090e50b62e8aa2b4b7646b1a74b3c3c9886d5735386cc610"
+    },
+    {
+      "name": "batch_response_sample.json",
+      "bytes": 100106,
+      "sha256": "6308d4d685ab043bbb1aa46796b3ad324a49c480461d1223c1b9fe4eec28b12c"
+    },
+    {
+      "name": "make_requests.py",
+      "bytes": 3812,
+      "sha256": "f8f02fa23da3410429e213d092ecd40aabcd3071c6ccacf042456c539e2211b0"
+    },
+    {
+      "name": "make_samples.py",
+      "bytes": 4810,
+      "sha256": "f72355ab42a22f7b4a3f11d53e9f60d5eace41f8ae766d3e464ff8e44a193060"
+    },
+    {
+      "name": "README.md",
+      "bytes": 2152,
+      "sha256": "605c91b4acd3a1757d8bfc56cf73ac1bb97a606312185aac095ce99d5c4255bc"
+    }
   ],
   "requests_checks": {
     "request_count": 240,
     "warmup_requests_per_level": 20,
     "measure_users": 40,
     "warmup_users": 10,
-    "concurrency_levels": [1, 4, 8],
+    "concurrency_levels": [
+      1,
+      4,
+      8
+    ],
     "k": 10,
     "unique_keys": 40,
     "has_duplicate_requests": true,
-    "blocks": [0, 1, 2, 3, 4, 5],
-    "block_sizes": [40, 40, 40, 40, 40, 40]
+    "blocks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "block_sizes": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
   },
   "commands": {
-    "make_requests": {"command": "python reports/perf/make_requests.py", "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B", "exit_code": 0},
-    "make_samples": {"command": "python reports/perf/make_samples.py", "cwd": "E:\\pyproject\\ai_last_work\\ai_last_work-B", "exit_code": 0}
+    "make_requests": {
+      "command": "python reports/perf/make_requests.py",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    "make_samples": {
+      "command": "python reports/perf/make_samples.py",
+      "cwd": ".",
+      "exit_code": 0
+    }
   }
 }

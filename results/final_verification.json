@@ -222,6 +222,16 @@
       "detail": ""
     },
     {
+      "name": "classification_fit_only_vocabulary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "course_corrections_and_reason_times",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "classification_9_splits",
       "ok": true,
       "detail": "9"
@@ -329,7 +339,7 @@
     {
       "name": "performance_18_slice_rows",
       "ok": true,
-      "detail": "18"
+      "detail": ""
     },
     {
       "name": "performance_semantics_identical",
@@ -362,6 +372,6 @@
       "detail": ""
     }
   ],
-  "passed": 72,
-  "total": 72
+  "passed": 74,
+  "total": 74
 }

@@ -196,10 +196,10 @@ def main(argv=None):
     # original = original SocialMF (F07 bug sign), same as baselines['socialmf']
     S_orig = S_by_name["socialmf"]
     t0 = time.perf_counter()
-    S_fix = RC.SocialMF(k=16, epochs=40, alpha=0.6, seed=42).fit(Rtr, W).score(Rtr)
+    S_fix = RC.SocialMF(k=16, epochs=40, alpha=0.6, seed=42, objective="positive").fit(Rtr, W).score(Rtr)
     sec_fix = round(time.perf_counter() - t0, 2)
     t0 = time.perf_counter()
-    S_alpha0 = RC.SocialMF(k=16, epochs=40, alpha=0.0, seed=42).fit(Rtr, W).score(Rtr)
+    S_alpha0 = RC.SocialMF(k=16, epochs=40, alpha=0.0, seed=42, objective="positive").fit(Rtr, W).score(Rtr)
     sec_alpha0 = round(time.perf_counter() - t0, 2)
 
     # cold-start improvements built on fix_social (only cold rows replaced; candidate predicate unchanged)

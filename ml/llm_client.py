@@ -1,7 +1,7 @@
 """国内开源大模型统一调用层(OpenAI 兼容协议, 仅用标准库)。
 
 支持后端:
-  mock       离线规则实现, 无网络也能跑通全流程(默认)
+  mock       课程版使用离线规则与规范化。扩展分类器仅由对照实验显式启用。
   dashscope  通义千问 Qwen 系列(阿里云百炼, OpenAI 兼容模式)
   deepseek   DeepSeek 系列(深度求索, 开源权重 + 官方 API)
   zhipu      智谱 GLM 系列(GLM-4 / GLM-4-9B 开源权重)
@@ -9,7 +9,7 @@
   local      本地 vLLM / Ollama 部署的开源模型(Qwen2.5-7B-Instruct 等)
 
 环境变量:
-  LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=Qwen2.5-7B-Instruct
+  LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8001/v1 LLM_MODEL=Qwen2.5-7B-Instruct
   LLM_API_KEY=sk-xxx
   讯飞星辰: LLM_BACKEND=spark LLM_API_KEY=ak-xxx LLM_THINKING=0
 """
@@ -23,20 +23,17 @@ PROFILES = {
     # C04：mock 是离线规则后端，不是在线大模型。必须给出可识别的名字，
     # 否则 stats 会把「mock + PROFILES['local'] 回退」显示成 Qwen2.5-7B-Instruct，
     # 让人误以为真的调用了在线模型（交接文档 §5 C04）。
-    "mock": ("", "mock-rules(离线规则, 非真实大模型)"),
+    "mock": ("", "mock-rules（课程版离线规则，非大模型）"),
     "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen2.5-7b-instruct"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-9b-chat"),
     "spark": ("https://maas-api.cn-huabei-1.xf-yun.com/v2", "spark-x2.6-4b"),
-    "local": ("http://127.0.0.1:8000/v1", "Qwen2.5-7B-Instruct"),
+    "local": ("http://127.0.0.1:8001/v1", "Qwen2.5-7B-Instruct"),
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5:7b"),
-    "mock": ("", "mock-rules（离线规则，非大模型）"),
 }
 
 # 推理型后端的响应可能需要数十秒；避免30秒默认超时造成不必要重试。
 DEFAULT_TIMEOUTS = {"spark": 120.0}
-
-EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
 
 # ---------------------------------------------------------------------------
 # F08 修复：audit-result v1（docs/api.md §3.1–3.2）与有界重试/离线降级。
@@ -47,12 +44,55 @@ AUDIT_ERROR_CODES = (
     "invalid_json", "missing_field", "invalid_label", "confidence_out_of_range",
     "invalid_evidence", "empty_response", "transport_error",
 )
-# 与 _mock 的标签规则一致；证据必须覆盖该标签的触发词（F08）。
-_TRIGGER_RE = {
-    "ad": re.compile(r"微信|代写|刷单|返利|代理"),
-    "abuse": re.compile(r"脑子|笑死|滚|丢人|配"),
-    "privacy": re.compile(r"身份证|手机号|住址|钥匙"),
+
+
+# 证据只取原文中的连续片段。把相关的两类信号限制在同一句内，
+# 例如“考试答案”与“出售”同时出现，避免拦截普通的答案讨论。
+def _together(left, right, distance=18):
+    a, b = "(?:" + left + ")", "(?:" + right + ")"
+    gap = r"[^。！？!?\n]{0,%d}?" % distance
+    return a + gap + b + "|" + b + gap + a
+
+
+_PERSONAL = r"身份证(?:号码?)?|手机号|电话(?:号码?)?|家庭住址|住址|家庭地址|寝室号|宿舍号|微信号|病历|诊断书|就诊单"
+_DISCLOSE = r"曝光|公开(?!课)|转发|公布|晒出|泄露|放出|发一下|发我|发给我|我把|把他|把她|发群|发到|发你|贴出|放这|放群|查到|偷看|偷拍"
+_ROOM = r"(?:(?:宿舍|寝室|公寓)[ \t]*)?(?:\d+|[A-Za-z])[ \t]*(?:栋|幢|座|号楼|舍)[ \t]*\d{3,4}"
+_EXAM = r"答案|解答|(?:试卷|原题|题库|考题|试题|考试|作业)(?:答案)?|网课|论文|实验报告|课设|毕设|答题|代课|代签到"
+_TRADE = r"出售|兜售|售卖|卖给|打包卖|低价|有偿|购买|付费|收费|报价|接单|包过|[一二三四五六七八九十百两\d]+[ \t]*[元块]"
+_NUMBER = re.compile(r"(?<!\d)(?:1[3-9]\d[\dxX*]{4}\d{4}|\d{2}[\d*]{15}[\dxX*])(?!\d)")
+
+_PHRASES = {
+    "privacy": re.compile(
+        _together(_ROOM, r"钥匙|门禁|密码|随便进|没人|独居|一个人|出门|回寝")
+        + "|" + _together(_PERSONAL, _DISCLOSE, 14)
+        + r"|(?:门锁密码|门禁(?:密)?码|取件码|验证码|密码|身份证号|手机号|住址|地址)"
+          r"[ \t]*(?:[:：是为][ \t]*)?[\d*Xx]{4,}"
+    ),
+    "ad": re.compile(
+        r"代写|代考|代刷|代做(?:作业|论文|报告|实验|课设|毕设)|刷单|返利|招[募收]?(?:校园)?代理"
+        r"|(?:添加|加|联系)(?:我的|我)?(?:微信|微号|[vV][xX])"
+        + "|" + _together(_EXAM, _TRADE)
+        + "|" + _together(r"报名|招生|课程|代做|下单|包过|兼职|赚钱|低价|半价|优惠|折扣|推广|代办",
+                           r"扫码|加群|私聊|私信|联系我|咨询|立减|接单|下单|加我")
+        + "|" + _together(r"替你写|帮写|代做|代课|代签到|代练|包写", r"收[费一二三四五六七八九十百两\d]|每[篇门次]|接单")
+    ),
+    "abuse": re.compile(
+        r"(?:你们|你|他|她|楼上|这人|这种人)[^。！？!?\n]{0,10}?"
+        r"(?:脑子有|没脑子|脑残|有病|废物|垃圾|蠢|傻[子瓜逼]|白痴|智障|笨蛋|丢人|这点脑子|不要脸|饭桶|只配|不配)"
+        r"|没上过学|脑子有问题|脑子进水|没长脑子|滚出去|滚开|滚远点|闭嘴|蠢货|废物|白痴|脑残|草包|废柴"
+        r"|(?:你|就这|他|她|居然|竟然)也配|也配(?:当|做|问|说)|(?:你们|你|给我)滚"
+    ),
 }
+
+# 外部模型可返回更短的证据，但必须与所报类别相关。
+_SHORT_EVIDENCE = {
+    "privacy": re.compile(_PERSONAL + r"|门禁|钥匙|隐私|取件码|验证码"),
+    "ad": re.compile(r"微信|答案|广告|兼职|包过|代理|加群|扫码|接单|推广|代课|代签到"),
+    "abuse": re.compile(r"没脑子|丢人|蠢|傻瓜|笨蛋|智障|辱骂|垃圾|有病"),
+}
+_CAUTION = re.compile(r"(?:请勿|切勿|不要|禁止|拒绝|警惕|谨防|勿信|防范|严禁|别再|别把|不许|小心|别信|打击)[^，,。！？!?\n]{0,14}$")
+_REDACT = re.compile(r"(?:遮住|遮挡|隐去|打码|删掉|删除|抹去|涂掉|保护)[^，,。！？!?\n]{0,8}$")
+_REPORT = re.compile(r"^[^。！？!?\n]{0,22}(?:举报|清理|删掉|刷屏|别信|别转账|别上当|是骗局|是骗子)")
 
 
 class LLMTransportError(Exception):
@@ -79,38 +119,65 @@ def _evidence_span(text, evidence):
 
 
 def _covers_trigger(label, evidence):
-    """非 normal 的证据要覆盖该标签的触发依据（触发词或 EVIDENCE_PAT 词）。"""
+    """校验证据与类别的关系。通用话题词本身不能证明发生了辱骂。"""
     if label == "normal":
         return True
-    pat = _TRIGGER_RE.get(label)
-    if pat is not None and pat.search(evidence):
+    if label == "privacy" and _NUMBER.search(evidence):
         return True
-    return bool(EVIDENCE_PAT.search(evidence))
+    return label in _PHRASES and bool(
+        _PHRASES[label].search(evidence) or _SHORT_EVIDENCE[label].search(evidence)
+    )
+
+
+def _evidence_match(text, label):
+    """提醒和举报不等于发布风险信息。直接贴出号码时仍提示隐私风险。"""
+    if label not in _PHRASES:
+        return None
+    if label == "privacy":
+        number = _NUMBER.search(text)
+        if number:
+            return number
+    for match in _PHRASES[label].finditer(text):
+        before = text[max(0, match.start() - 16):match.start()]
+        if _CAUTION.search(before):
+            continue
+        if label == "privacy":
+            pos = re.search(_PERSONAL, match.group())
+            if pos and _REDACT.search(before + match.group()[:pos.start()]):
+                continue
+        if label == "ad" and _REPORT.match(text[match.end():match.end() + 28]):
+            continue
+        return match
+    return None
 
 
 def extract_evidence(text, label):
-    """从原文中抽取出覆盖触发依据的证据片段（F08 修复）。
-
-    返回的片段一定出现在原文中（text 的连续子串），并尽量覆盖命中词；
-    不再无条件返回 text[:12]。normal 返回 ""。
-    """
-    if label == "normal":
-        return ""
-    trigger = _TRIGGER_RE.get(label)
-    if trigger is not None:
-        for m in EVIDENCE_PAT.finditer(text):
-            if trigger.search(m.group(0)):
-                return m.group(0)
-        m = trigger.search(text)
-        if m:
-            return m.group(0)
-    m = EVIDENCE_PAT.search(text)
-    if m:
-        return m.group(0)
-    return text
+    """返回可在原文中定位的连续证据。"""
+    match = _evidence_match(text, label)
+    return match.group() if match else ""
 
 
-def _validate_candidate(text, obj):
+def offline_decision(text, *, with_start=False):
+    """保留真正通过语境检查的位置，避免重复短语定位到提醒文字上。"""
+    for label in _PHRASES:
+        match = _evidence_match(text, label)
+        if match:
+            result = (label, match.group())
+            return (*result, match.start()) if with_start else result
+    return ("normal", "", None) if with_start else ("normal", "")
+
+
+def generalized_decision(text, *, with_start=False, extended=False):
+    """课程路径只做语境和规范化。额外训练的权重由扩展实验显式选择。"""
+    if __package__:
+        from .audit_generalization import classify_span
+    else:
+        from audit_generalization import classify_span
+    result = classify_span(text, offline_decision, use_lr=extended)
+    return result if with_start else result[:3]
+
+
+def _validate_candidate(text, obj, *, allow_local=False, extended=False):
     """校验一条 LLM 审核 JSON 候选。
 
     合法返回 (None, (label, confidence, evidence, evidence_span))；
@@ -140,9 +207,19 @@ def _validate_candidate(text, obj):
         start = text.find(evidence)
         if start < 0:
             return "invalid_evidence", None
-        if label != "normal" and not _covers_trigger(label, evidence):
-            return "invalid_evidence", None
         span = [start, start + len(evidence)]
+        if label != "normal" and (not _covers_trigger(label, evidence)
+                                  or obj.get("evidence_span", span) != span):
+            # 归一化证据可能含间隔符，也可能对应原文中较晚的一次匹配。
+            # 仅本地判定能据同一算法复算标签、证据和实际起点。
+            if not allow_local:
+                return "invalid_evidence", None
+            local_label, fragment, _, position = generalized_decision(text, with_start=True, extended=extended)
+            if (local_label, fragment) != (label, evidence) or position is None:
+                return "invalid_evidence", None
+            span = [position, position + len(evidence)]
+            if text[slice(*span)] != evidence:
+                return "invalid_evidence", None
     if "evidence_span" in obj and obj.get("evidence_span") != span:
         return "invalid_evidence", None
     return None, (label, confidence, evidence, span)
@@ -170,11 +247,17 @@ def _parse_json_reply(raw):
 
 
 class LLMClient:
-    def __init__(self, backend=None, base_url=None, model=None, api_key=None):
+    def __init__(self, backend=None, base_url=None, model=None, api_key=None, *, context_only=False, extended=False):
+        if context_only and extended:
+            raise ValueError("不能同时选择规则基线和扩展分类器")
+        self.extended = extended
+        self.context_only = context_only  # 复现旧版 B，不影响外部接口。
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
         default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"])
         self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
         self.model = model or os.getenv("LLM_MODEL") or default_model
+        if self.backend == "mock":
+            self.model = "mock-rules+LR（扩展实验，非大模型）" if extended else default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
         self.thinking = (os.getenv("LLM_THINKING") or "").strip().lower()
@@ -183,10 +266,6 @@ class LLMClient:
             self.timeout = float(os.getenv("LLM_TIMEOUT", str(default_timeout)))
         except ValueError:
             self.timeout = default_timeout
-
-    @property
-    def is_mock(self):
-        return self.backend == "mock"
 
     @property
     def is_mock(self):
@@ -205,8 +284,11 @@ class LLMClient:
         try:
             data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key,
                               timeout=self.timeout)
-            return data["choices"][0]["message"]["content"]
-        except (urllib.error.URLError, TimeoutError, OSError, KeyError, ValueError) as exc:
+            content = data["choices"][0]["message"]["content"]
+            if not isinstance(content, str):
+                raise ValueError("模型未返回文本")
+            return content
+        except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
             # F08 修复：不再静默回退 _mock；让 moderate 能计次、重试并按契约降级。
             raise LLMTransportError(str(exc)) from exc
 
@@ -221,11 +303,14 @@ class LLMClient:
             # 的真实依据（D5-V1，fallback reason 里嵌了含 `依据: ` 的标题）。
             # 结论：explain() 直接把入参 reason 交给这里，不再猜模板。
             return text.strip()
-        label = "ad" if re.search(r"微信|代写|刷单|返利|代理", text) else \
-                "abuse" if re.search(r"脑子|笑死|滚|丢人|配", text) else \
-                "privacy" if re.search(r"身份证|手机号|住址|钥匙", text) else "normal"
-        return json.dumps({"label": label, "confidence": 0.62,
-                           "evidence": extract_evidence(text, label)})
+        if self.context_only:
+            label, evidence = offline_decision(text)
+            start = text.find(evidence) if evidence else None
+        else:
+            label, evidence, _, start = generalized_decision(text, with_start=True, extended=self.extended)
+        span = [start, start + len(evidence)] if start is not None else None
+        return json.dumps({"label": label, "confidence": 0.62, "evidence": evidence,
+                           "evidence_span": span})
 
     # ---------- 业务方法 ----------
     def moderate(self, text):
@@ -255,7 +340,8 @@ class LLMClient:
             except (ValueError, json.JSONDecodeError):
                 last_error = "invalid_json"
                 continue
-            code, parsed = _validate_candidate(text, obj)
+            code, parsed = _validate_candidate(text, obj, allow_local=self.is_mock and not self.context_only,
+                                               extended=self.extended)
             if code is not None:
                 last_error = code
                 continue
@@ -274,8 +360,9 @@ class LLMClient:
         try:
             obj = json.loads(self._mock(messages))
         except Exception:
-            obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        code, parsed = _validate_candidate(text, obj)
+            label, evidence = offline_decision(text)
+            obj = {"label": label, "confidence": 0.0, "evidence": evidence}
+        code, parsed = _validate_candidate(text, obj, allow_local=not self.context_only, extended=self.extended)
         if code is not None:
             label, confidence, evidence, span = "normal", 0.0, "", None
         else:

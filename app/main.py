@@ -1,5 +1,4 @@
 """校园社群应用。单进程启动 python app/main.py，浏览 http://127.0.0.1:8000。"""
-import csv
 import json
 import os
 import sys
@@ -11,6 +10,7 @@ from typing import Literal, Optional
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "ml"))
@@ -87,11 +87,48 @@ app = FastAPI(title="Campus Rec & Moderation", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 
 
+class PublishSizeLimit:
+    # 5 MB 图片经 Base64 编码后约 6.7 MB，另留出 JSON 和正文的空间。
+    limit = 7 * 1024 * 1024
+    detail = "投稿过大，请求最大 7 MB，图片最大 5 MB。"
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] != "/api/publish":
+            return await self.app(scope, receive, send)
+
+        lengths = Headers(scope=scope).getlist("content-length")
+        if lengths:
+            value = lengths[0]
+            if len(lengths) != 1 or not value.isascii() or not value.isdecimal():
+                error = JSONResponse({"detail": "投稿请求的 Content-Length 格式无效。"}, status_code=400)
+                return await error(scope, receive, send)
+            # 不直接转换任意长度的十进制串。
+            value = value.lstrip("0") or "0"
+            if len(value) > len(str(self.limit)) or int(value) > self.limit:
+                return await JSONResponse({"detail": self.detail}, status_code=413)(scope, receive, send)
+
+        # 即使没有声明长度，也在 FastAPI 拼接和解析 JSON 前逐块计数。
+        received = 0
+
+        async def limited_receive():
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > self.limit:
+                raise HTTPException(413, self.detail)
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+
+app.add_middleware(PublishSizeLimit)
+
+
 @app.middleware("http")
 async def private_api(request: Request, call_next):
-    # 5 MB 图片经 Base64 编码后约 6.7 MB，先拦住明显超限的 JSON 请求。
-    if request.url.path == "/api/publish" and int(request.headers.get("content-length", "0")) > 7 * 1024 * 1024:
-        return JSONResponse({"detail": "投稿过大，图片最大 5 MB。"}, status_code=413)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -462,38 +499,6 @@ def audit(limit: int = Query(20, ge=1, le=100), before: Optional[int] = None,
     return ENGINE["store"].history(author=author_id, label=label, status=status,
                                    published=published, before=before, limit=limit,
                                    source=source, item_id=item_id)
-
-
-def _blind_index(filename):
-    # 固定读取一致性报告采用的两份标注，按 text_id 匹配，不依赖行序。
-    path = os.path.join(BASE, "reports", "label_agreement", filename)
-    try:
-        with open(path, encoding="utf-8-sig", newline="") as f:
-            return {r["text_id"]: r for r in csv.DictReader(f)}
-    except (OSError, KeyError, ValueError):
-        return {}
-
-
-@app.get("/api/admin/corpus")
-def audit_corpus(user=Depends(require_admin)):
-    """D2 群消息实验。与公开帖子分开，不分配作者、不写入审核记录。"""
-    samples = _blind_index("blind_input.csv")
-    a, b = (_blind_index(f"blind_template_{key}.csv") for key in ("A", "B"))
-    reviewer = llm_client.LLMClient(backend="mock")
-    rows = []
-    for row in DATA["texts"]:
-        key = row["text_id"]
-        sampled = samples.get(key, {}).get("text") == row["text"]
-        result = reviewer.moderate(row["text"])
-        rows.append({
-            "text_id": key, "text": row["text"], "label": row["label"],
-            "label_source": row["label_source"], "sampled": sampled,
-            "annotator_a": a.get(key, {}).get("label") if sampled else None,
-            "annotator_b": b.get(key, {}).get("label") if sampled else None,
-            "prediction": result["label"], "evidence": result["evidence"],
-            "evidence_span": result["evidence_span"], "status": result["status"],
-        })
-    return rows
 
 
 @app.get("/api/admin/stats")

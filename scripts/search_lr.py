@@ -81,12 +81,8 @@ def main(argv=None):
 
     d = D.load_all(args.data)
     texts = d["texts"]
-    X, y, vocab, labels = D.build_text_matrix(texts)
-    X = np.asarray(X, dtype=np.float64)
-    y = np.asarray(y)
-
     # 冻结分类划分：900 -> 675 train pool / 225 sealed test（只用一次）
-    tr_pool, te_idx = D.train_test_split(list(range(len(y))), lc["test_ratio"], seed=split_seed)
+    tr_pool, te_idx = D.train_test_split(list(range(len(texts))), lc["test_ratio"], seed=split_seed)
     # 训练池内再切验证：675 -> 540 fit / 135 val
     sub_fit, sub_val = D.train_test_split(list(range(len(tr_pool))), lc["validation_ratio"],
                                            seed=val_seed)
@@ -97,6 +93,8 @@ def main(argv=None):
     os.makedirs(os.path.join(out, "lr"), exist_ok=True)
     os.makedirs(os.path.join(out, "curves", "lr"), exist_ok=True)
 
+    X, y, vocab, labels = D.build_text_matrix(texts, fit_indices=fit_idx)
+    X = X.astype(np.float64)
     Xf, yf = X[fit_idx], y[fit_idx]
     Xv, yv = X[val_idx], y[val_idx]
 
@@ -159,6 +157,8 @@ def main(argv=None):
 
     # ---- 封存测试集：选参完成后评估恰好 1 次 ----
     final = SV.LogisticRegression(lr=float(best["lr"]), epochs=epochs, l2=float(best["l2"]))
+    X, y, vocab, labels = D.build_text_matrix(texts, fit_indices=tr_pool)
+    X = X.astype(np.float64)
     final.fit(X[tr_pool], y[tr_pool])          # 用 675 train pool 重拟合（选参已结束）
     te_acc, te_f1 = _metrics(y[te_idx], final.predict(X[te_idx]))
     te_loss = float(final.loss(X[te_idx], y[te_idx]))

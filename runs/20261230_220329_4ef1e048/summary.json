@@ -1,0 +1,134 @@
+{
+  "repo": ".",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "stages": {
+    "models": {
+      "exit_code": 0,
+      "commands": [
+        {
+          "script": "scripts/experiment_classification.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_classification.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\models-01.log"
+        },
+        {
+          "script": "scripts/experiment_evidence.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_evidence.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\models-02.log"
+        }
+      ],
+      "different_outputs": []
+    },
+    "recommend": {
+      "exit_code": 0,
+      "commands": [
+        {
+          "script": "scripts/experiment_recommendation.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_recommendation.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\recommend-01.log"
+        }
+      ],
+      "different_outputs": []
+    },
+    "evidence": {
+      "exit_code": 0,
+      "commands": [
+        {
+          "script": "reports/day-06/verify_c01_c04.py",
+          "command": [
+            "python",
+            "-B",
+            "reports/day-06/verify_c01_c04.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\evidence-01.log"
+        },
+        {
+          "script": "reports/day-06/http_smoke.py",
+          "command": [
+            "python",
+            "-B",
+            "reports/day-06/http_smoke.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\evidence-02.log"
+        }
+      ],
+      "different_outputs": []
+    },
+    "replay": {
+      "exit_code": 0,
+      "commands": [
+        {
+          "script": "scripts/experiment_classification.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_classification.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\replay-01.log"
+        },
+        {
+          "script": "scripts/experiment_evidence.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_evidence.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\replay-02.log"
+        },
+        {
+          "script": "scripts/experiment_recommendation.py",
+          "command": [
+            "python",
+            "-B",
+            "scripts/experiment_recommendation.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\replay-03.log"
+        },
+        {
+          "script": "reports/day-06/verify_c01_c04.py",
+          "command": [
+            "python",
+            "-B",
+            "reports/day-06/verify_c01_c04.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\replay-04.log"
+        },
+        {
+          "script": "reports/day-06/http_smoke.py",
+          "command": [
+            "python",
+            "-B",
+            "reports/day-06/http_smoke.py"
+          ],
+          "exit_code": 0,
+          "log": "runs\\20261230_220329_4ef1e048\\replay-05.log"
+        }
+      ],
+      "different_outputs": []
+    }
+  },
+  "different_outputs": [],
+  "status": "PASS"
+}

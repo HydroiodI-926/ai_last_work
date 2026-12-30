@@ -1,34 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Day 3 / 3.4 审核复测（原版 vs Day 2 审核实现，固定 200 条样本）。
+"""表 18 历史审核复跑。使用完整 Git 历史和原始语料前 200 条。
 
-用法（cwd = ai_last_work-B）:
-    python scripts/eval_audit.py --data data \
-        --sample ../reports/day-01/d2-audit-sample-ids.json --out reports/llm/day-03
-
-输入：data/texts.csv（金标 label）、reports/day-01/d2-audit-sample-ids.json 的 200 个 text_id（按其顺序）。
-分别调用：
-  - 原版 campus_llm_app/ml/llm_client.py（只读 importlib 载入）
-  - Day 2 实现 ai_last_work-B/ml/llm_client.py（LLM_BACKEND=mock）
-输出：<out>/per_sample.json、per_sample.csv、summary.json、summary.md、run-metadata.json。
+python -B scripts/eval_audit.py --check  复跑原版、证据修正版，与逐条归档比较
+python -B scripts/eval_audit.py          改写独立输出 replay/audit-evidence
 """
 import argparse
 import csv
 import hashlib
-import importlib.util
+from pathlib import Path
 import json
 import os
 import re
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.dirname(HERE)              # ai_last_work-B
-WORKSPACE = os.path.dirname(PROJECT)          # ai_last_work
-DEFAULT_SAMPLE = os.path.join(WORKSPACE, "reports", "day-01", "d2-audit-sample-ids.json")
-DEFAULT_ORIGINAL = os.path.join(WORKSPACE, "campus_llm_app", "ml", "llm_client.py")
-NEW_LLM = os.path.join(PROJECT, "ml", "llm_client.py")
+if __package__:
+    from .audit_history import load_client
+else:
+    from audit_history import load_client
 
+PROJECT = str(Path(__file__).resolve().parents[1])
+ARCHIVE = Path(PROJECT) / "reports/llm/day-03"
 LABEL_ORDER = ["normal", "ad", "abuse", "privacy"]
 # 严格触发词：与 Day 2 llm_client._TRIGGER_RE / _mock 的标签规则一致
 TRIGGER_REGEX = {
@@ -46,14 +39,6 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def load_module(path, name):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def ratio(num, den):
@@ -184,32 +169,33 @@ def evidence_metrics(rows, pre):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default="data")
-    ap.add_argument("--sample", default=DEFAULT_SAMPLE)
-    ap.add_argument("--out", default="reports/llm/day-03")
-    ap.add_argument("--original", default=DEFAULT_ORIGINAL)
+    ap.add_argument("--sample", help="可选，提供带有 text_ids 和 ids_sha256 的编号清单")
+    ap.add_argument("--out", default="replay/audit-evidence")
+    ap.add_argument("--original", help="可选，显式提供原包的审核代码")
+    ap.add_argument("--repaired", help="可选，显式提供 c08a9c5 的审核代码")
+    ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     os.environ["LLM_BACKEND"] = "mock"
     t0 = time.time()
-
-    sample_path = os.path.abspath(a.sample)
     out_dir = os.path.abspath(a.out)
-    data_dir = os.path.abspath(a.data)
-    texts_path = os.path.join(data_dir, "texts.csv")
-    original_path = os.path.abspath(a.original)
-    new_path = os.path.abspath(NEW_LLM)
-
-    with open(sample_path, encoding="utf-8") as f:
-        sample = json.load(f)
-    ids = sample["text_ids"]
-    ids_sha_calc = hashlib.sha256(
-        json.dumps(ids, separators=(",", ":")).encode("utf-8")).hexdigest()
-    ids_sha_expected = sample.get("ids_sha256")
+    if Path(out_dir).resolve().is_relative_to(ARCHIVE.resolve()):
+        ap.error("历史记录保留在 reports/llm/day-03，请改用独立目录")
+    texts_path = os.path.abspath(os.path.join(a.data, "texts.csv"))
     with open(texts_path, encoding="utf-8", newline="") as f:
         all_rows = list(csv.DictReader(f))
     by_id = {r["text_id"]: r for r in all_rows}
     first200 = [r["text_id"] for r in all_rows[:200]]
+    meta_path = ARCHIVE / "run-metadata.json"
+    ids_sha_expected = json.loads(meta_path.read_text("utf8"))["sample_validation"]["ids_sha256_expected"]
+    ids = first200
+    if a.sample:
+        sample = json.loads(Path(a.sample).read_text("utf8"))
+        if sample["ids_sha256"] != ids_sha_expected:
+            ap.error("编号清单摘要与历史实验不同")
+        ids = sample["text_ids"]
+    ids_sha_calc = hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode("utf-8")).hexdigest()
     checks = {
         "n": len(ids), "unique": len(set(ids)),
         "ids_sha256_calc": ids_sha_calc, "ids_sha256_expected": ids_sha_expected,
@@ -224,8 +210,8 @@ def main():
         print(json.dumps(checks, ensure_ascii=False), file=sys.stderr)
         raise SystemExit("sample validation failed")
 
-    orig_mod = load_module(original_path, "day03_orig_llm_client")
-    new_mod = load_module(new_path, "day03_new_llm_client")
+    orig_mod, original_path, orig_sha = load_client("original", a.original)
+    new_mod, new_path, new_sha = load_client("evidence", a.repaired)
     orig_cli = orig_mod.LLMClient(backend="mock")
     new_cli = new_mod.LLMClient(backend="mock")
 
@@ -236,7 +222,18 @@ def main():
         rn = new_cli.moderate(row["text"])
         per.append(per_row_record(row, ro, rn))
 
-    # ---- summary（所有数字可由 per_sample 复算）---------------------------
+    if a.check:
+        expected = json.loads((ARCHIVE / "per_sample.json").read_text("utf8"))
+        if per != expected:
+            mismatch = [x["text_id"] for x, y in zip(per, expected) if x != y]
+            raise SystemExit(f"表 18 与历史明细不符，前五条差异 {mismatch[:5]}，行数 {len(per)}/{len(expected)}")
+        for name in ("orig", "day2"):
+            score = evidence_metrics(per, name)
+            covered = score["trigger_related_strict"]["numerator"]
+            print(f"{name} {covered}/{score['nonnormal_count']}")
+        print("OK 表 18，200 条记录的全部字段一致")
+        return
+
     om = classify_metrics(per, "orig")
     nm = classify_metrics(per, "day2")
     oe = evidence_metrics(per, "orig")
@@ -264,11 +261,11 @@ def main():
             "evidence_class": "valid_substring | empty_pred_normal | empty_pred_nonnormal | not_substring | span_mismatch | invalid_type（逐条 per_sample 的 *_evidence_class 列）",
             "degraded": "Day2: status == degraded 的样本数 /200；原版无 status 字段 -> N/A",
         },
-        "original": {"impl": "original", "source": original_path, "source_sha256": sha256_file(original_path),
+        "original": {"impl": "original", "source": original_path, "source_sha256": orig_sha,
                      "classification": om, "evidence": oe,
                      "degradation": {"status_field_present": False, "degraded": None,
                                      "note": "原版 moderate 只返回 label/confidence/evidence，无 status/attempts/error/evidence_span 字段；降级不可判（NA），不是 0"}},
-        "day2": {"impl": "day2", "source": new_path, "source_sha256": sha256_file(new_path),
+        "day2": {"impl": "day2", "source": new_path, "source_sha256": new_sha,
                  "classification": nm, "evidence": ne,
                  "degradation": {"status_field_present": True,
                                  "status_counts": status_counts,
@@ -383,17 +380,17 @@ def main():
     meta = {
         "schema": "day-03-audit-eval-run-metadata/v1",
         "task": "3.4", "date": "2026-12-18",
-        "command": "python scripts/eval_audit.py --data data --sample ../reports/day-01/d2-audit-sample-ids.json --out reports/llm/day-03",
+        "command": ["python", "scripts/eval_audit.py", *sys.argv[1:]],
         "cwd": PROJECT, "python": sys.executable, "python_version": sys.version.split()[0],
-        "numpy_version": __import__("numpy").__version__ if True else None,
+        "numpy_version": __import__("numpy").__version__,
         "LLM_BACKEND": os.environ.get("LLM_BACKEND"),
         "inputs": {
             "texts_csv": {"path": texts_path, "sha256": sha256_file(texts_path)},
-            "sample_ids": {"path": sample_path, "sha256": sha256_file(sample_path),
+            "sample_ids": {"path": a.sample or "texts.csv first 200", "sha256": sha256_file(a.sample) if a.sample else None,
                            "ids_sha256": ids_sha_calc, "ids_sha256_expected": ids_sha_expected,
                            "ids_sha256_match": checks["ids_sha256_match"]},
-            "original_llm_client": {"path": original_path, "sha256": sha256_file(original_path)},
-            "day2_llm_client": {"path": new_path, "sha256": sha256_file(new_path)},
+            "original_llm_client": {"path": original_path, "sha256": orig_sha},
+            "day2_llm_client": {"path": new_path, "sha256": new_sha},
         },
         "outputs": ["per_sample.json", "per_sample.csv", "summary.json", "summary.md"],
         "sample_validation": checks,

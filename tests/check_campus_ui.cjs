@@ -219,11 +219,36 @@ async function verifyPostWorkflow(p,a) {
   await p.waitForSelector('body[data-view=feed] #list .story');
   assert.deepEqual(await ids(),rec.map(item => item.item_id));
   await p.click('[data-topic="社团活动"]');
-  assert.equal((await ids()).length,12);
-  await p.click('#onlyRecommended');
+  const catalog = await ids();
+  assert.equal(catalog.length,12);
+  assert.ok(await p.isVisible('#limit'));
+  const withProof = () => p.locator('#list [data-why]').evaluateAll(rows => rows.map(r => r.dataset.why));
   const filtered = rec.filter(item => item.category === '社团活动').map(item => item.item_id);
   assert.ok(filtered.length && filtered.length < 12);
+  assert.deepEqual(await withProof(), catalog.filter(id => filtered.includes(id)));
+  await p.click(`.story[data-id="${filtered[0]}"] .headline`);
+  assert.match(await p.innerText('#why'), /为什么推荐/);
+  await p.click('#detail [data-all]');
+  assert.match(await p.innerText('#detail .rankMethod'), /ItemKNN/);
+  await p.click('#close');
+  await p.click('#onlyRecommended');
   assert.deepEqual(await ids(),filtered);
+  for (const k of ['5','20','10']) {
+    const [changed] = await Promise.all([
+      p.waitForResponse(r => r.url().endsWith('/api/recommend?k=' + k)),
+      p.selectOption('#limit',k),
+    ]);
+    const selected = (await changed.json()).filter(item => item.category === '社团活动').map(item => item.item_id);
+    await p.waitForSelector('#list:not([aria-busy])');
+    assert.equal(await p.getAttribute('#onlyRecommended','aria-pressed'),'true');
+    assert.deepEqual(await ids(),selected);
+    await p.click('#onlyRecommended');
+    assert.deepEqual(await ids(),catalog);
+    assert.deepEqual(await withProof(),catalog.filter(id => selected.includes(id)));
+    await p.click('#onlyRecommended');
+  }
+  await measure(p,'filtered-recommendations');
+  await p.setViewportSize({width:1366,height:768});
   await p.click('#list .story .headline');
   await p.click('#detail [data-all]');
   assert.match(await p.innerText('#detail .rankMethod'), /ItemKNN/);
@@ -278,6 +303,8 @@ async function verifyPostWorkflow(p,a) {
   await p.click('#close');
   await p.fill('#query','新手欢迎参加晨跑');
   assert.equal((await ids()).length,1);
+  assert.deepEqual(await withProof(),['i0062']);
+  assert.ok(await p.isVisible('#limit'));
   await p.click('#onlyRecommended');
   assert.equal((await ids()).length,1);
   await a.click('#clearFilters');
@@ -285,28 +312,24 @@ async function verifyPostWorkflow(p,a) {
   assert.match(await a.locator('#logs .receipt').first().innerText(),/周末慢跑/);
 }
 
-async function verifyCorpusAndDelete(p, a) {
-  await a.setViewportSize({width:1366,height:800});
-  await a.click('#corpusMode');
-  await a.waitForSelector('.corpusRow');
-  assert.deepEqual(await a.locator('#corpusSummary strong').allTextContents(),['900','500','422','180']);
-  await measure(a,'corpus');
-  await a.setViewportSize({width:375,height:812});
-  await a.selectOption('#sample','blind');
-  await a.selectOption('#comparison','disagree');
-  assert.equal(await a.locator('.corpusRow').count(),2);
-  await a.click('#resetCorpus');
-  for (const [filter, n] of [['miss',104],['extra',26],['cross',50]]) {
-    await a.selectOption('#comparison',filter);
-    assert.ok((await a.innerText('#matches')).startsWith('找到 '+n+' 条'));
+async function verifyPostReviewAndDelete(p, a) {
+  for (const page of [p, a]) {
+    assert.equal(await page.locator('#reviewModes, #corpus').count(), 0);
   }
-  await a.click('#resetCorpus');
-  await a.fill('#textQuery','t0758');
-  assert.match(await a.innerText('#examples'),/原标签 · 辱骂/);
-  assert.match(await a.innerText('#examples'),/离线规则 · 正常/);
-  await a.click('#postMode');
-  await a.waitForSelector('#logs [data-delete-post]');
-  assert.equal(await p.locator('#corpusMode:visible').count(),0);
+  await a.selectOption('#reviewSource','submission');
+  await a.click('#applyFilters');
+  // 两次拦截及各自的修改重发都应保留。
+  await a.waitForSelector('#logs [data-source=submission]');
+  assert.equal(await a.innerText('#overview .tile.all strong'),'4');
+  assert.equal(await a.innerText('#overview .tile.pass strong'),'2');
+  assert.equal(await a.innerText('#overview .tile.all span'),'用户投稿');
+  assert.equal(await a.locator('#logs [data-source=preset]').count(),0);
+  assert.equal(await a.locator('#logs [data-source=submission][data-verdict=stop]').count(),2);
+  assert.equal(await a.locator('#logs [data-source=submission][data-verdict=pass]').count(),2);
+  await measure(a,'submissions');
+  await a.setViewportSize({width:375,height:812});
+  await a.click('#clearFilters');
+  await a.waitForSelector('#logs [data-delete-post=i0007]');
 
   // 当前学生在上个用例中刚发布了带图的 i0062。
   await p.locator('#list .story[data-id=i0062] .headline').click();
@@ -322,6 +345,11 @@ async function verifyCorpusAndDelete(p, a) {
     p.click('#confirmDelete'),
   ]);
   await p.waitForSelector('#list .story[data-id=i0062]',{state:'detached'});
+  await p.waitForSelector('#list [data-show-all]');
+  assert.equal(await p.inputValue('#query'),'新手欢迎参加晨跑');
+  assert.equal(await p.getAttribute('#onlyRecommended','aria-pressed'),'true');
+  await p.click('#list [data-show-all]');
+  await p.click('#list [data-clear]');
   await p.waitForSelector('#list .story[data-id=i0061]');
   assert.equal(await p.locator('#list .story[data-id=i0062]').count(),0);
   await p.click('nav a[href="#history"]');
@@ -459,6 +487,9 @@ async function run() {
     await a.selectOption('#reviewSource','submission');
     await a.click('#applyFilters');
     await a.waitForSelector('#logs .empty-search');
+    assert.equal(await a.innerText('#overview .tile.all strong'),'1');
+    assert.equal(await a.innerText('#overview .tile.pass strong'),'0');
+    assert.equal(await a.getAttribute('#states [data-state=blocked]','title'),'已拦截 1 条');
     await measure(a,'admin-no-results');
     await a.click('#logs [data-reset]');
     await a.waitForSelector('#logs mark.ev');
@@ -497,6 +528,9 @@ async function run() {
     await a.selectOption('#reviewSource','preset');
     await a.click('#applyFilters');
     await a.waitForFunction(() => document.querySelectorAll('#logs [data-source=preset]').length === 20);
+    assert.equal(await a.innerText('#overview .tile.all strong'),'60');
+    assert.equal(await a.innerText('#overview .tile.all span'),'预置帖子');
+    assert.equal(await a.getAttribute('#states [data-state=published]','title'),'已发布 60 条');
     for (const count of [40,60]) {
       await a.click('#more');
       await a.waitForFunction(n => document.querySelectorAll('#logs .receipt').length === n, count);
@@ -505,7 +539,7 @@ async function run() {
     assert.equal(new Set(ids).size,60);
     assert.equal(await a.isVisible('#more'),false);
     await verifyPostWorkflow(p,a);
-    await verifyCorpusAndDelete(p,a);
+    await verifyPostReviewAndDelete(p,a);
     assert.deepEqual(errors,[]);
     console.log('浏览器检查通过，共', checked, '组视口与页面组合');
   } finally {

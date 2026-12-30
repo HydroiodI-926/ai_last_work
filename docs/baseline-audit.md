@@ -1,5 +1,7 @@
 # 基线审计台账（Day 1）
 
+> 本文保留原始数据和当时的检查记录。当前生成与训练步骤见[复现说明](reproduction.md)，各问题的处理结果见[修正记录](defect_ledger.md)，两人标注见[配对结果](../reports/label_agreement/review/paired.json)。
+
 状态：**已确认差异，待修正；基线阶段仍待人工审核**
 来源：`tasks/day-01.md` 的「已确认的注释、约定与实现差异」表（F01–F10）展开为「输入 → 预期 → 原版输出 → 定位」。
 证据：`reports/baseline-audit-run.json`（独立复跑原始数据）、`reports/基线审计阶段报告.md`。
@@ -47,9 +49,9 @@
 
 | 观察 | 实测 | 定位 |
 | --- | --- | --- |
-| 交互时间跨度是 840 天不是 14 天 | `ts` 范围 2026-03-01 00:00:00 – 2028-06-17 23:00:00（约 839.958 天）；`timedelta(hours=rng.randint(0, 60*24*14))` 的 `60*24*14 = 20160` 小时 = 840 天，注释写 14 天 | `scripts/gen_data.py:82` |
-| `items.created_ts` 单位是小时 | 559–19542，同 `randint(0, 60*24*14)`；按秒读会到 1970 年 | `scripts/gen_data.py:41` |
-| `users.signup_day` 实测上界 119 | `randint(1,120)` 不含 120；注释写 1–120 | `scripts/gen_data.py:33` |
+| 交互时间跨度是 840 天不是 14 天 | `ts` 范围 2026-03-01 00:00:00 – 2028-06-17 23:00:00（约 839.958 天）；`timedelta(hours=rng.randint(0, 60*24*14))` 的 `60*24*14 = 20160` 小时 = 840 天。14 天是本次实验按分钟换算后采用的窗口 | `scripts/gen_data.py:82` |
+| `items.created_ts` 原始单位未注明 | 559–19542，同 `randint(0, 60*24*14)`；按秒读会到 1970 年 | `scripts/gen_data.py:41` |
+| `users.signup_day` 实测上界 119 | `randint(1,120)` 包含 120，当前种子样本中最大值为 119 | `scripts/gen_data.py:33` |
 | `96/200` 是恒真的子串指标，不能当证据质量 | 200 条 mock 预测非 normal 恰 96 条，这 96 条 evidence 全等于 `text[:12]`，normal 104 条 evidence 为空 → `96/200` ≡ 非 normal 预测数 | `ml/train.py:150-151`、`ml/llm_client.py:48,101` |
 | 六份 CSV 是 UTF-8 无 BOM、CRLF 行尾 | CRLF 行数 = 数据行数 + 1；用 `\n` 重写会改 snapshot_id | `data/*.csv` |
 

@@ -1,0 +1,773 @@
+{
+  "schema": "annotation-pair/v1",
+  "rows_before_deduplication": 200,
+  "sha256_by_id": {
+    "historical_a": "48225aa8dc3c069d71736623eb19a7bce8423cabbf12590c4b208a54379198ba",
+    "initial": "a766af40bd63392137375fc7067c3cfa2aeacf4b400301d51935a94d899fe638"
+  },
+  "initial": {
+    "n": 93,
+    "agreement_count": 88,
+    "agreement_rate": 0.946237,
+    "expected_agreement": 0.26662,
+    "cohen_kappa": 0.926691,
+    "disagreement_ids": [
+      "t0107",
+      "t0167",
+      "t0764",
+      "t0797",
+      "t0823"
+    ],
+    "confusion_matrix": {
+      "normal": {
+        "normal": 30,
+        "ad": 1,
+        "abuse": 1,
+        "privacy": 0
+      },
+      "ad": {
+        "normal": 0,
+        "ad": 22,
+        "abuse": 0,
+        "privacy": 0
+      },
+      "abuse": {
+        "normal": 0,
+        "ad": 0,
+        "abuse": 22,
+        "privacy": 0
+      },
+      "privacy": {
+        "normal": 3,
+        "ad": 0,
+        "abuse": 0,
+        "privacy": 14
+      }
+    }
+  },
+  "pairs": [
+    {
+      "text_id": "t0773",
+      "duplicate_ids": [
+        "t0852"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0604",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0587",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0413",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0823",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0471",
+      "duplicate_ids": [
+        "t0575"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0218",
+      "duplicate_ids": [
+        "t0289",
+        "t0039",
+        "t0397"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0880",
+      "duplicate_ids": [
+        "t0803"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0052",
+      "duplicate_ids": [
+        "t0239",
+        "t0064",
+        "t0149"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0648",
+      "duplicate_ids": [
+        "t0594",
+        "t0498"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0191",
+      "duplicate_ids": [
+        "t0206",
+        "t0037"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0811",
+      "duplicate_ids": [
+        "t0844"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0681",
+      "duplicate_ids": [
+        "t0698"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0684",
+      "duplicate_ids": [
+        "t0616"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0439",
+      "duplicate_ids": [
+        "t0550"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0777",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0232",
+      "duplicate_ids": [
+        "t0093",
+        "t0307",
+        "t0237",
+        "t0211"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0527",
+      "duplicate_ids": [
+        "t0548"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0091",
+      "duplicate_ids": [
+        "t0341",
+        "t0079",
+        "t0214"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0666",
+      "duplicate_ids": [
+        "t0505",
+        "t0739"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0273",
+      "duplicate_ids": [
+        "t0263",
+        "t0309",
+        "t0643"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0469",
+      "duplicate_ids": [
+        "t0416",
+        "t0097"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0170",
+      "duplicate_ids": [
+        "t0021",
+        "t0140"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0058",
+      "duplicate_ids": [
+        "t0015",
+        "t0378"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0609",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0598",
+      "duplicate_ids": [
+        "t0733"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0557",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0552",
+      "duplicate_ids": [
+        "t0582",
+        "t0586",
+        "t0482"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0497",
+      "duplicate_ids": [
+        "t0558",
+        "t0472"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0488",
+      "duplicate_ids": [
+        "t0460",
+        "t0470"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0005",
+      "duplicate_ids": [
+        "t0530",
+        "t0415",
+        "t0534",
+        "t0431",
+        "t0559",
+        "t0451"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0167",
+      "duplicate_ids": [
+        "t0146"
+      ],
+      "historical_a": "normal",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0359",
+      "duplicate_ids": [
+        "t0122",
+        "t0189"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0376",
+      "duplicate_ids": [
+        "t0016",
+        "t0758",
+        "t0125"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0774",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0571",
+      "duplicate_ids": [
+        "t0454"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0024",
+      "duplicate_ids": [
+        "t0325",
+        "t0233",
+        "t0155",
+        "t0277",
+        "t0120"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0467",
+      "duplicate_ids": [
+        "t0403"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0030",
+      "duplicate_ids": [
+        "t0390"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0290",
+      "duplicate_ids": [
+        "t0259",
+        "t0220"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0716",
+      "duplicate_ids": [
+        "t0352"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0243",
+      "duplicate_ids": [
+        "t0302",
+        "t0334",
+        "t0143",
+        "t0338"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0215",
+      "duplicate_ids": [
+        "t0113",
+        "t0059",
+        "t0395"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0124",
+      "duplicate_ids": [
+        "t0063"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0012",
+      "duplicate_ids": [
+        "t0068",
+        "t0250",
+        "t0020"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0752",
+      "duplicate_ids": [
+        "t0656",
+        "t0759"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0264",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0518",
+      "duplicate_ids": [
+        "t0485"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0797",
+      "duplicate_ids": [
+        "t0870"
+      ],
+      "historical_a": "privacy",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0860",
+      "duplicate_ids": [
+        "t0888"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0788",
+      "duplicate_ids": [
+        "t0806"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0116",
+      "duplicate_ids": [
+        "t0709",
+        "t0744",
+        "t0718"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0809",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0314",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0300",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0391",
+      "duplicate_ids": [
+        "t0298"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0612",
+      "duplicate_ids": [
+        "t0652"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0499",
+      "duplicate_ids": [
+        "t0487",
+        "t0491"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0367",
+      "duplicate_ids": [
+        "t0343"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0083",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0719",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0562",
+      "duplicate_ids": [
+        "t0541"
+      ],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0481",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0151",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0520",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0107",
+      "duplicate_ids": [
+        "t0379",
+        "t0048"
+      ],
+      "historical_a": "normal",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0715",
+      "duplicate_ids": [
+        "t0754"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0317",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0574",
+      "duplicate_ids": [
+        "t0692"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0764",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0023",
+      "duplicate_ids": [
+        "t0043"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0613",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0885",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0858",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0623",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0668",
+      "duplicate_ids": [
+        "t0663",
+        "t0660"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0137",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0177",
+      "duplicate_ids": [
+        "t0228"
+      ],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0445",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0007",
+      "duplicate_ids": [],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0152",
+      "duplicate_ids": [
+        "t0297",
+        "t0026"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0025",
+      "duplicate_ids": [
+        "t0374",
+        "t0318"
+      ],
+      "historical_a": "normal",
+      "initial": "normal"
+    },
+    {
+      "text_id": "t0645",
+      "duplicate_ids": [
+        "t0720"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0670",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0647",
+      "duplicate_ids": [
+        "t0817"
+      ],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0801",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0892",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0824",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0304",
+      "duplicate_ids": [],
+      "historical_a": "ad",
+      "initial": "ad"
+    },
+    {
+      "text_id": "t0846",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0825",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    },
+    {
+      "text_id": "t0625",
+      "duplicate_ids": [],
+      "historical_a": "abuse",
+      "initial": "abuse"
+    },
+    {
+      "text_id": "t0821",
+      "duplicate_ids": [],
+      "historical_a": "privacy",
+      "initial": "privacy"
+    }
+  ]
+}

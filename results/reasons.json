@@ -1,9 +1,9 @@
 {
-  "schema": "supplementary-reason-evidence/v1",
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "python": "3.9.9",
-  "numpy": "2.0.2",
-  "os": "Windows-10-10.0.26300-SP0",
+  "schema": "supplementary-reason-evidence/v2",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0",
+  "numpy": "2.5.2",
+  "os": "Windows-11-10.0.26200-SP0",
   "request": {
     "user_id": "u0025",
     "k": 10,
@@ -13,8 +13,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0051",
-      "ts": "2026-03-06 05:00:00",
-      "hour": "5",
+      "ts": "2026-03-01 02:05:00",
+      "hour": "2",
       "device": "web",
       "action": "click",
       "dwell_sec": "231",
@@ -23,8 +23,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0001",
-      "ts": "2026-03-19 00:00:00",
-      "hour": "0",
+      "ts": "2026-03-01 07:12:00",
+      "hour": "7",
       "device": "web",
       "action": "click",
       "dwell_sec": "262",
@@ -33,8 +33,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0005",
-      "ts": "2026-03-25 00:00:00",
-      "hour": "0",
+      "ts": "2026-03-01 09:36:00",
+      "hour": "9",
       "device": "web",
       "action": "click",
       "dwell_sec": "31",
@@ -43,8 +43,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0050",
-      "ts": "2026-04-01 05:00:00",
-      "hour": "5",
+      "ts": "2026-03-01 12:29:00",
+      "hour": "12",
       "device": "web",
       "action": "collect",
       "dwell_sec": "137",
@@ -53,8 +53,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0041",
-      "ts": "2026-04-14 13:00:00",
-      "hour": "13",
+      "ts": "2026-03-01 17:49:00",
+      "hour": "17",
       "device": "web",
       "action": "click",
       "dwell_sec": "49",
@@ -63,8 +63,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0018",
-      "ts": "2026-07-10 12:00:00",
-      "hour": "12",
+      "ts": "2026-03-03 04:36:00",
+      "hour": "4",
       "device": "web",
       "action": "click",
       "dwell_sec": "273",
@@ -73,8 +73,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0034",
-      "ts": "2026-10-12 00:00:00",
-      "hour": "0",
+      "ts": "2026-03-04 18:00:00",
+      "hour": "18",
       "device": "web",
       "action": "click",
       "dwell_sec": "96",
@@ -83,8 +83,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0025",
-      "ts": "2026-10-21 07:00:00",
-      "hour": "7",
+      "ts": "2026-03-04 21:43:00",
+      "hour": "21",
       "device": "web",
       "action": "click",
       "dwell_sec": "175",
@@ -93,7 +93,7 @@
     {
       "user_id": "u0025",
       "item_id": "i0016",
-      "ts": "2026-11-05 03:00:00",
+      "ts": "2026-03-05 03:39:00",
       "hour": "3",
       "device": "web",
       "action": "click",
@@ -103,8 +103,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0030",
-      "ts": "2026-12-03 12:00:00",
-      "hour": "12",
+      "ts": "2026-03-05 15:00:00",
+      "hour": "15",
       "device": "web",
       "action": "click",
       "dwell_sec": "140",
@@ -113,8 +113,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0036",
-      "ts": "2026-12-14 15:00:00",
-      "hour": "15",
+      "ts": "2026-03-05 19:27:00",
+      "hour": "19",
       "device": "web",
       "action": "click",
       "dwell_sec": "159",
@@ -123,8 +123,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0010",
-      "ts": "2027-01-01 12:00:00",
-      "hour": "12",
+      "ts": "2026-03-06 02:36:00",
+      "hour": "2",
       "device": "web",
       "action": "click",
       "dwell_sec": "8",
@@ -133,8 +133,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0002",
-      "ts": "2027-01-03 00:00:00",
-      "hour": "0",
+      "ts": "2026-03-06 03:12:00",
+      "hour": "3",
       "device": "web",
       "action": "click",
       "dwell_sec": "11",
@@ -143,8 +143,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0037",
-      "ts": "2027-02-14 18:00:00",
-      "hour": "18",
+      "ts": "2026-03-06 20:18:00",
+      "hour": "20",
       "device": "web",
       "action": "click",
       "dwell_sec": "167",
@@ -153,8 +153,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0020",
-      "ts": "2027-02-19 07:00:00",
-      "hour": "7",
+      "ts": "2026-03-06 22:07:00",
+      "hour": "22",
       "device": "web",
       "action": "collect",
       "dwell_sec": "34",
@@ -163,8 +163,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0011",
-      "ts": "2027-03-25 10:00:00",
-      "hour": "10",
+      "ts": "2026-03-07 11:46:00",
+      "hour": "11",
       "device": "web",
       "action": "click",
       "dwell_sec": "191",
@@ -173,8 +173,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0009",
-      "ts": "2027-03-29 04:00:00",
-      "hour": "4",
+      "ts": "2026-03-07 13:16:00",
+      "hour": "13",
       "device": "web",
       "action": "click",
       "dwell_sec": "116",
@@ -183,8 +183,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0004",
-      "ts": "2027-05-16 00:00:00",
-      "hour": "0",
+      "ts": "2026-03-08 08:24:00",
+      "hour": "8",
       "device": "web",
       "action": "click",
       "dwell_sec": "15",
@@ -193,8 +193,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0044",
-      "ts": "2027-05-27 19:00:00",
-      "hour": "19",
+      "ts": "2026-03-08 13:07:00",
+      "hour": "13",
       "device": "web",
       "action": "click",
       "dwell_sec": "182",
@@ -203,8 +203,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0040",
-      "ts": "2027-06-30 14:00:00",
-      "hour": "14",
+      "ts": "2026-03-09 02:38:00",
+      "hour": "2",
       "device": "web",
       "action": "click",
       "dwell_sec": "136",
@@ -213,8 +213,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0060",
-      "ts": "2027-07-26 02:00:00",
-      "hour": "2",
+      "ts": "2026-03-09 12:50:00",
+      "hour": "12",
       "device": "web",
       "action": "click",
       "dwell_sec": "166",
@@ -223,8 +223,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0006",
-      "ts": "2027-10-05 12:00:00",
-      "hour": "12",
+      "ts": "2026-03-10 17:24:00",
+      "hour": "17",
       "device": "web",
       "action": "click",
       "dwell_sec": "196",
@@ -233,8 +233,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0031",
-      "ts": "2027-10-06 18:00:00",
-      "hour": "18",
+      "ts": "2026-03-10 17:54:00",
+      "hour": "17",
       "device": "web",
       "action": "click",
       "dwell_sec": "199",
@@ -243,8 +243,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0026",
-      "ts": "2027-10-09 22:00:00",
-      "hour": "22",
+      "ts": "2026-03-10 19:10:00",
+      "hour": "19",
       "device": "web",
       "action": "click",
       "dwell_sec": "52",
@@ -253,8 +253,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0056",
-      "ts": "2027-10-21 11:00:00",
-      "hour": "11",
+      "ts": "2026-03-10 23:47:00",
+      "hour": "23",
       "device": "web",
       "action": "click",
       "dwell_sec": "196",
@@ -263,8 +263,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0045",
-      "ts": "2027-11-04 10:00:00",
-      "hour": "10",
+      "ts": "2026-03-11 05:22:00",
+      "hour": "5",
       "device": "web",
       "action": "click",
       "dwell_sec": "85",
@@ -273,8 +273,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0039",
-      "ts": "2027-12-01 09:00:00",
-      "hour": "9",
+      "ts": "2026-03-11 16:09:00",
+      "hour": "16",
       "device": "web",
       "action": "collect",
       "dwell_sec": "178",
@@ -283,8 +283,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0035",
-      "ts": "2028-01-26 15:00:00",
-      "hour": "15",
+      "ts": "2026-03-12 14:39:00",
+      "hour": "14",
       "device": "web",
       "action": "click",
       "dwell_sec": "96",
@@ -293,8 +293,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0055",
-      "ts": "2028-01-30 15:00:00",
-      "hour": "15",
+      "ts": "2026-03-12 16:15:00",
+      "hour": "16",
       "device": "web",
       "action": "collect",
       "dwell_sec": "219",
@@ -303,8 +303,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0015",
-      "ts": "2028-02-02 01:00:00",
-      "hour": "1",
+      "ts": "2026-03-12 17:13:00",
+      "hour": "17",
       "device": "web",
       "action": "click",
       "dwell_sec": "102",
@@ -313,8 +313,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0021",
-      "ts": "2028-02-23 15:00:00",
-      "hour": "15",
+      "ts": "2026-03-13 01:51:00",
+      "hour": "1",
       "device": "web",
       "action": "click",
       "dwell_sec": "80",
@@ -323,8 +323,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0028",
-      "ts": "2028-04-12 06:00:00",
-      "hour": "6",
+      "ts": "2026-03-13 21:18:00",
+      "hour": "21",
       "device": "web",
       "action": "click",
       "dwell_sec": "166",
@@ -333,8 +333,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0027",
-      "ts": "2028-06-08 06:00:00",
-      "hour": "6",
+      "ts": "2026-03-14 20:06:00",
+      "hour": "20",
       "device": "web",
       "action": "click",
       "dwell_sec": "98",
@@ -343,8 +343,8 @@
     {
       "user_id": "u0025",
       "item_id": "i0046",
-      "ts": "2028-06-11 03:00:00",
-      "hour": "3",
+      "ts": "2026-03-14 21:15:00",
+      "hour": "21",
       "device": "web",
       "action": "click",
       "dwell_sec": "283",
@@ -866,142 +866,6 @@
       "content_version": 0
     },
     {
-      "item_id": "i0032",
-      "title": "内容32",
-      "category": "社团活动",
-      "score": 9.8265,
-      "reason": "你互动过的《内容27》等 18 条历史内容与《内容32》相似（最高相似度 0.6019），因此为你推荐。",
-      "reason_basis": [
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0027",
-          "source_title": "内容27",
-          "similarity": 0.6019,
-          "contribution": 0.6019293069839478
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0002",
-          "source_title": "内容2",
-          "similarity": 0.5956,
-          "contribution": 0.5955760478973389
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0050",
-          "source_title": "内容50",
-          "similarity": 0.5935,
-          "contribution": 0.5934646129608154
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0035",
-          "source_title": "内容35",
-          "similarity": 0.5894,
-          "contribution": 0.5893784165382385
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0037",
-          "source_title": "内容37",
-          "similarity": 0.5893,
-          "contribution": 0.589255690574646
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0030",
-          "source_title": "内容30",
-          "similarity": 0.5863,
-          "contribution": 0.5863019824028015
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0020",
-          "source_title": "内容20",
-          "similarity": 0.5761,
-          "contribution": 0.5760911703109741
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0060",
-          "source_title": "内容60",
-          "similarity": 0.5733,
-          "contribution": 0.5733412504196167
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0010",
-          "source_title": "内容10",
-          "similarity": 0.5711,
-          "contribution": 0.571132242679596
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0015",
-          "source_title": "内容15",
-          "similarity": 0.562,
-          "contribution": 0.5619514584541321
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0025",
-          "source_title": "内容25",
-          "similarity": 0.5515,
-          "contribution": 0.5514633655548096
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0045",
-          "source_title": "内容45",
-          "similarity": 0.5474,
-          "contribution": 0.5473503470420837
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0055",
-          "source_title": "内容55",
-          "similarity": 0.5438,
-          "contribution": 0.5437893271446228
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0005",
-          "source_title": "内容5",
-          "similarity": 0.5258,
-          "contribution": 0.52581387758255
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0040",
-          "source_title": "内容40",
-          "similarity": 0.5174,
-          "contribution": 0.5173964500427246
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0051",
-          "source_title": "内容51",
-          "similarity": 0.4682,
-          "contribution": 0.4681645929813385
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0006",
-          "source_title": "内容6",
-          "similarity": 0.4272,
-          "contribution": 0.42721036076545715
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0021",
-          "source_title": "内容21",
-          "similarity": 0.4069,
-          "contribution": 0.40686672925949097
-        }
-      ],
-      "content_version": 0
-    },
-    {
       "item_id": "i0019",
       "title": "内容19",
       "category": "失物招领",
@@ -1140,6 +1004,135 @@
           "source_title": "内容1",
           "similarity": 0.3771,
           "contribution": 0.37706878781318665
+        }
+      ],
+      "content_version": 0
+    },
+    {
+      "item_id": "i0032",
+      "title": "内容32",
+      "category": "社团活动",
+      "score": 9.3007,
+      "reason": "你互动过的《内容27》等 17 条历史内容与《内容32》相似（最高相似度 0.6019），因此为你推荐。",
+      "reason_basis": [
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0027",
+          "source_title": "内容27",
+          "similarity": 0.6019,
+          "contribution": 0.6019293069839478
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0002",
+          "source_title": "内容2",
+          "similarity": 0.5956,
+          "contribution": 0.5955760478973389
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0050",
+          "source_title": "内容50",
+          "similarity": 0.5935,
+          "contribution": 0.5934646129608154
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0035",
+          "source_title": "内容35",
+          "similarity": 0.5894,
+          "contribution": 0.5893784165382385
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0037",
+          "source_title": "内容37",
+          "similarity": 0.5893,
+          "contribution": 0.589255690574646
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0030",
+          "source_title": "内容30",
+          "similarity": 0.5863,
+          "contribution": 0.5863019824028015
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0020",
+          "source_title": "内容20",
+          "similarity": 0.5761,
+          "contribution": 0.5760911703109741
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0060",
+          "source_title": "内容60",
+          "similarity": 0.5733,
+          "contribution": 0.5733412504196167
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0010",
+          "source_title": "内容10",
+          "similarity": 0.5711,
+          "contribution": 0.571132242679596
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0015",
+          "source_title": "内容15",
+          "similarity": 0.562,
+          "contribution": 0.5619514584541321
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0025",
+          "source_title": "内容25",
+          "similarity": 0.5515,
+          "contribution": 0.5514633655548096
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0045",
+          "source_title": "内容45",
+          "similarity": 0.5474,
+          "contribution": 0.5473503470420837
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0055",
+          "source_title": "内容55",
+          "similarity": 0.5438,
+          "contribution": 0.5437893271446228
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0040",
+          "source_title": "内容40",
+          "similarity": 0.5174,
+          "contribution": 0.5173964500427246
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0051",
+          "source_title": "内容51",
+          "similarity": 0.4682,
+          "contribution": 0.4681645929813385
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0006",
+          "source_title": "内容6",
+          "similarity": 0.4272,
+          "contribution": 0.42721036076545715
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0021",
+          "source_title": "内容21",
+          "similarity": 0.4069,
+          "contribution": 0.40686672925949097
         }
       ],
       "content_version": 0
@@ -1773,10 +1766,16 @@
     }
   ],
   "llm_backend": "规则 reason；本文件不调用在线大模型",
-  "recommend_service_sha256": "7e0c191df4e93da72eaf52e0d55abd33ee48e14389642c53141af0add2428a8b",
+  "recommend_service_sha256": "f5d19e64319c5243db7a20b911fd7c839eea0a1c3b17e0e601e0107713559c19",
+  "recommend_service_sha256_lf": "f5d19e64319c5243db7a20b911fd7c839eea0a1c3b17e0e601e0107713559c19",
   "data_sha256": {
     "users.csv": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341",
     "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
     "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360"
+  },
+  "data_sha256_lf": {
+    "users.csv": "4fcd10eefb8dc15cacf7d5476e025627ce8bd39a486a8f38d826248d6c01dd85",
+    "items.csv": "9621ed782d01e1c6b9997c147de29192dcfafb28aabd145d891bca7c558723c2",
+    "interactions.csv": "fb8ef5148673cf38b99b1c41175ea1d11d35d34d044e17fac17fe4064dc8d0c5"
   }
 }

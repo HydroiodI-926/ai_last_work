@@ -116,7 +116,7 @@ def main():
             raise RuntimeError("页面未接入审核展示模块")
         out["c04_page"] = {
             "status": st,
-            "content_type": hdr.get("Content-Type"),
+            "content_type": hdr.get("Content-Type") or hdr.get("content-type"),
             "has_llm_is_mock": "llm_is_mock" in ui,
             "has_offline_label": "离线规则" in ui,
             "has_audit_full_text": "auditFullText" in records,
@@ -156,6 +156,21 @@ def main():
             "last_span": logs[-1].get("evidence_span") if logs else None,
         }
 
+        # C02 需要基础内容池。先取对照，再发布 11 篇，否则新帖会占用两个位置。
+        _, r66 = _get("/api/recommend?user_id=u0066&k=25", admin_token)
+        last = r66[-1]
+        _, r320 = _get("/api/recommend?user_id=u0320&k=2", admin_token)
+        out["c02_http"] = {
+            "content_version": last["content_version"],
+            "u0066_items": len(r66),
+            "u0066_last_item": last["item_id"],
+            "u0066_last_score": last["score"],
+            "u0066_last_reason": last["reason"],
+            "u0066_misreports_no_history": "没有历史互动记录" in last["reason"],
+            "u0320_reason": r320[0]["reason"],
+            "u0320_source_item_id": r320[0]["reason_basis"][0]["source_item_id"],
+        }
+
         # ---- C01: 连续 11 条投稿后最新内容仍进前十 ----
         published = []
         for n in range(1, 12):
@@ -179,28 +194,20 @@ def main():
             "first_basis_type": (rec[0]["reason_basis"][0]["type"]
                                  if rec and rec[0]["reason_basis"] else None),
         }
+        batch = [{"user_id": uid, "request_id": uid, "k": 10}
+                 for uid in ("u0025", "u0033", "u0320")]
+        _, reply = _post("/api/recommend/batch", {"requests": batch}, admin_token)
         out["c01_batch"] = []
-        for uid in ("u0025", "u0033", "u0320"):
-            _, r = _get("/api/recommend?user_id=%s&k=10" % uid, admin_token)
+        for result in reply["results"]:
+            uid = result["user_id"]
+            _, single = _get("/api/recommend?user_id=%s&k=10" % uid, admin_token)
+            items = result["items"]
             out["c01_batch"].append({
-                "user_id": uid,
-                "latest_in_top10": latest in [x["item_id"] for x in r],
-                "dynamic_slots": len([x for x in r if int(x["item_id"][1:]) > 60]),
+                "user_id": uid, "request_id": result["request_id"],
+                "same_as_single": items == single,
+                "latest_in_top10": latest in [x["item_id"] for x in items],
+                "dynamic_slots": sum(int(x["item_id"][1:]) > 60 for x in items),
             })
-
-        # ---- C02: 有历史但零贡献不再误报「无历史」 ----
-        _, r66 = _get("/api/recommend?user_id=u0066&k=25", admin_token)
-        last = r66[-1]
-        _, r320 = _get("/api/recommend?user_id=u0320&k=2", admin_token)
-        out["c02_http"] = {
-            "u0066_items": len(r66),
-            "u0066_last_item": last["item_id"],
-            "u0066_last_score": last["score"],
-            "u0066_last_reason": last["reason"],
-            "u0066_misreports_no_history": "没有历史互动记录" in last["reason"],
-            "u0320_reason": r320[0]["reason"],
-            "u0320_source_item_id": r320[0]["reason_basis"][0]["source_item_id"],
-        }
 
         # ---- C03: 推荐仍 200 且依据完整（mock 下 explain 恒等） ----
         _, r2 = _get("/api/recommend?user_id=u0025&k=5", student_token)
@@ -219,9 +226,30 @@ def main():
             out["c03_http"]["negative_k_status"] = e.code
             out["c03_http"]["negative_k_detail"] = e.read().decode("utf-8")[:200]
 
-        out["status"] = "ok"
+        checks = {
+            "latest_and_one_version": all(published) and ids[0] == latest and len(dyn) == 2
+                                      and reply["content_version"] == rec[0]["content_version"] == 11,
+            "batch_order_and_values": (
+                [r["request_id"] for r in batch] == [r["request_id"] for r in out["c01_batch"]]
+                and all(r["request_id"] == r["user_id"] and r["same_as_single"]
+                        and r["latest_in_top10"] and r["dynamic_slots"] <= 2 for r in out["c01_batch"])
+            ),
+            "history_and_zero": (last["content_version"] == 0 and last["score"] == 0
+                                 and "没有历史互动记录" not in last["reason"]
+                                 and "没有历史互动记录" in r320[0]["reason"]),
+            "explanations": bool(r2) and all(out["c03_http"][k] for k in ("all_have_basis", "all_have_reason")),
+            "bad_k": out["c03_http"]["negative_k_status"] == 400,
+            "evidence": (not pub["published"] and aud["label"] == "privacy" and aud["status"] == "ok"
+                         and out["c04_long_text"]["slice_matches_evidence"]
+                         and out["c04_long_text"]["span_in_range"]
+                         and out["c04_audit_api"]["last_text_not_truncated"]
+                         and out["c04_audit_api"]["last_span"] == sp),
+            "offline_disclosure": stats["llm_is_mock"] and out["c04_page"]["has_offline_label"],
+        }
+        out["checks"] = checks
+        out["status"] = "ok" if all(checks.values()) else "failed"
         _emit(out)
-        return 0
+        return 0 if out["status"] == "ok" else 1
     finally:
         proc.terminate()
         try:

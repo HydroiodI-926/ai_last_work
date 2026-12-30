@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """推荐种子 42–51 的 10 次留出实验；模型初始化固定 seed=42。"""
 import csv
+from decimal import Decimal, ROUND_HALF_UP
 import hashlib
 import json
 import platform
@@ -40,12 +41,18 @@ def ranking_hits(R_train, R_test, scores, k=10, tie_rule="item_id_asc"):
     return hits
 
 
-def _stats(values):
-    arr = np.asarray(values, dtype=np.float64)
-    return {"n": len(arr), "mean": round(float(arr.mean()), 6),
-            "std_population": round(float(arr.std()), 6),
-            "min": round(float(arr.min()), 6), "max": round(float(arr.max()), 6),
-            "values": [round(float(x), 6) for x in arr]}
+def _stats(rows, numerator, denominator):
+    """先用命中次数和分母计算每轮，再在汇总末尾四舍五入。"""
+    values = [Decimal(r[numerator]) / Decimal(r[denominator]) for r in rows]
+    mean = sum(values) / len(values)
+    std = (sum((x - mean)**2 for x in values) / len(values)).sqrt()
+
+    def rounded(x):
+        return float(x.quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
+
+    return {"n": len(values), "mean": rounded(mean), "std_population": rounded(std),
+            "min": rounded(min(values)), "max": rounded(max(values)),
+            "values": [rounded(x) for x in values]}
 
 
 def main():
@@ -75,8 +82,8 @@ def main():
         factories = [
             ("popularity", lambda: RC.Popularity(), False),
             ("itemknn", lambda: RC.ItemKNN(topk=30), False),
-            ("mf", lambda: RC.MF(k=16, epochs=40, seed=42), False),
-            ("socialmf_fixed", lambda: RC.SocialMF(k=16, epochs=40, alpha=0.6, seed=42), True),
+            ("mf", lambda: RC.MF(k=16, epochs=40, seed=42, objective="positive"), False),
+            ("socialmf_fixed", lambda: RC.SocialMF(k=16, epochs=40, alpha=0.6, seed=42, objective="positive"), True),
         ]
         for model_name, factory, social in factories:
             model = factory()
@@ -89,12 +96,12 @@ def main():
                     "split_seed": split_seed, "init_seed": 42, "model": model_name,
                     "tie_rule": tie_rule, "k": 10, "epochs": 40 if model_name in ("mf", "socialmf_fixed") else "",
                     "n_users": len(users), "denominator_p_at_10": len(users) * 10,
-                    "hits": total_hits, "p_at_10": round(total_hits / (len(users) * 10), 6),
+                    "hits": total_hits, "p_at_10": total_hits / (len(users) * 10),
                     "recall_denominator": int(R_test.sum()),
-                    "recall_at_10": round(total_hits / float(R_test.sum()), 6),
+                    "recall_at_10": total_hits / float(R_test.sum()),
                     "cold_users": len(cold), "cold_users_with_test_pos": int((R_test[cold].sum(axis=1) > 0).sum()),
                     "cold_denominator": len(cold) * 10, "cold_hits": int(hits[cold].sum()),
-                    "cold_p_at_10": round(float(hits[cold].sum()) / (len(cold) * 10), 6) if len(cold) else "",
+                    "cold_p_at_10": float(hits[cold].sum()) / (len(cold) * 10) if len(cold) else "",
                 }
                 runs.append(run)
                 for user_index in cold:
@@ -124,8 +131,11 @@ def main():
         for tie_rule in ("numpy_argsort_desc", "item_id_asc"):
             subset = [r for r in runs if r["model"] == model_name and r["tie_rule"] == tie_rule]
             key = model_name + "|" + tie_rule
-            summary[key] = {metric: _stats([r[metric] for r in subset])
-                            for metric in ("p_at_10", "recall_at_10", "cold_p_at_10")}
+            summary[key] = {
+                "p_at_10": _stats(subset, "hits", "denominator_p_at_10"),
+                "recall_at_10": _stats(subset, "hits", "recall_denominator"),
+                "cold_p_at_10": _stats(subset, "cold_hits", "cold_denominator"),
+            }
             summary[key]["cold_users_per_split"] = sorted({r["cold_users"] for r in subset})
             summary[key]["cold_users_with_test_pos_per_split"] = sorted({r["cold_users_with_test_pos"] for r in subset})
         for baseline in ("mf", "socialmf_fixed"):
@@ -145,9 +155,10 @@ def main():
         "git_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
         "environment": {"python": sys.version.split()[0], "numpy": np.__version__, "os": platform.platform()},
         "protocol": {"split_seeds": SEEDS, "init_seed": 42, "k": 10, "epochs": 40,
-                     "socialmf": "F07 修复后的当前实现；不与原始符号错误版本混作同一算法",
+                     "socialmf": "positive 逐条正反馈，只修正社交项方向",
+                     "rounding": "整数计数和分母先计算各轮，再汇总，末尾四舍五入至六位",
                      "tie_rules": {"numpy_argsort_desc": "保留旧实验 np.argsort 同分顺序",
-                                   "item_id_asc": "展示分数降序，同分按 item_id 升序"},
+                                   "item_id_asc": "未舍入分数降序，同分按 item_id 升序"},
                      "cold_start": "训练交互数 < 3；P@10 分母为全部冷启动用户数×10，并另报其中有留出正例的人数"},
         "data_sha256": {name: sha256(ROOT / "data" / name) for name in
                         ("users.csv", "items.csv", "interactions.csv", "social.csv")},

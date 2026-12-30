@@ -1,0 +1,52 @@
+{
+  "source": "data/texts.csv",
+  "source_sha256_lf": "e12c3388f1b6e631ca9479a31b616b6dad3a85d5ac996c2202421e75608cb584",
+  "generation_seed": 20260101,
+  "backend": "mock",
+  "reference": "按生成句式意图归因，仅供事后诊断，不能视为人工金标。",
+  "groupB": "生成器抽取其他类别句式替换文本，保留原标签。",
+  "lr_split": "reports/hparam/lr/split.json",
+  "lr_test_rows": 225,
+  "all": {
+    "rows": 900,
+    "unique_texts": 121,
+    "groupB_rows": 76,
+    "multi_label_texts": 49,
+    "multi_label_rows": 408,
+    "disagreements": {
+      "rows": 180,
+      "unique_texts": 59,
+      "rule_only_deviates": 112,
+      "original_label_only_deviates": 55,
+      "both_deviate": 13,
+      "rule_deviations_by_template": {
+        "低价出售{t}答案，需要的私聊": 47,
+        "楼上是不是没上过学，{t}都不懂": 42,
+        "宿舍 3 栋 402 钥匙我配了一把，{t}随便进": 36
+      },
+      "lr_test_overlap": 49
+    },
+    "agreements_both_deviate": 8
+  },
+  "first_200": {
+    "rows": 200,
+    "unique_texts": 93,
+    "groupB_rows": 16,
+    "multi_label_texts": 10,
+    "multi_label_rows": 34,
+    "disagreements": {
+      "rows": 35,
+      "unique_texts": 25,
+      "rule_only_deviates": 21,
+      "original_label_only_deviates": 12,
+      "both_deviate": 2,
+      "rule_deviations_by_template": {
+        "低价出售{t}答案，需要的私聊": 9,
+        "宿舍 3 栋 402 钥匙我配了一把，{t}随便进": 7,
+        "楼上是不是没上过学，{t}都不懂": 7
+      },
+      "lr_test_overlap": 12
+    },
+    "agreements_both_deviate": 2
+  }
+}

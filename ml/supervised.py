@@ -30,8 +30,11 @@ class LogisticRegression:
     def loss(self, X, y):
         """目标函数值: 平均交叉熵 + 0.5 * l2 * ||w||^2。"""
         P = self.predict_proba(X)
-        Y = _onehot(np.asarray(y), self.n_cls_)
-        ce = -float((Y * np.log(P + 1e-12)).sum() / len(y))
+        y = np.asarray(y)
+        seen = (0 <= y) & (y < self.n_cls_)
+        prob = np.zeros(len(y))
+        prob[seen] = P[np.flatnonzero(seen), y[seen]]
+        ce = -float(np.log(prob + 1e-12).mean())
         return ce + 0.5 * self.l2 * float((self.w_ ** 2).sum())
 
     def fit(self, X, y, epoch_callback=None):
@@ -62,25 +65,30 @@ class LogisticRegression:
 
 
 class KNN:
-    """K 近邻, 距离用欧氏距离, 投票时按距离倒数加权。"""
+    """欧氏距离加权投票。第 k 位同距者全部入选，票重相等时选类别编号最小者。"""
 
     def __init__(self, k=5):
+        if k < 1:
+            raise ValueError("k 应为正整数")
         self.k = k
 
     def fit(self, X, y):
-        self.X_, self.y_ = X, np.asarray(y)
+        if len(X) == 0 or len(X) != len(y):
+            raise ValueError("近邻训练样本与标签数量不符或为空")
+        self.X_, self.y_ = np.asarray(X, dtype=np.float64), np.asarray(y)
         return self
 
     def predict(self, X):
         out = []
         for row in X:
             d = np.sqrt(((self.X_ - row) ** 2).sum(axis=1))
-            idx = np.argsort(d)[:self.k]
-            w = 1.0 / (d[idx] + 1e-6)
-            votes = {}
-            for i, ww in zip(idx, w):
-                votes[self.y_[i]] = votes.get(self.y_[i], 0) + ww
-            out.append(max(votes, key=votes.get))
+            k = min(self.k, len(d))
+            cutoff = np.partition(d, k - 1)[k - 1]
+            # 固定求和次序，避免相同训练样本换序后平票结果漂移。
+            idx = np.flatnonzero(d <= cutoff)
+            idx = idx[np.lexsort((self.y_[idx], d[idx]))]
+            votes = np.bincount(self.y_[idx], weights=1.0 / (d[idx] + 1e-6))
+            out.append(votes.argmax())
         return np.array(out)
 
 

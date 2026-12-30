@@ -1,0 +1,181 @@
+{
+  "archived_source": "96c491a52371a14aa9c943b8f2b7cecf75bcc7aa:ml/llm_client.py",
+  "source_digest": "e869a0eb74b09838b3bab92397e1ccdc5490576bd199782318e26b27d6b82045",
+  "n": 200,
+  "correct": 143,
+  "calls": 270,
+  "accepted": 170,
+  "fallback": 30,
+  "archived_risk": 107,
+  "then_covered": 107,
+  "category_words": 75,
+  "today_covered_on_saved_risk": 68,
+  "would_retry": [
+    {
+      "id": "t0587",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0413",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0471",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0811",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0439",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0777",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0469",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0557",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0497",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0558",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0518",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0797",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0860",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0788",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0472",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0809",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0499",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0485",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0562",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0481",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0416",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0575",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0870",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0764",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0487",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0885",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0137",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0177",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0445",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0541",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0550",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0801",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0097",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0888",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0892",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0304",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0806",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0491",
+      "error": "invalid_evidence"
+    },
+    {
+      "id": "t0228",
+      "error": "invalid_evidence"
+    }
+  ],
+  "different_fallback_labels": [
+    "t0612",
+    "t0719",
+    "t0668",
+    "t0663",
+    "t0670",
+    "t0660",
+    "t0652"
+  ],
+  "remote_calls_in_replay": 0
+}

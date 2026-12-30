@@ -1,6 +1,6 @@
 {
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "matplotlib": "3.11.2",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "matplotlib": "3.11.1",
   "figures": {
     "01_lr.png": {
       "sha256": "c640db3f149accd9fa5aa9cf49a0414124f2282b1f5173fd8046858ebbd8a37c",
@@ -11,19 +11,24 @@
       "bytes": 319953
     },
     "03_cold.png": {
-      "sha256": "fe9cd5d16338409ddff2c9f09346aa745f05014730d392eb1e5ef90f5cf5b237",
-      "bytes": 157195
+      "sha256": "4439a21d9486347a7c1b08b51a6a0c03152d4d5663b9beb5b46c0677d8fda8c5",
+      "bytes": 157350
     }
   },
   "inputs_sha256": {
-    "classification_summary.json": "ee5277fa89fa192f59f19138f7d4b896b01ea19cb19322e1952d1420b7e55430",
+    "classification_summary.json": "2df89e8a1153b5d636c90eb460d33de7037ab1abb126c65ce9f7511ca2cf0663",
     "lr_grid.csv": "0bb13e1cdb3ea2dc75144401c434d8cac424d9295f4f5d5202d7438cc1b2090b",
-    "lr_splits.csv": "9ed60ef627143338060517d221531b2646714b3248ea907a8e039b7238dbe764",
+    "lr_splits.csv": "94f614a4a11a08a6225fc0a44ec4cd346f099acdc78812e9bd72dfcc62620557",
     "lr_curves.csv": "9d3eeefc65350b572062b621478c58c1ea0d2165636fe19e68ec819224dff997",
-    "models.json": "e73fc1f4f6a661864275717da040013b8c98d3f53e42492b4d59d5af99a6ef42",
-    "kmeans_iterations.csv": "d92dc4bca6140ef2f433382fde49eb20013dc1e04e9b06442aca4e8516daa389",
-    "rec_runs.csv": "3de0ae38ef1dc2c51abd25bf0653be26adaba1d5f41e6609b2bd264f08f622b5",
-    "rec_summary.json": "6d102fbd7c7f7a49200502660e479737964657418307a32bb0a7f0cf371aeb71",
+    "models.json": "54e883bbbb501404561b436ab15fae17a2b8d920d922a5f585b7d7bc64ba5136",
+    "kmeans_iterations.csv": "b30c5a046d142e3cded1a81d61b902a6d01a9dd5bca3969fdd01ff4a6d6de6fb",
+    "rec_runs.csv": "dcfc603890ebf87929610a70f03fbf81959936318f8438aba3e8854c0f366e67",
+    "rec_summary.json": "66b360a95b703d8682454b91c481f4467178508f040ae652d3d8a621a638a201",
     "rec_cold_users.csv": "09a7dbec06ffa7db9a6330d52572cf1d8985680d8e34ee8225c241053fecbd37"
+  },
+  "generator_versions": {
+    "01_lr.png": "3.11.2",
+    "02_kmeans.png": "3.11.2",
+    "03_cold.png": "3.11.1"
   }
 }

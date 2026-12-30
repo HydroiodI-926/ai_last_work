@@ -26,6 +26,10 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def sha256_lf(path):
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def metadata():
     return {"git_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
             "python": sys.version.split()[0], "numpy": np.__version__, "os": platform.platform()}
@@ -150,10 +154,10 @@ def run_moderation():
         writer.writerows(errors)
     output = {"schema": "supplementary-moderation/v1", **metadata(),
               "source": str(source.relative_to(ROOT)), "source_sha256": sha256(source),
-              "group_rule": "直接按 texts.csv/per_sample.json 的 label_source=groupA/groupB 分组；groupB 是第二标注组来源消息，金标与文本可能不同源。",
+              "group_rule": "直接按 texts.csv/per_sample.json 的 label_source=groupA/groupB 分组；生成器为 groupB 替换原文句式并保留原标签。",
               "grouped_metrics": grouped, "error_rows": len(errors),
               "t0788": next(r for r in errors if r["text_id"] == "t0788"),
-              "note": "标签分类与证据可回溯是不同指标；本轮未改审核规则，因此不伪造新 200 条独立样本结果。"}
+              "note": "标签分类与证据可回溯是不同指标；此处复算 Day 3 归档。当前课程规则与首轮规则见 scripts/check_course_audit.py。"}
     (RESULTS / "moderation.json").write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print("moderation", {g: grouped[g]["day2"]["accuracy"] for g in grouped}, "errors", len(errors))
 
@@ -169,7 +173,9 @@ def run_reasons(data):
     for n in range(11):
         service.add_item("今晚八点篮球场约球第%d场，欢迎一起来" % (n + 1))
     dynamic = service.recommend("u0025", 10)
-    output = {"schema": "supplementary-reason-evidence/v1", **metadata(),
+    source = ROOT / "ml" / "recommend_service.py"
+    inputs = ("users.csv", "items.csv", "interactions.csv")
+    output = {"schema": "supplementary-reason-evidence/v2", **metadata(),
               "request": {"user_id": "u0025", "k": 10, "content_version": 0},
               "actual_interactions": interactions, "response": response,
               "new_item_request": {"normal_posts": 11, "user_id": "u0025", "k": 10},
@@ -177,9 +183,10 @@ def run_reasons(data):
               "zero_contribution_example_u0066": base_66,
               "no_history_example_u0320": base_320,
               "llm_backend": "规则 reason；本文件不调用在线大模型",
-              "recommend_service_sha256": sha256(ROOT / "ml" / "recommend_service.py"),
-              "data_sha256": {name: sha256(ROOT / "data" / name) for name in
-                              ("users.csv", "items.csv", "interactions.csv")}}
+              "recommend_service_sha256": sha256(source),
+              "recommend_service_sha256_lf": sha256_lf(source),
+              "data_sha256": {name: sha256(ROOT / "data" / name) for name in inputs},
+              "data_sha256_lf": {name: sha256_lf(ROOT / "data" / name) for name in inputs}}
     (RESULTS / "reasons.json").write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print("reasons", dynamic[0]["item_id"], dynamic[0]["reason_basis"][0]["type"])
 

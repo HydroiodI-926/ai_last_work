@@ -208,6 +208,41 @@ class AuditContractTest(unittest.TestCase):
         self.assertEqual(r["status"], "ok")
         self.assertIsNone(r["error"])
 
+    def test_offline_uses_phrases_and_distinguishes_context(self):
+        client = LC.LLMClient(backend="mock")
+        for text, label in [
+            ("我们小组怎么分配任务？", "normal"),
+            ("这张海报的配色真好看。", "normal"),
+            ("学校附近哪里可以配自行车钥匙？", "normal"),
+            ("提醒大家不要在群里发身份证号。", "normal"),
+            ("班群里有人的身份证号，大家评评理", "normal"),
+            ("出售本学期期末考试答案，有需要的同学私聊。", "ad"),
+            ("你是不是没上过学？这也不懂。", "abuse"),
+            ("宿舍 3 栋 402 钥匙我配了一把，四六级模考随便进", "privacy"),
+            ("不要把手机号发群里。隔壁同学的手机号是 138xxxx1234。", "privacy"),
+            ("📚请勿代写作业。低价出售高数答案", "ad"),
+        ]:
+            with self.subTest(text=text):
+                result = client.moderate(text)
+                assert_contract(self, result, text)
+                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["label"], label)
+                self.assertEqual(bool(result["evidence"]), label != "normal")
+                self.assertNotEqual(result["evidence"], "配")
+
+    def test_topic_alone_does_not_substantiate_abuse(self):
+        text = "分享期末复习资料"
+        bad = json.dumps({"label": "abuse", "confidence": 0.9, "evidence": "期末复习资料"})
+        result, count = self._scripted([bad, VALID_NORMAL_JSON], text)
+        self.assertEqual((result["label"], result["status"], count), ("normal", "ok", 2))
+
+    def test_offline_fallback_reports_evidence_without_publishing_approval(self):
+        text = "出售期末考试答案，私聊"
+        result, count = self._scripted([OSError("offline")] * 3, text)
+        assert_contract(self, result, text)
+        self.assertEqual((count, result["status"], result["label"]), (3, "degraded", "ad"))
+        self.assertIn("答案", result["evidence"])
+
     def test_all_200_fixed_sample_returns_seven_field_contract(self):
         """200 条固定样本（docs/schema.md 的 D2 前 200）全部满足 audit-result v1。"""
         path = os.path.join(ROOT, "data", "texts.csv")

@@ -1,0 +1,499 @@
+{
+  "lr": {
+    "split": [
+      7,
+      20261217
+    ],
+    "fit": 540,
+    "validation": 135,
+    "wins_ties_losses": [
+      20,
+      4,
+      6
+    ],
+    "best_before": 0.917762,
+    "best_after": 0.917762,
+    "lr02": {
+      "id": "lr02",
+      "rate": 0.1,
+      "l2": 0.0001,
+      "epochs": 400,
+      "before": 0.891609,
+      "after": 0.917762
+    },
+    "grid": [
+      {
+        "id": "lr00",
+        "rate": 0.01,
+        "l2": 0.0001,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.917762
+      },
+      {
+        "id": "lr01",
+        "rate": 0.05,
+        "l2": 0.0001,
+        "epochs": 400,
+        "before": 0.884617,
+        "after": 0.917762
+      },
+      {
+        "id": "lr02",
+        "rate": 0.1,
+        "l2": 0.0001,
+        "epochs": 400,
+        "before": 0.891609,
+        "after": 0.917762
+      },
+      {
+        "id": "lr03",
+        "rate": 0.2,
+        "l2": 0.0001,
+        "epochs": 400,
+        "before": 0.879061,
+        "after": 0.917762
+      },
+      {
+        "id": "lr04",
+        "rate": 0.5,
+        "l2": 0.0001,
+        "epochs": 400,
+        "before": 0.88048,
+        "after": 0.917762
+      },
+      {
+        "id": "lr05",
+        "rate": 0.01,
+        "l2": 0.001,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.917762
+      },
+      {
+        "id": "lr06",
+        "rate": 0.05,
+        "l2": 0.001,
+        "epochs": 400,
+        "before": 0.885063,
+        "after": 0.917762
+      },
+      {
+        "id": "lr07",
+        "rate": 0.1,
+        "l2": 0.001,
+        "epochs": 400,
+        "before": 0.863457,
+        "after": 0.917762
+      },
+      {
+        "id": "lr08",
+        "rate": 0.2,
+        "l2": 0.001,
+        "epochs": 400,
+        "before": 0.842739,
+        "after": 0.917762
+      },
+      {
+        "id": "lr09",
+        "rate": 0.5,
+        "l2": 0.001,
+        "epochs": 400,
+        "before": 0.881398,
+        "after": 0.917762
+      },
+      {
+        "id": "lr10",
+        "rate": 0.01,
+        "l2": 0.01,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.917762
+      },
+      {
+        "id": "lr11",
+        "rate": 0.05,
+        "l2": 0.01,
+        "epochs": 400,
+        "before": 0.879321,
+        "after": 0.917762
+      },
+      {
+        "id": "lr12",
+        "rate": 0.1,
+        "l2": 0.01,
+        "epochs": 400,
+        "before": 0.864199,
+        "after": 0.917762
+      },
+      {
+        "id": "lr13",
+        "rate": 0.2,
+        "l2": 0.01,
+        "epochs": 400,
+        "before": 0.853742,
+        "after": 0.917762
+      },
+      {
+        "id": "lr14",
+        "rate": 0.5,
+        "l2": 0.01,
+        "epochs": 400,
+        "before": 0.855115,
+        "after": 0.917762
+      },
+      {
+        "id": "lr15",
+        "rate": 0.01,
+        "l2": 0.1,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.917762
+      },
+      {
+        "id": "lr16",
+        "rate": 0.05,
+        "l2": 0.1,
+        "epochs": 400,
+        "before": 0.878296,
+        "after": 0.917762
+      },
+      {
+        "id": "lr17",
+        "rate": 0.1,
+        "l2": 0.1,
+        "epochs": 400,
+        "before": 0.790805,
+        "after": 0.917762
+      },
+      {
+        "id": "lr18",
+        "rate": 0.2,
+        "l2": 0.1,
+        "epochs": 400,
+        "before": 0.907376,
+        "after": 0.917762
+      },
+      {
+        "id": "lr19",
+        "rate": 0.5,
+        "l2": 0.1,
+        "epochs": 400,
+        "before": 0.872155,
+        "after": 0.917762
+      },
+      {
+        "id": "lr20",
+        "rate": 0.01,
+        "l2": 0.3,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.902752
+      },
+      {
+        "id": "lr21",
+        "rate": 0.05,
+        "l2": 0.3,
+        "epochs": 400,
+        "before": 0.891592,
+        "after": 0.902752
+      },
+      {
+        "id": "lr22",
+        "rate": 0.1,
+        "l2": 0.3,
+        "epochs": 400,
+        "before": 0.880802,
+        "after": 0.895826
+      },
+      {
+        "id": "lr23",
+        "rate": 0.2,
+        "l2": 0.3,
+        "epochs": 400,
+        "before": 0.652493,
+        "after": 0.887332
+      },
+      {
+        "id": "lr24",
+        "rate": 0.5,
+        "l2": 0.3,
+        "epochs": 400,
+        "before": 0.688349,
+        "after": 0.887332
+      },
+      {
+        "id": "lr25",
+        "rate": 0.01,
+        "l2": 1.0,
+        "epochs": 400,
+        "before": 0.917762,
+        "after": 0.711978
+      },
+      {
+        "id": "lr26",
+        "rate": 0.05,
+        "l2": 1.0,
+        "epochs": 400,
+        "before": 0.784853,
+        "after": 0.422657
+      },
+      {
+        "id": "lr27",
+        "rate": 0.1,
+        "l2": 1.0,
+        "epochs": 400,
+        "before": 0.624872,
+        "after": 0.403178
+      },
+      {
+        "id": "lr28",
+        "rate": 0.2,
+        "l2": 1.0,
+        "epochs": 400,
+        "before": 0.685566,
+        "after": 0.403178
+      },
+      {
+        "id": "lr29",
+        "rate": 0.5,
+        "l2": 1.0,
+        "epochs": 400,
+        "before": 0.602774,
+        "after": 0.403178
+      }
+    ]
+  },
+  "kmeans": {
+    "identical_partitions": 30,
+    "counterexample": {
+      "x": [
+        0,
+        3,
+        6
+      ],
+      "k": 1,
+      "seed": 42,
+      "centers": [
+        0.0,
+        3.0
+      ],
+      "inertia": [
+        45.0,
+        18.0
+      ]
+    },
+    "grid": [
+      {
+        "seed": 42,
+        "k": 2,
+        "same_clusters": true,
+        "silhouette_before": 0.143228,
+        "silhouette_after": 0.143228
+      },
+      {
+        "seed": 43,
+        "k": 2,
+        "same_clusters": true,
+        "silhouette_before": 0.143387,
+        "silhouette_after": 0.143387
+      },
+      {
+        "seed": 44,
+        "k": 2,
+        "same_clusters": true,
+        "silhouette_before": 0.143387,
+        "silhouette_after": 0.143387
+      },
+      {
+        "seed": 45,
+        "k": 2,
+        "same_clusters": true,
+        "silhouette_before": 0.143347,
+        "silhouette_after": 0.143347
+      },
+      {
+        "seed": 46,
+        "k": 2,
+        "same_clusters": true,
+        "silhouette_before": 0.143387,
+        "silhouette_after": 0.143387
+      },
+      {
+        "seed": 42,
+        "k": 3,
+        "same_clusters": true,
+        "silhouette_before": 0.115781,
+        "silhouette_after": 0.115781
+      },
+      {
+        "seed": 43,
+        "k": 3,
+        "same_clusters": true,
+        "silhouette_before": 0.109106,
+        "silhouette_after": 0.109106
+      },
+      {
+        "seed": 44,
+        "k": 3,
+        "same_clusters": true,
+        "silhouette_before": 0.097827,
+        "silhouette_after": 0.097827
+      },
+      {
+        "seed": 45,
+        "k": 3,
+        "same_clusters": true,
+        "silhouette_before": 0.115781,
+        "silhouette_after": 0.115781
+      },
+      {
+        "seed": 46,
+        "k": 3,
+        "same_clusters": true,
+        "silhouette_before": 0.108099,
+        "silhouette_after": 0.108099
+      },
+      {
+        "seed": 42,
+        "k": 4,
+        "same_clusters": true,
+        "silhouette_before": 0.092061,
+        "silhouette_after": 0.092061
+      },
+      {
+        "seed": 43,
+        "k": 4,
+        "same_clusters": true,
+        "silhouette_before": 0.08361,
+        "silhouette_after": 0.08361
+      },
+      {
+        "seed": 44,
+        "k": 4,
+        "same_clusters": true,
+        "silhouette_before": 0.068522,
+        "silhouette_after": 0.068522
+      },
+      {
+        "seed": 45,
+        "k": 4,
+        "same_clusters": true,
+        "silhouette_before": 0.067175,
+        "silhouette_after": 0.067175
+      },
+      {
+        "seed": 46,
+        "k": 4,
+        "same_clusters": true,
+        "silhouette_before": 0.096535,
+        "silhouette_after": 0.096535
+      },
+      {
+        "seed": 42,
+        "k": 5,
+        "same_clusters": true,
+        "silhouette_before": 0.066698,
+        "silhouette_after": 0.066698
+      },
+      {
+        "seed": 43,
+        "k": 5,
+        "same_clusters": true,
+        "silhouette_before": 0.084355,
+        "silhouette_after": 0.084355
+      },
+      {
+        "seed": 44,
+        "k": 5,
+        "same_clusters": true,
+        "silhouette_before": 0.083675,
+        "silhouette_after": 0.083675
+      },
+      {
+        "seed": 45,
+        "k": 5,
+        "same_clusters": true,
+        "silhouette_before": 0.006015,
+        "silhouette_after": 0.006015
+      },
+      {
+        "seed": 46,
+        "k": 5,
+        "same_clusters": true,
+        "silhouette_before": 0.08847,
+        "silhouette_after": 0.08847
+      },
+      {
+        "seed": 42,
+        "k": 6,
+        "same_clusters": true,
+        "silhouette_before": 0.075593,
+        "silhouette_after": 0.075593
+      },
+      {
+        "seed": 43,
+        "k": 6,
+        "same_clusters": true,
+        "silhouette_before": 0.013445,
+        "silhouette_after": 0.013445
+      },
+      {
+        "seed": 44,
+        "k": 6,
+        "same_clusters": true,
+        "silhouette_before": 0.08354,
+        "silhouette_after": 0.08354
+      },
+      {
+        "seed": 45,
+        "k": 6,
+        "same_clusters": true,
+        "silhouette_before": 0.08317,
+        "silhouette_after": 0.08317
+      },
+      {
+        "seed": 46,
+        "k": 6,
+        "same_clusters": true,
+        "silhouette_before": 0.086186,
+        "silhouette_after": 0.086186
+      },
+      {
+        "seed": 42,
+        "k": 8,
+        "same_clusters": true,
+        "silhouette_before": 0.089513,
+        "silhouette_after": 0.089513
+      },
+      {
+        "seed": 43,
+        "k": 8,
+        "same_clusters": true,
+        "silhouette_before": 0.026409,
+        "silhouette_after": 0.026409
+      },
+      {
+        "seed": 44,
+        "k": 8,
+        "same_clusters": true,
+        "silhouette_before": 0.08052,
+        "silhouette_after": 0.08052
+      },
+      {
+        "seed": 45,
+        "k": 8,
+        "same_clusters": true,
+        "silhouette_before": 0.083934,
+        "silhouette_after": 0.083934
+      },
+      {
+        "seed": 46,
+        "k": 8,
+        "same_clusters": true,
+        "silhouette_before": 0.071184,
+        "silhouette_after": 0.071184
+      }
+    ]
+  }
+}

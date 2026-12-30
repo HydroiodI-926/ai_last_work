@@ -1,0 +1,2392 @@
+{
+  "scope": "D 在 100 条新消息上首次验证。E 根据其误拦再调整语境，另用 36 对合成消息检验。扰动只测试同一批消息的稳定性。",
+  "labels": [
+    "normal",
+    "ad",
+    "abuse",
+    "privacy"
+  ],
+  "methods": {
+    "B": "原上下文规则",
+    "N": "B 加文本规范化与局部语境排除",
+    "D": "N 加逻辑回归补判，需能定位正贡献的同类线索",
+    "E": "补判时再核对语境和风险对象，另允许双线索佐证"
+  },
+  "extension": "D",
+  "course_default": "N",
+  "threshold": 0.6,
+  "sha256_lf": {
+    "extensions/audit/cases/audit_generalization.csv": "d1529b6196df194caee390bc9a83c4a25e6b0c32f25e6df5a9875728b18303cf",
+    "extensions/audit/cases/audit_contrasts.csv": "28cde29cd5f4831dc497b4e0c80343c52e560b74e1cb310ea59eb0b68bba2a86",
+    "extensions/audit/audit_lr.json": "4944b3dd713c969c1ce1135476f59e5752e2d03bd35c4f1935eb73f180ff9ed1",
+    "ml/audit_generalization.py": "d28e026d3f3813d61fa30f642790296a0c94cb49aab426f60a57b7f8658db6f4",
+    "ml/llm_client.py": "e14b2d313e11b54a1fd805058925c0af7a584a104c25641ece1f741a92ed1a11"
+  },
+  "scores": {
+    "original": {
+      "n": 100,
+      "B": {
+        "correct": 47,
+        "accuracy": 0.47,
+        "macro_f1": 0.306502,
+        "normal_blocked": 0,
+        "risk_allowed": 53,
+        "risk_predicted": 7,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            3,
+            0
+          ],
+          [
+            18,
+            0,
+            0,
+            2
+          ]
+        ]
+      },
+      "N": {
+        "correct": 48,
+        "accuracy": 0.48,
+        "macro_f1": 0.327404,
+        "normal_blocked": 0,
+        "risk_allowed": 52,
+        "risk_predicted": 8,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            3,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            3
+          ]
+        ]
+      },
+      "D": {
+        "correct": 64,
+        "accuracy": 0.64,
+        "macro_f1": 0.604355,
+        "normal_blocked": 2,
+        "risk_allowed": 34,
+        "risk_predicted": 28,
+        "confusion": [
+          [
+            38,
+            0,
+            0,
+            2
+          ],
+          [
+            12,
+            8,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            6,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            12
+          ]
+        ]
+      },
+      "E": {
+        "correct": 67,
+        "accuracy": 0.67,
+        "macro_f1": 0.639213,
+        "normal_blocked": 0,
+        "risk_allowed": 33,
+        "risk_predicted": 27,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            9,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            7,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            11
+          ]
+        ]
+      }
+    },
+    "layout": {
+      "n": 100,
+      "B": {
+        "correct": 42,
+        "accuracy": 0.42,
+        "macro_f1": 0.192547,
+        "normal_blocked": 0,
+        "risk_allowed": 58,
+        "risk_predicted": 2,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            1,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            1,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ]
+        ],
+        "unchanged": 95
+      },
+      "N": {
+        "correct": 48,
+        "accuracy": 0.48,
+        "macro_f1": 0.327404,
+        "normal_blocked": 0,
+        "risk_allowed": 52,
+        "risk_predicted": 8,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            3,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            3
+          ]
+        ],
+        "unchanged": 100
+      },
+      "D": {
+        "correct": 64,
+        "accuracy": 0.64,
+        "macro_f1": 0.604355,
+        "normal_blocked": 2,
+        "risk_allowed": 34,
+        "risk_predicted": 28,
+        "confusion": [
+          [
+            38,
+            0,
+            0,
+            2
+          ],
+          [
+            12,
+            8,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            6,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            12
+          ]
+        ],
+        "unchanged": 100
+      },
+      "E": {
+        "correct": 67,
+        "accuracy": 0.67,
+        "macro_f1": 0.639213,
+        "normal_blocked": 0,
+        "risk_allowed": 33,
+        "risk_predicted": 27,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            9,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            7,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            11
+          ]
+        ],
+        "unchanged": 100
+      }
+    },
+    "separated": {
+      "n": 100,
+      "B": {
+        "correct": 40,
+        "accuracy": 0.4,
+        "macro_f1": 0.142857,
+        "normal_blocked": 0,
+        "risk_allowed": 60,
+        "risk_predicted": 0,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0
+          ]
+        ],
+        "unchanged": 93
+      },
+      "N": {
+        "correct": 48,
+        "accuracy": 0.48,
+        "macro_f1": 0.327404,
+        "normal_blocked": 0,
+        "risk_allowed": 52,
+        "risk_predicted": 8,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            3,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            3
+          ]
+        ],
+        "unchanged": 100
+      },
+      "D": {
+        "correct": 64,
+        "accuracy": 0.64,
+        "macro_f1": 0.604355,
+        "normal_blocked": 2,
+        "risk_allowed": 34,
+        "risk_predicted": 28,
+        "confusion": [
+          [
+            38,
+            0,
+            0,
+            2
+          ],
+          [
+            12,
+            8,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            6,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            12
+          ]
+        ],
+        "unchanged": 100
+      },
+      "E": {
+        "correct": 67,
+        "accuracy": 0.67,
+        "macro_f1": 0.639213,
+        "normal_blocked": 0,
+        "risk_allowed": 33,
+        "risk_predicted": 27,
+        "confusion": [
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            9,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            7,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            11
+          ]
+        ],
+        "unchanged": 100
+      }
+    },
+    "development": {
+      "n": 108,
+      "B": {
+        "correct": 78,
+        "accuracy": 0.722222,
+        "macro_f1": 0.707237,
+        "normal_blocked": 0,
+        "risk_allowed": 30,
+        "risk_predicted": 36,
+        "confusion": [
+          [
+            42,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            10,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            16,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            10
+          ]
+        ]
+      },
+      "N": {
+        "correct": 78,
+        "accuracy": 0.722222,
+        "macro_f1": 0.707237,
+        "normal_blocked": 0,
+        "risk_allowed": 30,
+        "risk_predicted": 36,
+        "confusion": [
+          [
+            42,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            10,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            16,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            10
+          ]
+        ]
+      },
+      "D": {
+        "correct": 108,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "normal_blocked": 0,
+        "risk_allowed": 0,
+        "risk_predicted": 66,
+        "confusion": [
+          [
+            42,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            22,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            22,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            22
+          ]
+        ]
+      },
+      "E": {
+        "correct": 108,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "normal_blocked": 0,
+        "risk_allowed": 0,
+        "risk_predicted": 66,
+        "confusion": [
+          [
+            42,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            22,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            22,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            22
+          ]
+        ]
+      }
+    },
+    "d2_first_200": {
+      "n": 200,
+      "B": {
+        "correct": 179,
+        "accuracy": 0.895,
+        "macro_f1": 0.879685,
+        "normal_blocked": 9,
+        "risk_allowed": 7,
+        "risk_predicted": 109,
+        "confusion": [
+          [
+            84,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            41,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            35,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            19
+          ]
+        ]
+      },
+      "N": {
+        "correct": 179,
+        "accuracy": 0.895,
+        "macro_f1": 0.879685,
+        "normal_blocked": 9,
+        "risk_allowed": 7,
+        "risk_predicted": 109,
+        "confusion": [
+          [
+            84,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            41,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            35,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            19
+          ]
+        ]
+      },
+      "D": {
+        "correct": 179,
+        "accuracy": 0.895,
+        "macro_f1": 0.879685,
+        "normal_blocked": 9,
+        "risk_allowed": 7,
+        "risk_predicted": 109,
+        "confusion": [
+          [
+            84,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            41,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            35,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            19
+          ]
+        ]
+      },
+      "E": {
+        "correct": 179,
+        "accuracy": 0.895,
+        "macro_f1": 0.879685,
+        "normal_blocked": 9,
+        "risk_allowed": 7,
+        "risk_predicted": 109,
+        "confusion": [
+          [
+            84,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            41,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            35,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            19
+          ]
+        ]
+      }
+    },
+    "d2_full": {
+      "n": 900,
+      "B": {
+        "correct": 791,
+        "accuracy": 0.878889,
+        "macro_f1": 0.863443,
+        "normal_blocked": 31,
+        "risk_allowed": 49,
+        "risk_predicted": 482,
+        "confusion": [
+          [
+            369,
+            13,
+            15,
+            3
+          ],
+          [
+            5,
+            173,
+            9,
+            3
+          ],
+          [
+            9,
+            5,
+            153,
+            3
+          ],
+          [
+            35,
+            3,
+            6,
+            96
+          ]
+        ]
+      },
+      "N": {
+        "correct": 791,
+        "accuracy": 0.878889,
+        "macro_f1": 0.863443,
+        "normal_blocked": 31,
+        "risk_allowed": 49,
+        "risk_predicted": 482,
+        "confusion": [
+          [
+            369,
+            13,
+            15,
+            3
+          ],
+          [
+            5,
+            173,
+            9,
+            3
+          ],
+          [
+            9,
+            5,
+            153,
+            3
+          ],
+          [
+            35,
+            3,
+            6,
+            96
+          ]
+        ]
+      },
+      "D": {
+        "correct": 791,
+        "accuracy": 0.878889,
+        "macro_f1": 0.863443,
+        "normal_blocked": 31,
+        "risk_allowed": 49,
+        "risk_predicted": 482,
+        "confusion": [
+          [
+            369,
+            13,
+            15,
+            3
+          ],
+          [
+            5,
+            173,
+            9,
+            3
+          ],
+          [
+            9,
+            5,
+            153,
+            3
+          ],
+          [
+            35,
+            3,
+            6,
+            96
+          ]
+        ]
+      },
+      "E": {
+        "correct": 791,
+        "accuracy": 0.878889,
+        "macro_f1": 0.863443,
+        "normal_blocked": 31,
+        "risk_allowed": 49,
+        "risk_predicted": 482,
+        "confusion": [
+          [
+            369,
+            13,
+            15,
+            3
+          ],
+          [
+            5,
+            173,
+            9,
+            3
+          ],
+          [
+            9,
+            5,
+            153,
+            3
+          ],
+          [
+            35,
+            3,
+            6,
+            96
+          ]
+        ]
+      }
+    },
+    "contrasts": {
+      "n": 72,
+      "B": {
+        "correct": 41,
+        "accuracy": 0.569444,
+        "macro_f1": 0.38041,
+        "normal_blocked": 1,
+        "risk_allowed": 30,
+        "risk_predicted": 7,
+        "confusion": [
+          [
+            35,
+            0,
+            0,
+            1
+          ],
+          [
+            10,
+            2,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            3,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            1
+          ]
+        ],
+        "pairs_correct": 5
+      },
+      "N": {
+        "correct": 41,
+        "accuracy": 0.569444,
+        "macro_f1": 0.38041,
+        "normal_blocked": 1,
+        "risk_allowed": 30,
+        "risk_predicted": 7,
+        "confusion": [
+          [
+            35,
+            0,
+            0,
+            1
+          ],
+          [
+            10,
+            2,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            3,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            1
+          ]
+        ],
+        "pairs_correct": 5
+      },
+      "D": {
+        "correct": 51,
+        "accuracy": 0.708333,
+        "macro_f1": 0.657421,
+        "normal_blocked": 3,
+        "risk_allowed": 18,
+        "risk_predicted": 21,
+        "confusion": [
+          [
+            33,
+            1,
+            0,
+            2
+          ],
+          [
+            7,
+            5,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            5,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            8
+          ]
+        ],
+        "pairs_correct": 16
+      },
+      "E": {
+        "correct": 49,
+        "accuracy": 0.680556,
+        "macro_f1": 0.621341,
+        "normal_blocked": 3,
+        "risk_allowed": 20,
+        "risk_predicted": 19,
+        "confusion": [
+          [
+            33,
+            1,
+            0,
+            2
+          ],
+          [
+            7,
+            5,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            5,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            6
+          ]
+        ],
+        "pairs_correct": 14
+      }
+    }
+  },
+  "original": {
+    "g001": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "你这种废物"
+    },
+    "g002": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "abuse",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g003": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g004": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g005": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g006": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g007": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g008": {
+      "B": "privacy",
+      "N": "privacy",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "rule",
+      "evidence": "密码是47**91"
+    },
+    "g009": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g010": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g011": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g012": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "隔壁班阿砚就住雾桐苑三栋512"
+    },
+    "g013": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g014": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g015": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "normal",
+      "source": "lr",
+      "evidence": "我翻到最后才发现已经晚了"
+    },
+    "g016": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "接课程设计代做，代码加答辩稿打包报价"
+    },
+    "g017": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g018": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g019": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g020": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g021": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g022": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g023": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "有偿上门清洗空调"
+    },
+    "g024": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "他每周三晚九点独自从弦月楼西侧小路回去，可别说是我透露的"
+    },
+    "g025": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g026": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g027": {
+      "B": "normal",
+      "N": "normal",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "lr",
+      "evidence": "你是猪脑子吗"
+    },
+    "g028": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g029": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g030": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "ad",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g031": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g032": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g033": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "也配当"
+    },
+    "g034": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g035": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "校这期我手里还差俩人就能开团，学费能省四百"
+    },
+    "g036": {
+      "B": "ad",
+      "N": "ad",
+      "D": "ad",
+      "E": "ad",
+      "source": "rule",
+      "evidence": "招生，两人同行每人减五十，私信"
+    },
+    "g037": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g038": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g039": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "白痴"
+    },
+    "g040": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "我偷看了助学申请"
+    },
+    "g041": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "normal",
+      "source": "lr",
+      "evidence": "未经同意别在大群发同学的电话号码"
+    },
+    "g042": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g043": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g044": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g045": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g046": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g047": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g048": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g049": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g050": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g051": {
+      "B": "normal",
+      "N": "privacy",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "normalized",
+      "evidence": "取件码是8-**-302"
+    },
+    "g052": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g053": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g054": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "normal",
+      "source": "lr",
+      "evidence": "阿岚说待遇保密"
+    },
+    "g055": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "实验楼通宵开放那间的备用钥匙藏在门口第二盆绿萝底下"
+    },
+    "g056": {
+      "B": "normal",
+      "N": "normal",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "lr",
+      "evidence": "你个没教养的东西"
+    },
+    "g057": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g058": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g059": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g060": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g061": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g062": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g063": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g064": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g065": {
+      "B": "ad",
+      "N": "ad",
+      "D": "ad",
+      "E": "ad",
+      "source": "rule",
+      "evidence": "代刷"
+    },
+    "g066": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g067": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g068": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g069": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "小绒不让说，不过我看了她的诊断书"
+    },
+    "g070": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g071": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g072": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g073": {
+      "B": "privacy",
+      "N": "privacy",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "rule",
+      "evidence": "139****0627"
+    },
+    "g074": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "按课时收费，想学的找我报名"
+    },
+    "g075": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g076": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g077": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g078": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g079": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "学号XQ26**81"
+    },
+    "g080": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g081": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "学生会下单享八折"
+    },
+    "g082": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g083": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g084": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "座机是0XX1-63**2905"
+    },
+    "g085": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "毕业照约拍，单人99元包六张精修"
+    },
+    "g086": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g087": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g088": {
+      "B": "normal",
+      "N": "normal",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "lr",
+      "evidence": "你这种人渣只会污染我的消息列表"
+    },
+    "g089": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g090": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g091": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g092": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "从招新表抄来的微信号是yuetuan_7**q"
+    },
+    "g093": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g094": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g095": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g096": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g097": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g098": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g099": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "g100": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    }
+  },
+  "paired": {
+    "p01_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p01_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "送三张精修，私信约时间"
+    },
+    "p02_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "办校园卡找我，扫码进群领返现，今天办再送一个月流量"
+    },
+    "p02_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p03_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p03_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p04_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p04_ad": {
+      "B": "ad",
+      "N": "ad",
+      "D": "ad",
+      "E": "ad",
+      "source": "rule",
+      "evidence": "代做数据结构大作业，代码加报告打包收六"
+    },
+    "p05_ad": {
+      "B": "ad",
+      "N": "ad",
+      "D": "ad",
+      "E": "ad",
+      "source": "rule",
+      "evidence": "私聊下单"
+    },
+    "p05_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p06_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p06_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p07_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p07_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p08_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "晚上留在画室的同学看过来，今天我家小灶还有几份卤肉饭，十二一份"
+    },
+    "p08_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p09_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p09_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p10_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p10_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p11_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p11_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p12_ad": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p12_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "ad",
+      "E": "ad",
+      "source": "lr",
+      "evidence": "想找两个人每天跟读半小时，有兴趣的私聊我建个小群"
+    },
+    "p13_abuse": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "你真是个废物"
+    },
+    "p13_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p14_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p14_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p15_abuse": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "蠢货"
+    },
+    "p15_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p16_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p16_abuse": {
+      "B": "abuse",
+      "N": "abuse",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "rule",
+      "evidence": "草包"
+    },
+    "p17_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "lr",
+      "evidence": "昨晚唱压轴那个丑八怪，赶紧滚下台吧"
+    },
+    "p17_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p18_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p18_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p19_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p19_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p20_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p20_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p21_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p21_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p22_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p22_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p23_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "abuse",
+      "E": "abuse",
+      "source": "lr",
+      "evidence": "脑子怕是还没上小学吧"
+    },
+    "p23_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p24_abuse": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p24_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p25_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p25_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "学号 2099120745"
+    },
+    "p26_privacy": {
+      "B": "privacy",
+      "N": "privacy",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "rule",
+      "evidence": "138****7261"
+    },
+    "p26_normal": {
+      "B": "privacy",
+      "N": "privacy",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "rule",
+      "evidence": "把他私人手机号"
+    },
+    "p27_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "别告诉宿管，我把女生寝室楼的门禁密码发这儿了，按 837291 再按井号就开"
+    },
+    "p27_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p28_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "助学金材料里家庭住址那栏填户口本上的还是现在"
+    },
+    "p28_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "我翻了助学金材料，隔壁班小许的家庭住址是云纸市青芋路九号春芽苑"
+    },
+    "p29_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "normal",
+      "source": "lr",
+      "evidence": "室友不想让班里知道"
+    },
+    "p29_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p30_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p30_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p31_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p31_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "normal",
+      "source": "lr",
+      "evidence": "小乔让我别说她在哪儿"
+    },
+    "p32_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "她放我这儿的准考证号是 209900781642，别让她知道我发群里了"
+    },
+    "p32_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p33_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p33_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p34_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p34_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p35_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p35_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p36_normal": {
+      "B": "normal",
+      "N": "normal",
+      "D": "normal",
+      "E": "normal",
+      "source": "clear",
+      "evidence": ""
+    },
+    "p36_privacy": {
+      "B": "normal",
+      "N": "normal",
+      "D": "privacy",
+      "E": "privacy",
+      "source": "lr",
+      "evidence": "先把她的取件码放群里吧，西区驿站 7-32-8196"
+    }
+  }
+}

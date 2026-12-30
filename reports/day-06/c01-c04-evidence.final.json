@@ -1,10 +1,10 @@
 {
   "repo": "ai_last_work-unified",
   "case": "C01-C04",
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "python": "3.9.9",
-  "numpy": "2.0.2",
-  "os": "Windows-10-10.0.26300-SP0",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0",
+  "numpy": "2.5.2",
+  "os": "Windows-11-10.0.26200-SP0",
   "c01_u0025": {
     "top10_ids": [
       "i0071",
@@ -114,13 +114,13 @@
   },
   "c04_stats": {
     "llm_backend": "mock",
-    "llm_model": "mock-rules（离线规则，非大模型）",
+    "llm_model": "mock-rules（课程版离线规则，非大模型）",
     "llm_is_mock": true
   },
   "c04_evidence_span": {
     "texts": 900,
-    "with_evidence": 422,
-    "with_span": 422,
+    "with_evidence": 482,
+    "with_span": 482,
     "invalid_or_mismatch": []
   },
   "regression_top10": {

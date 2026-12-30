@@ -28,6 +28,10 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def sha256_lf(path):
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def port_free():
     sock = socket.socket()
     try:
@@ -83,16 +87,22 @@ def main():
         raise RuntimeError("port %d is already in use" % PORT)
     RAW.mkdir(parents=True, exist_ok=True)
     requests = ROOT / "reports" / "perf" / "requests.json"
-    source_files = ["app/main.py", "app/static/index.html", "ml/recommend_service.py", "ml/llm_client.py"]
+    # compat 压测不复核预置帖、不加载审核权重、不访问静态页面。
+    source_files = ["app/main.py", "app/auth.py", "app/store.py", "ml/data.py",
+                    "ml/recommend.py", "ml/recommend_service.py", "ml/llm_client.py",
+                    "scripts/bench_recommend.py", "scripts/experiment_performance.py",
+                    "data/users.csv", "data/items.csv", "data/interactions.csv", "data/context.csv"]
     metadata = {
-        "schema": "final-performance-run/v1",
+        "schema": "final-performance-run/v2",
         "git_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
         "working_tree_note": "结果由当前工作树实际进程产生；除 commit 外必须同时核对 source_sha256。",
         "source_sha256": {name: sha256(ROOT / name) for name in source_files},
+        "source_sha256_lf": {name: sha256_lf(ROOT / name) for name in source_files},
         "environment": {"python": sys.version.split()[0], "numpy": np.__version__, "os": platform.platform()},
         "protocol": {"method": "GET", "path": "/api/recommend", "k": 10, "n": 240, "warmup": 20,
                      "levels": [1, 4, 8], "repeats": 3, "variants": ["day4-opt-off", "day4-opt-on"],
-                     "requests_sha256": sha256(requests), "fresh_process_per_run": True},
+                     "requests_sha256": sha256(requests), "requests_sha256_lf": sha256_lf(requests),
+                     "fresh_process_per_run": True},
         "runs": [],
     }
     all_records = {}
@@ -128,7 +138,10 @@ def main():
                     raw_file = out_dir / ("c%d_r%d.jsonl" % (level, repeat))
                     shutil.copyfile(generated_file, raw_file)
                     records = [json.loads(line) for line in raw_file.read_text(encoding="utf-8").splitlines() if line]
-                    if len(records) != 240 or any(r.get("http_status") != 200 or r.get("error") for r in records):
+                    if (len(records) != metadata["protocol"]["n"]
+                            or len({r["request_id"] for r in records}) != len(records)
+                            or any(r.get("http_status") != 200 or r.get("error")
+                                   or not r.get("response_sha256") for r in records)):
                         raise RuntimeError("invalid raw records in " + str(raw_file))
                     all_records[(variant, level)].extend(records)
                     run_summary = json.loads((work_dir / "summary.json").read_text(encoding="utf-8"))
@@ -139,7 +152,7 @@ def main():
                                              "app_pid": proc.pid, "started_at": started,
                                              "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                                              "raw_file": str(raw_file.relative_to(ROOT)), "records": len(records),
-                                             "errors": 0, "command": command,
+                                             "errors": 0, "command": ["python", *[v.replace(str(ROOT) + os.sep, "") for v in command[1:]]],
                                              "content_versions": sorted({r.get("content_version") for r in records})})
                     # _work 保留为本次新增中间证据，避免 Windows 下即时清理引起目录竞争。
                     print("finished", variant, "c", level, "r", repeat, flush=True)
@@ -165,7 +178,7 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=list(slice_rows[0]))
         writer.writeheader()
         writer.writerows(slice_rows)
-    semantic_mismatches = []
+    semantic_mismatches, checked = [], 0
     for level in (1, 4, 8):
         for repeat in range(1, 4):
             paths = {variant: RAW / variant / ("c%d_r%d.jsonl" % (level, repeat))
@@ -174,7 +187,10 @@ def main():
             for variant, path in paths.items():
                 bodies[variant] = {r["request_id"]: r["response_sha256"] for r in
                                    (json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line)}
+            if bodies["day4-opt-off"].keys() != bodies["day4-opt-on"].keys():
+                raise RuntimeError("优化前后请求编号不一致")
             for request_id in sorted(bodies["day4-opt-off"]):
+                checked += 1
                 if bodies["day4-opt-off"][request_id] != bodies["day4-opt-on"].get(request_id):
                     semantic_mismatches.append({"concurrency": level, "repeat": repeat, "request_id": request_id})
     comparisons = {}
@@ -188,7 +204,7 @@ def main():
             "server_p95_change_percent": round((on["server_total_ms_p95"] / off["server_total_ms_p95"] - 1) * 100, 3),
         }
     output = {**metadata, "aggregates": aggregates, "comparisons": comparisons,
-              "same_semantic": {"checked_requests": 3 * 3 * 240, "mismatches": semantic_mismatches,
+              "same_semantic": {"checked_requests": checked, "mismatches": semantic_mismatches,
                                 "all_identical": not semantic_mismatches},
               "interpretation": ["收益必须按 c1/c4/c8 分别报告，不把某一并发档外推到全部负载。",
                                  "各阶段 P95 来自不同请求，不能相加得到端到端 P95。",

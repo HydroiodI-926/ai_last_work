@@ -15,6 +15,7 @@ export const photoCredits = optionalJSON('/static/photos/credits.json');
 
 export function createReader(api) {
   let items = [], recommendations = [], bookmarks = [];
+  let recommendedById = new Map(), loadedLimit = $('limit').value;
   let posts = {}, credits = {};
   let page = new Map(), selected, displayedItem, saved = false;
   let channel = '为你推荐', visible = 12, sequence = 0;
@@ -86,7 +87,9 @@ export function createReader(api) {
     const matches = ranked ? recommendations : selectPosts(source, posts, query, filter);
     const ids = new Set(matches.map(r => r.item_id));
     const inTop = recommendations.filter(r => ids.has(r.item_id));
-    const list = recommendedOnly ? inTop : matches;
+    // 普通频道和搜索仅补回本次推荐的依据，不改变目录顺序或收藏列表。
+    const list = recommendedOnly ? inTop : canFilter
+      ? matches.map(item => recommendedById.get(item.item_id) || item) : matches;
     $('resultScope').hidden = !canFilter;
     $('onlyRecommended').setAttribute('aria-pressed',String(recommendedOnly));
     $('scopeInfo').textContent = canFilter
@@ -99,7 +102,7 @@ export function createReader(api) {
       button.setAttribute('aria-pressed', String(!saved && button.dataset.topic === active));
     }
     syncMore();
-    $('limit').hidden = !ranked;
+    $('limit').hidden = saved;
     $('countHint').textContent = saved ? '共 ' + list.length + ' 条' : '';
     $('loadMore').hidden = ranked || rows.length === list.length;
     $('count').textContent = bookmarks.length || '';
@@ -112,17 +115,21 @@ export function createReader(api) {
   async function load() {
     const request = ++sequence;
     const stamp = bookmarked;
+    const limit = $('limit').value;
     $('refresh').disabled = true;
     message();
     $('list').setAttribute('aria-busy', 'true');
     if (!page.size) $('list').innerHTML = panelState('loading', '正在加载帖子…');
     try {
       const [rec, community, content, photos] = await Promise.all([
-        api('recommend?k=' + $('limit').value), api('community'), catalog, photoCredits,
+        api('recommend?k=' + limit), api('community'), catalog, photoCredits,
       ]);
       if (request !== sequence) return;
       items = community.items;
-      recommendations = rec;
+      const byId = new Map(items.map(item => [item.item_id, item]));
+      recommendations = rec.map(item => ({...byId.get(item.item_id), ...item}));
+      recommendedById = new Map(recommendations.map(item => [item.item_id, item]));
+      loadedLimit = limit;
       if (stamp === bookmarked) bookmarks = community.bookmarks;
       posts = content;
       credits = photos;
@@ -131,7 +138,10 @@ export function createReader(api) {
       render();
     } catch (err) {
       if (request !== sequence) return;
-      if (page.size) message(err.message);
+      if (page.size) {
+        $('limit').value = loadedLimit;
+        message(err.message);
+      }
       else {
         $('resultScope').hidden = true;
         $('list').innerHTML = retryState('帖子');
@@ -259,7 +269,18 @@ export function createReader(api) {
   $('refresh').onclick = load;
   $('loadMore').onclick = () => { visible += 12; render(); };
 
+  // 删帖后立即移除旧内容，重新取数时保留当前检索、推荐范围和分页。
+  function reload() {
+    items = []; recommendations = []; bookmarks = [];
+    recommendedById.clear();
+    page.clear();
+    updateWhy();
+    $('loadMore').hidden = true;
+    return load();
+  }
+
   return {
+    reload,
     open(isSaved, userId) {
       viewerId = userId;
       saved = isSaved;
@@ -270,10 +291,7 @@ export function createReader(api) {
       $('query').placeholder = saved ? '搜索收藏' : '搜索校园帖子';
       $('feedTitle').innerHTML = saved ? heading('bookmarks', '我的收藏') : heading('feed', '推荐流');
       expand(false);
-      page.clear();
-      updateWhy();
-      $('loadMore').hidden = true;
-      load();
+      reload();
     },
     leave() {
       sequence++;
@@ -286,10 +304,11 @@ export function createReader(api) {
     clear() {
       viewerId = null;
       items = []; recommendations = []; bookmarks = [];
+      recommendedById.clear();
       saved = false;
       page.clear();
       saving.clear();
-      $('limit').value = '10';
+      loadedLimit = $('limit').value = '10';
       $('query').value = '';
       $('list').replaceChildren();
       updateWhy();

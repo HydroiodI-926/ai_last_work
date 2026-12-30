@@ -71,12 +71,8 @@ def main(argv=None):
     combo_ids = [r["combo_id"] for r in srows]
 
     d = D.load_all(args.data)
-    X, y, vocab, labels = D.build_text_matrix(d["texts"])
-    X = np.asarray(X, dtype=np.float64)
-    y = np.asarray(y)
-
     # 只取 675 train pool —— 与 Day2 split.json 的 train_pool_idx 一致；不使用 test_idx
-    tr_pool, te_idx = D.train_test_split(list(range(len(y))), lc["test_ratio"], seed=int(lc["split_seed"]))
+    tr_pool, te_idx = D.train_test_split(list(range(len(d["texts"]))), lc["test_ratio"], seed=int(lc["split_seed"]))
     assert len(tr_pool) == 675 and len(te_idx) == 225
     # 安全断言：以下所有索引都不在 te_idx 中
     tr_pool_set = set(int(i) for i in tr_pool)
@@ -89,6 +85,8 @@ def main(argv=None):
         fit_idx = [tr_pool[i] for i in sub_fit]
         val_idx = [tr_pool[i] for i in sub_val]
         assert not (set(fit_idx) & set(te_idx)) and not (set(val_idx) & set(te_idx))
+        X, y, _, _ = D.build_text_matrix(d["texts"], fit_indices=fit_idx)
+        X = X.astype(np.float64)
         Xf, yf, Xv, yv = X[fit_idx], y[fit_idx], X[val_idx], y[val_idx]
         res = {}
         for cid, (l2, lr) in zip(combo_ids, grid):

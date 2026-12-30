@@ -1,0 +1,255 @@
+{
+  "train_n": 915,
+  "d2_train_n": 675,
+  "split_seed": 7,
+  "epochs": 400,
+  "features": 813,
+  "development": 108,
+  "development_labels": {
+    "normal": 42,
+    "privacy": 22,
+    "abuse": 22,
+    "ad": 22
+  },
+  "selection": "先限制正常误拦不超过1条，超出则先最小化超额。再按 Macro-F1 降序、误拦升序、阈值降序。",
+  "sha256_lf": {
+    "data/texts.csv": "e12c3388f1b6e631ca9479a31b616b6dad3a85d5ac996c2202421e75608cb584",
+    "extensions/audit/train/audit_language.csv": "6e4b98fb55a6f59eda10c7a82d77c459bb9dd47c92d4d588f80d90d88802d75d",
+    "extensions/audit/cases/campus_audit_cases.csv": "f8377bd35749c38c17d8675438b58a692c411b6f6365d4b1aba601b9c205b11a",
+    "extensions/audit/cases/campus_audit_holdout.csv": "f75d0128bbeaebcbc1e6e6fc883462bdf36edce0ec93041e5f8ba4f7231ddad9"
+  },
+  "best": {
+    "lr": 0.5,
+    "l2": 0.0001,
+    "threshold": 0.6,
+    "normal_blocked": 0,
+    "risk_allowed": 0,
+    "macro_f1": 1.0
+  },
+  "grid": [
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.4,
+      "normal_blocked": 1,
+      "risk_allowed": 1,
+      "macro_f1": 0.982678
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.5,
+      "normal_blocked": 0,
+      "risk_allowed": 2,
+      "macro_f1": 0.982558
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.6,
+      "normal_blocked": 0,
+      "risk_allowed": 5,
+      "macro_f1": 0.955141
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.7,
+      "normal_blocked": 0,
+      "risk_allowed": 9,
+      "macro_f1": 0.920609
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.8,
+      "normal_blocked": 0,
+      "risk_allowed": 14,
+      "macro_f1": 0.874468
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.9,
+      "normal_blocked": 0,
+      "risk_allowed": 24,
+      "macro_f1": 0.773504
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "threshold": 0.95,
+      "normal_blocked": 0,
+      "risk_allowed": 29,
+      "macro_f1": 0.719284
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.4,
+      "normal_blocked": 1,
+      "risk_allowed": 1,
+      "macro_f1": 0.982678
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.5,
+      "normal_blocked": 0,
+      "risk_allowed": 4,
+      "macro_f1": 0.96453
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.6,
+      "normal_blocked": 0,
+      "risk_allowed": 5,
+      "macro_f1": 0.955141
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.7,
+      "normal_blocked": 0,
+      "risk_allowed": 12,
+      "macro_f1": 0.892372
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.8,
+      "normal_blocked": 0,
+      "risk_allowed": 18,
+      "macro_f1": 0.836288
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.9,
+      "normal_blocked": 0,
+      "risk_allowed": 25,
+      "macro_f1": 0.76299
+    },
+    {
+      "lr": 0.1,
+      "l2": 0.01,
+      "threshold": 0.95,
+      "normal_blocked": 0,
+      "risk_allowed": 30,
+      "macro_f1": 0.707237
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.4,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "macro_f1": 1.0
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.5,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "macro_f1": 1.0
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.6,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "macro_f1": 1.0
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.7,
+      "normal_blocked": 0,
+      "risk_allowed": 2,
+      "macro_f1": 0.982558
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.8,
+      "normal_blocked": 0,
+      "risk_allowed": 3,
+      "macro_f1": 0.973661
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.9,
+      "normal_blocked": 0,
+      "risk_allowed": 6,
+      "macro_f1": 0.946429
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.0001,
+      "threshold": 0.95,
+      "normal_blocked": 0,
+      "risk_allowed": 13,
+      "macro_f1": 0.8841
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.4,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "macro_f1": 1.0
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.5,
+      "normal_blocked": 0,
+      "risk_allowed": 1,
+      "macro_f1": 0.991245
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.6,
+      "normal_blocked": 0,
+      "risk_allowed": 3,
+      "macro_f1": 0.973661
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.7,
+      "normal_blocked": 0,
+      "risk_allowed": 4,
+      "macro_f1": 0.96453
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.8,
+      "normal_blocked": 0,
+      "risk_allowed": 10,
+      "macro_f1": 0.911156
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.9,
+      "normal_blocked": 0,
+      "risk_allowed": 22,
+      "macro_f1": 0.796221
+    },
+    {
+      "lr": 0.5,
+      "l2": 0.01,
+      "threshold": 0.95,
+      "normal_blocked": 0,
+      "risk_allowed": 28,
+      "macro_f1": 0.73136
+    }
+  ]
+}

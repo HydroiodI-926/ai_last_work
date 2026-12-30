@@ -1,12 +1,12 @@
 {
   "schema": "supplementary-moderation/v1",
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "python": "3.9.9",
-  "numpy": "2.0.2",
-  "os": "Windows-10-10.0.26300-SP0",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0",
+  "numpy": "2.5.2",
+  "os": "Windows-11-10.0.26200-SP0",
   "source": "reports\\llm\\day-03\\per_sample.json",
   "source_sha256": "9764477de3440154a645def8a2ba790ae53d4d5cf0c70d372a90291fed7a9f61",
-  "group_rule": "直接按 texts.csv/per_sample.json 的 label_source=groupA/groupB 分组；groupB 是第二标注组来源消息，金标与文本可能不同源。",
+  "group_rule": "直接按 texts.csv/per_sample.json 的 label_source=groupA/groupB 分组；生成器为 groupB 替换原文句式并保留原标签。",
   "grouped_metrics": {
     "all": {
       "original": {
@@ -134,5 +134,5 @@
     "day2_evidence_class": "valid_substring",
     "day2_strict_hit": 1
   },
-  "note": "标签分类与证据可回溯是不同指标；本轮未改审核规则，因此不伪造新 200 条独立样本结果。"
+  "note": "标签分类与证据可回溯是不同指标；此处复算 Day 3 归档。当前课程规则与首轮规则见 scripts/check_course_audit.py。"
 }

@@ -1,9 +1,9 @@
 {
   "schema": "supplementary-kmeans/v1",
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "python": "3.9.9",
-  "numpy": "2.0.2",
-  "os": "Windows-10-10.0.26300-SP0",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0",
+  "numpy": "2.5.2",
+  "os": "Windows-11-10.0.26200-SP0",
   "normalization": "X = R / (row_l2_norm + 1e-9)，与既有聚类实验一致",
   "task_reference_silhouette": {
     "value": 0.2712,

@@ -1,145 +1,223 @@
-{"status": "blocked", "candidate_annotation_files": [], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
-{"status": "ready", "candidate_annotation_files": ["E:\\pyproject\\ai_last_work\\code\\ai_last_work\\la_status_3bna0g8p\\annotator_X.csv", "E:\\pyproject\\ai_last_work\\code\\ai_last_work\\la_status_3bna0g8p\\annotator_Y.csv"], "message": "缺少两份按 text_id 配对的独立人工盲标；模板见 reports/label_agreement/blind_template_A.csv / _B.csv"}
-test_batch_rejects_malformed_entries (tests.test_app_integration.AppIntegrationTest) ... ok
-test_batch_rejects_missing_request_id (tests.test_app_integration.AppIntegrationTest) ... ok
-test_batch_rejects_negative_k (tests.test_app_integration.AppIntegrationTest) ... ok
-test_batch_rejects_unknown_user_with_400 (tests.test_app_integration.AppIntegrationTest)
+{"status": "blocked", "candidate_annotation_files": [], "message": "候选文件不足两份，空白模板在 reports/label_agreement/blank/。"}
+{"status": "ready", "candidate_annotation_files": ["annotator_X.csv", "annotator_Y.csv"], "message": "仅发现两个或更多候选文件，未验证独立性和标注内容。"}
+test_duplicate_missing_and_invalid_labels_rejected (tests.test_annotation_pair.AnnotationPairTests.test_duplicate_missing_and_invalid_labels_rejected) ... ok
+test_first_annotations_and_matching_ids (tests.test_annotation_pair.AnnotationPairTests.test_first_annotations_and_matching_ids) ... ok
+test_misaligned_rows_or_conflicting_duplicates_rejected (tests.test_annotation_pair.AnnotationPairTests.test_misaligned_rows_or_conflicting_duplicates_rejected) ... ok
+test_reject_foreign_ids_on_both_sides (tests.test_annotation_pair.AnnotationPairTests.test_reject_foreign_ids_on_both_sides) ... ok
+test_row_order_does_not_change_matches (tests.test_annotation_pair.AnnotationPairTests.test_row_order_does_not_change_matches) ... ok
+test_swapping_labels_with_identical_totals_is_detected (tests.test_annotation_pair.AnnotationPairTests.test_swapping_labels_with_identical_totals_is_detected) ... ok
+test_batch_rejects_malformed_entries (tests.test_app_integration.AppIntegrationTest.test_batch_rejects_malformed_entries) ... ok
+test_batch_rejects_missing_request_id (tests.test_app_integration.AppIntegrationTest.test_batch_rejects_missing_request_id) ... ok
+test_batch_rejects_negative_k (tests.test_app_integration.AppIntegrationTest.test_batch_rejects_negative_k) ... ok
+test_batch_rejects_unknown_user_with_400 (tests.test_app_integration.AppIntegrationTest.test_batch_rejects_unknown_user_with_400)
 batch 里未知用户统一 400（与单条路由的 404 区分：整批请求体不合法）。 ... ok
-test_blocked_publishes_do_not_change_candidates_or_version (tests.test_app_integration.AppIntegrationTest) ... ok
-test_cache_hit_headers_and_cache_disabled_same_semantics (tests.test_app_integration.AppIntegrationTest) ... ok
-test_degraded_normal_audit_does_not_publish (tests.test_app_integration.AppIntegrationTest) ... ok
-test_explain_handles_newline_in_reason (tests.test_app_integration.AppIntegrationTest) ... ok
-test_explain_identity_for_all_five_templates (tests.test_app_integration.AppIntegrationTest)
+test_blocked_publishes_do_not_change_candidates_or_version (tests.test_app_integration.AppIntegrationTest.test_blocked_publishes_do_not_change_candidates_or_version) ... ok
+test_cache_hit_headers_and_cache_disabled_same_semantics (tests.test_app_integration.AppIntegrationTest.test_cache_hit_headers_and_cache_disabled_same_semantics) ... ok
+test_degraded_normal_audit_does_not_publish (tests.test_app_integration.AppIntegrationTest.test_degraded_normal_audit_does_not_publish) ... ok
+test_explain_handles_newline_in_reason (tests.test_app_integration.AppIntegrationTest.test_explain_handles_newline_in_reason) ... ok
+test_explain_identity_for_all_five_templates (tests.test_app_integration.AppIntegrationTest.test_explain_identity_for_all_five_templates)
 五种冻结文案（N04）在 mock 下都必须逐字恒等。 ... ok
-test_explain_ignores_injected_reason_in_title (tests.test_app_integration.AppIntegrationTest) ... ok
-test_explain_mock_is_identity_mapping (tests.test_app_integration.AppIntegrationTest) ... ok
-test_explain_returns_reason_verbatim_for_fallback_with_injection_title (tests.test_app_integration.AppIntegrationTest)
+test_explain_ignores_injected_reason_in_title (tests.test_app_integration.AppIntegrationTest.test_explain_ignores_injected_reason_in_title) ... ok
+test_explain_mock_is_identity_mapping (tests.test_app_integration.AppIntegrationTest.test_explain_mock_is_identity_mapping) ... ok
+test_explain_returns_reason_verbatim_for_fallback_with_injection_title (tests.test_app_integration.AppIntegrationTest.test_explain_returns_reason_verbatim_for_fallback_with_injection_title)
 D5-V1 回归：fallback reason 内嵌了含 `依据: ` 的标题，不能被 rsplit 截断。 ... ok
-test_publish_injected_title_then_recommend_reason_not_truncated (tests.test_app_integration.AppIntegrationTest)
+test_publish_injected_title_then_recommend_reason_not_truncated (tests.test_app_integration.AppIntegrationTest.test_publish_injected_title_then_recommend_reason_not_truncated)
 HTTP 级（函数级直调路由）：发布含 `依据: ` 的正常文本 -> 推荐首条 reason 完整。 ... ok
-test_publish_normal_adds_dynamic_candidate_bumps_version_clears_cache (tests.test_app_integration.AppIntegrationTest) ... ok
-test_recommend_batch_equals_single_mixed_users_k (tests.test_app_integration.AppIntegrationTest) ... ok
-test_recommend_candidates_are_uninteracted_and_reason_basis_real (tests.test_app_integration.AppIntegrationTest) ... ok
-test_recommend_negative_k_is_400 (tests.test_app_integration.AppIntegrationTest) ... ok
-test_short_text_still_400_before_audit (tests.test_app_integration.AppIntegrationTest) ... ok
-test_stats_has_content_version (tests.test_app_integration.AppIntegrationTest) ... ok
-test_moderate_degrades_after_three_attempts_without_network (tests.test_app_integration.C03FaultPathTest) ... ok
-test_publish_blocks_when_transport_fails (tests.test_app_integration.C03FaultPathTest) ... ok
-test_recommend_keeps_rule_reason_when_explain_raises (tests.test_app_integration.C03FaultPathTest) ... ok
-test_evidence_span_equals_verbatim_slice_for_long_text (tests.test_app_integration.C04BackendDisclosureTest) ... ok
-test_static_page_renders_backend_and_highlights_span (tests.test_app_integration.C04BackendDisclosureTest) ... ok
-test_stats_discloses_mock_and_drops_qwen_name (tests.test_app_integration.C04BackendDisclosureTest) ... ok
-test_all_200_fixed_sample_returns_seven_field_contract (tests.test_audit.AuditContractTest)
+test_publish_normal_adds_dynamic_candidate_bumps_version_clears_cache (tests.test_app_integration.AppIntegrationTest.test_publish_normal_adds_dynamic_candidate_bumps_version_clears_cache) ... ok
+test_recommend_batch_equals_single_mixed_users_k (tests.test_app_integration.AppIntegrationTest.test_recommend_batch_equals_single_mixed_users_k) ... ok
+test_recommend_candidates_are_uninteracted_and_reason_basis_real (tests.test_app_integration.AppIntegrationTest.test_recommend_candidates_are_uninteracted_and_reason_basis_real) ... ok
+test_recommend_negative_k_is_400 (tests.test_app_integration.AppIntegrationTest.test_recommend_negative_k_is_400) ... ok
+test_short_text_still_400_before_audit (tests.test_app_integration.AppIntegrationTest.test_short_text_still_400_before_audit) ... ok
+test_stats_has_content_version (tests.test_app_integration.AppIntegrationTest.test_stats_has_content_version) ... ok
+test_moderate_degrades_after_three_attempts_without_network (tests.test_app_integration.C03FaultPathTest.test_moderate_degrades_after_three_attempts_without_network) ... ok
+test_publish_blocks_when_transport_fails (tests.test_app_integration.C03FaultPathTest.test_publish_blocks_when_transport_fails)
+审核传输失败 -> 即使降级标签是 normal，也 published=false 且不动内容版本。 ... ok
+test_recommend_keeps_rule_reason_when_explain_raises (tests.test_app_integration.C03FaultPathTest.test_recommend_keeps_rule_reason_when_explain_raises)
+解释器抛 OSError 时推荐仍返回 200，且理由就是规则依据句（不是空串/异常）。 ... ok
+test_evidence_span_equals_verbatim_slice_for_long_text (tests.test_app_integration.C04BackendDisclosureTest.test_evidence_span_equals_verbatim_slice_for_long_text) ... ok
+test_static_page_renders_backend_and_highlights_span (tests.test_app_integration.C04BackendDisclosureTest.test_static_page_renders_backend_and_highlights_span) ... ok
+test_stats_discloses_mock_and_drops_qwen_name (tests.test_app_integration.C04BackendDisclosureTest.test_stats_discloses_mock_and_drops_qwen_name) ... ok
+test_all_200_fixed_sample_returns_seven_field_contract (tests.test_audit.AuditContractTest.test_all_200_fixed_sample_returns_seven_field_contract)
 200 条固定样本（docs/schema.md 的 D2 前 200）全部满足 audit-result v1。 ... ok
-test_confidence_out_of_range_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_empty_response_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_evidence_span_mismatch_is_invalid_evidence (tests.test_audit.AuditContractTest) ... ok
-test_invalid_evidence_not_substring_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_invalid_json_retries_three_times_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_invalid_label_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_missing_field_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_mock_normal_ok (tests.test_audit.AuditContractTest) ... ok
-test_retry_then_success_attempts_two (tests.test_audit.AuditContractTest) ... ok
-test_success_first_attempt_attempts_one (tests.test_audit.AuditContractTest) ... ok
-test_top_level_json_array_is_invalid_json (tests.test_audit.AuditContractTest)
+test_confidence_out_of_range_retries_then_degrades (tests.test_audit.AuditContractTest.test_confidence_out_of_range_retries_then_degrades) ... ok
+test_empty_response_retries_then_degrades (tests.test_audit.AuditContractTest.test_empty_response_retries_then_degrades) ... ok
+test_evidence_span_mismatch_is_invalid_evidence (tests.test_audit.AuditContractTest.test_evidence_span_mismatch_is_invalid_evidence) ... ok
+test_invalid_evidence_not_substring_retries_then_degrades (tests.test_audit.AuditContractTest.test_invalid_evidence_not_substring_retries_then_degrades) ... ok
+test_invalid_json_retries_three_times_then_degrades (tests.test_audit.AuditContractTest.test_invalid_json_retries_three_times_then_degrades) ... ok
+test_invalid_label_retries_then_degrades (tests.test_audit.AuditContractTest.test_invalid_label_retries_then_degrades) ... ok
+test_missing_field_retries_then_degrades (tests.test_audit.AuditContractTest.test_missing_field_retries_then_degrades) ... ok
+test_mock_normal_ok (tests.test_audit.AuditContractTest.test_mock_normal_ok) ... ok
+test_offline_fallback_reports_evidence_without_publishing_approval (tests.test_audit.AuditContractTest.test_offline_fallback_reports_evidence_without_publishing_approval) ... ok
+test_offline_uses_phrases_and_distinguishes_context (tests.test_audit.AuditContractTest.test_offline_uses_phrases_and_distinguishes_context) ... ok
+test_retry_then_success_attempts_two (tests.test_audit.AuditContractTest.test_retry_then_success_attempts_two) ... ok
+test_success_first_attempt_attempts_one (tests.test_audit.AuditContractTest.test_success_first_attempt_attempts_one) ... ok
+test_top_level_json_array_is_invalid_json (tests.test_audit.AuditContractTest.test_top_level_json_array_is_invalid_json)
 残遗留 bug 回归：顶层 JSON 数组 [ {...} ] 不能被切片成对象当 ok。 ... ok
-test_top_level_json_array_with_prose_is_invalid_json (tests.test_audit.AuditContractTest) ... ok
-test_transport_error_retries_then_degrades (tests.test_audit.AuditContractTest) ... ok
-test_trigger_after_twelfth_char_evidence_covers_trigger (tests.test_audit.AuditContractTest)
+test_top_level_json_array_with_prose_is_invalid_json (tests.test_audit.AuditContractTest.test_top_level_json_array_with_prose_is_invalid_json) ... ok
+test_topic_alone_does_not_substantiate_abuse (tests.test_audit.AuditContractTest.test_topic_alone_does_not_substantiate_abuse) ... ok
+test_transport_error_retries_then_degrades (tests.test_audit.AuditContractTest.test_transport_error_retries_then_degrades) ... ok
+test_trigger_after_twelfth_char_evidence_covers_trigger (tests.test_audit.AuditContractTest.test_trigger_after_twelfth_char_evidence_covers_trigger)
 F08 核心回归：触发词「微信」在第 12 字之后，证据必须覆盖它。 ... ok
-test_f05_first_step_matches_mean_gradient_not_sum (tests.test_hparam.F05GradientScaleTest) ... ok
-test_f05_loss_history_is_per_epoch (tests.test_hparam.F05GradientScaleTest) ... ok
-test_f05_weight_and_bias_same_scale (tests.test_hparam.F05GradientScaleTest) ... ok
-test_f05_weight_step_equals_manual_mean_gradient (tests.test_hparam.F05GradientScaleTest) ... ok
-test_f06_choose_k_fits_each_k_once (tests.test_hparam.F06FirstIterationTest) ... ok
-test_f06_kmeans_history_records_actual_iterations (tests.test_hparam.F06FirstIterationTest) ... ok
-test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (tests.test_hparam.F06FirstIterationTest) ... ok
-test_cohen_kappa_known_small_example (tests.test_hparam.LabelAgreementMethodTest) ... ok
-test_status_blocked_then_ready_in_temp_dir (tests.test_hparam.LabelAgreementMethodTest)
+test_course_path_never_loads_extension (tests.test_audit_generalization.GeneralizationTest.test_course_path_never_loads_extension) ... ok
+test_guarded_terms_never_remove_masked_phone (tests.test_audit_generalization.GeneralizationTest.test_guarded_terms_never_remove_masked_phone) ... ok
+test_http_publish_and_no_external_call (tests.test_audit_generalization.GeneralizationTest.test_http_publish_and_no_external_call) ... ok
+test_learning_never_changes_the_original_catalog (tests.test_audit_generalization.GeneralizationTest.test_learning_never_changes_the_original_catalog) ... ok
+test_no_extra_block_for_everyday_phrases (tests.test_audit_generalization.GeneralizationTest.test_no_extra_block_for_everyday_phrases) ... ok
+test_raw_offsets_after_normalizing (tests.test_audit_generalization.GeneralizationTest.test_raw_offsets_after_normalizing) ... ok
+test_remote_data_still_needs_valid_evidence (tests.test_audit_generalization.GeneralizationTest.test_remote_data_still_needs_valid_evidence) ... ok
+test_access_and_logout (tests.test_campus.CampusTest.test_access_and_logout) ... ok
+test_author_isolation_stats_and_restart (tests.test_campus.CampusTest.test_author_isolation_stats_and_restart) ... ok
+test_catalog_and_bookmarks_are_isolated_and_persistent (tests.test_campus.CampusTest.test_catalog_and_bookmarks_are_isolated_and_persistent) ... ok
+test_compat_read_only (tests.test_campus.CampusTest.test_compat_read_only) ... ok
+test_concurrent_publish_and_feed (tests.test_campus.CampusTest.test_concurrent_publish_and_feed) ... ok
+test_context_rules_apply_to_publish_and_evidence (tests.test_campus.CampusTest.test_context_rules_apply_to_publish_and_evidence) ... ok
+test_experiment_texts_are_not_exposed_by_the_app (tests.test_campus.CampusTest.test_experiment_texts_are_not_exposed_by_the_app) ... ok
+test_photo_post_restart_and_existing_text_only_records (tests.test_campus.CampusTest.test_photo_post_restart_and_existing_text_only_records) ... ok
+test_preset_pagination_and_restart_do_not_republish (tests.test_campus.CampusTest.test_preset_pagination_and_restart_do_not_republish) ... ok
+test_presets_match_catalog_and_original_author (tests.test_campus.CampusTest.test_presets_match_catalog_and_original_author) ... ok
+test_publish_size_limit (tests.test_campus.CampusTest.test_publish_size_limit) ... ok
+test_reject_bad_images_and_invalid_titles_before_moderation (tests.test_campus.CampusTest.test_reject_bad_images_and_invalid_titles_before_moderation) ... ok
+test_remove_post_owner_admin_restart_and_stable_ids (tests.test_campus.CampusTest.test_remove_post_owner_admin_restart_and_stable_ids) ... ok
+test_title_and_body_moderated_together_and_blocked_images_private (tests.test_campus.CampusTest.test_title_and_body_moderated_together_and_blocked_images_private) ... ok
+test_common_loader_matches_fresh_tables (tests.test_course_corrections.CourseInputs.test_common_loader_matches_fresh_tables) ... ok
+test_original_directory_is_protected (tests.test_course_corrections.CourseInputs.test_original_directory_is_protected) ... ok
+test_time_boundaries (tests.test_course_corrections.CourseInputs.test_time_boundaries) ... ok
+test_unrecognized_legacy_files_are_not_rescaled (tests.test_course_corrections.CourseInputs.test_unrecognized_legacy_files_are_not_rescaled) ... ok
+test_full_and_masked_one_step (tests.test_course_corrections.MatrixObjectives.test_full_and_masked_one_step) ... ok
+test_invalid_objective_or_directed_graph (tests.test_course_corrections.MatrixObjectives.test_invalid_objective_or_directed_graph) ... ok
+test_zero_social_weight_matches_mf (tests.test_course_corrections.MatrixObjectives.test_zero_social_weight_matches_mf) ... ok
+test_custom_text_count (tests.test_course_corrections.MoreCourseCases.test_custom_text_count) ... ok
+test_default_matches_synchronous_reconstruction (tests.test_course_corrections.MoreCourseCases.test_default_matches_synchronous_reconstruction) ... ok
+test_evidence_denominators (tests.test_course_corrections.MoreCourseCases.test_evidence_denominators) ... ok
+test_malformed_chat_replies_retry_and_stop (tests.test_course_corrections.MoreCourseCases.test_malformed_chat_replies_retry_and_stop) ... ok
+test_minute_range_preserves_random_stream_at_endpoint (tests.test_course_corrections.MoreCourseCases.test_minute_range_preserves_random_stream_at_endpoint) ... ok
+test_neighbors_and_candidates_use_smallest_item_id (tests.test_course_corrections.MoreCourseCases.test_neighbors_and_candidates_use_smallest_item_id) ... ok
+test_tied_neighbors_and_equal_votes (tests.test_course_corrections.MoreCourseCases.test_tied_neighbors_and_equal_votes) ... ok
+test_unseen_label_does_not_renumber_fit_rows (tests.test_course_corrections.MoreCourseCases.test_unseen_label_does_not_renumber_fit_rows) ... ok
+test_feature_counts_and_unknowns (tests.test_course_corrections.TextFeatures.test_feature_counts_and_unknowns) ... ok
+test_held_out_character_cannot_enter_vocabulary (tests.test_course_corrections.TextFeatures.test_held_out_character_cannot_enter_vocabulary) ... ok
+test_detect_invalid_request_even_when_total_unchanged (tests.test_evidence_checks.EvidenceChecks.test_detect_invalid_request_even_when_total_unchanged) ... ok
+test_line_endings_only (tests.test_evidence_checks.EvidenceChecks.test_line_endings_only) ... ok
+test_missing_run_metadata_rejected (tests.test_evidence_checks.EvidenceChecks.test_missing_run_metadata_rejected) ... ok
+test_pairing_rejects_changed_response (tests.test_evidence_checks.EvidenceChecks.test_pairing_rejects_changed_response) ... ok
+test_percentile_checks_both_csv_and_raw_rows (tests.test_evidence_checks.EvidenceChecks.test_percentile_checks_both_csv_and_raw_rows) ... ok
+test_performance_source_manifest_requires_all_inputs (tests.test_evidence_checks.EvidenceChecks.test_performance_source_manifest_requires_all_inputs) ... ok
+test_replay_failure_or_partial_run_not_reported_as_success (tests.test_evidence_checks.EvidenceChecks.test_replay_failure_or_partial_run_not_reported_as_success) ... ok
+test_f05_first_step_matches_mean_gradient_not_sum (tests.test_hparam.F05GradientScaleTest.test_f05_first_step_matches_mean_gradient_not_sum) ... ok
+test_f05_loss_history_is_per_epoch (tests.test_hparam.F05GradientScaleTest.test_f05_loss_history_is_per_epoch) ... ok
+test_f05_weight_and_bias_same_scale (tests.test_hparam.F05GradientScaleTest.test_f05_weight_and_bias_same_scale) ... ok
+test_f05_weight_step_equals_manual_mean_gradient (tests.test_hparam.F05GradientScaleTest.test_f05_weight_step_equals_manual_mean_gradient) ... ok
+test_f06_choose_k_fits_each_k_once (tests.test_hparam.F06FirstIterationTest.test_f06_choose_k_fits_each_k_once) ... ok
+test_f06_kmeans_history_records_actual_iterations (tests.test_hparam.F06FirstIterationTest.test_f06_kmeans_history_records_actual_iterations) ... ok
+test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean (tests.test_hparam.F06FirstIterationTest.test_f06_kmeans_k1_first_iteration_updates_centroid_to_mean) ... ok
+test_cohen_kappa_known_small_example (tests.test_hparam.LabelAgreementMethodTest.test_cohen_kappa_known_small_example) ... ok
+test_status_blocked_then_ready_in_temp_dir (tests.test_hparam.LabelAgreementMethodTest.test_status_blocked_then_ready_in_temp_dir)
 status() 的返回码用临时目录验证，不依赖仓库当前是否已有标注。 ... ok
-test_template_files_shape_and_labels (tests.test_hparam.LabelAgreementMethodTest)
+test_template_files_shape_and_labels (tests.test_hparam.LabelAgreementMethodTest.test_template_files_shape_and_labels)
 空白存档（blank/）必须仍是 200 行、两列、label 全空； ... ok
-test_config_has_seeds_and_grids (tests.test_hparam.SearchArtifactsTest) ... ok
-test_kmeans_curves_exist_and_match_n_iter (tests.test_hparam.SearchArtifactsTest) ... ok
-test_kmeans_log_covers_all_k_and_seeds (tests.test_hparam.SearchArtifactsTest) ... ok
-test_lr_curve_file_each_combo (tests.test_hparam.SearchArtifactsTest) ... ok
-test_lr_log_covers_full_grid (tests.test_hparam.SearchArtifactsTest) ... ok
-test_lr_log_has_required_columns (tests.test_hparam.SearchArtifactsTest) ... ok
-test_selection_uses_sealed_test_once (tests.test_hparam.SearchArtifactsTest) ... ok
-test_add_item_clears_old_cache_version (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_batch_enabled_uses_score_matrix_cache_for_unique_users (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_batch_mixed_users_and_k (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_cache_disabled_leaves_cache_empty (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_cache_hit_does_not_recompute (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_explain_calls_count (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_explain_calls_with_cache_disabled_every_time (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_four_switch_combinations_same_semantics (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_single_vs_batch_same_user_same_k (tests.test_recommend_service.BatchCacheExplainTest) ... ok
-test_u0225_score_same_for_all_switch_combinations (tests.test_recommend_service.BatchCacheExplainTest)
+test_config_has_seeds_and_grids (tests.test_hparam.SearchArtifactsTest.test_config_has_seeds_and_grids) ... ok
+test_kmeans_curves_exist_and_match_n_iter (tests.test_hparam.SearchArtifactsTest.test_kmeans_curves_exist_and_match_n_iter) ... ok
+test_kmeans_log_covers_all_k_and_seeds (tests.test_hparam.SearchArtifactsTest.test_kmeans_log_covers_all_k_and_seeds) ... ok
+test_lr_curve_file_each_combo (tests.test_hparam.SearchArtifactsTest.test_lr_curve_file_each_combo) ... ok
+test_lr_log_covers_full_grid (tests.test_hparam.SearchArtifactsTest.test_lr_log_covers_full_grid) ... ok
+test_lr_log_has_required_columns (tests.test_hparam.SearchArtifactsTest.test_lr_log_has_required_columns) ... ok
+test_selection_uses_sealed_test_once (tests.test_hparam.SearchArtifactsTest.test_selection_uses_sealed_test_once) ... ok
+test_old_or_finished_receipts_are_read_only (tests.test_llm_resume.ResumeTests.test_old_or_finished_receipts_are_read_only) ... ok
+test_reject_changed_data_or_implementation (tests.test_llm_resume.ResumeTests.test_reject_changed_data_or_implementation) ... ok
+test_reject_changed_identity_seeds_or_configuration (tests.test_llm_resume.ResumeTests.test_reject_changed_identity_seeds_or_configuration) ... ok
+test_reject_foreign_reordered_or_damaged_prefix (tests.test_llm_resume.ResumeTests.test_reject_foreign_reordered_or_damaged_prefix) ... ok
+test_resume_preserves_prefix_calls_and_order_across_line_endings (tests.test_llm_resume.ResumeTests.test_resume_preserves_prefix_calls_and_order_across_line_endings) ... ok
+test_smoke_has_its_own_ordered_sample_and_cannot_mix_with_d2 (tests.test_llm_resume.ResumeTests.test_smoke_has_its_own_ordered_sample_and_cannot_mix_with_d2) ... ok
+test_disable_thinking_adds_payload_and_uses_timeout (tests.test_llm_spark_config.SparkConfigTest.test_disable_thinking_adds_payload_and_uses_timeout) ... ok
+test_spark_profile_and_default_timeout (tests.test_llm_spark_config.SparkConfigTest.test_spark_profile_and_default_timeout) ... ok
+test_thinking_unset_does_not_add_payload_field (tests.test_llm_spark_config.SparkConfigTest.test_thinking_unset_does_not_add_payload_field) ... ok
+test_timeout_environment_override_and_invalid_fallback (tests.test_llm_spark_config.SparkConfigTest.test_timeout_environment_override_and_invalid_fallback) ... ok
+test_every_original_item_has_a_post_by_its_owner (tests.test_post_catalog.PostCatalogTest.test_every_original_item_has_a_post_by_its_owner) ... ok
+test_posts_have_distinct_titles_and_bodies (tests.test_post_catalog.PostCatalogTest.test_posts_have_distinct_titles_and_bodies) ... ok
+test_add_item_clears_old_cache_version (tests.test_recommend_service.BatchCacheExplainTest.test_add_item_clears_old_cache_version) ... ok
+test_batch_enabled_uses_score_matrix_cache_for_unique_users (tests.test_recommend_service.BatchCacheExplainTest.test_batch_enabled_uses_score_matrix_cache_for_unique_users) ... ok
+test_batch_mixed_users_and_k (tests.test_recommend_service.BatchCacheExplainTest.test_batch_mixed_users_and_k) ... ok
+test_cache_disabled_leaves_cache_empty (tests.test_recommend_service.BatchCacheExplainTest.test_cache_disabled_leaves_cache_empty) ... ok
+test_cache_hit_does_not_recompute (tests.test_recommend_service.BatchCacheExplainTest.test_cache_hit_does_not_recompute) ... ok
+test_explain_calls_count (tests.test_recommend_service.BatchCacheExplainTest.test_explain_calls_count) ... ok
+test_explain_calls_with_cache_disabled_every_time (tests.test_recommend_service.BatchCacheExplainTest.test_explain_calls_with_cache_disabled_every_time) ... ok
+test_four_switch_combinations_same_semantics (tests.test_recommend_service.BatchCacheExplainTest.test_four_switch_combinations_same_semantics) ... ok
+test_single_vs_batch_same_user_same_k (tests.test_recommend_service.BatchCacheExplainTest.test_single_vs_batch_same_user_same_k) ... ok
+test_u0225_score_same_for_all_switch_combinations (tests.test_recommend_service.BatchCacheExplainTest.test_u0225_score_same_for_all_switch_combinations)
 回归：曾出现 batch False/True 时 u0225 的 i0051 score 3.9801 vs 3.9802（float32 行点积误差）。 ... ok
-test_fallback_score_monotonic_by_recency (tests.test_recommend_service.C01BoundedExposureTest) ... ok
-test_latest_publish_in_top10_after_11_submissions (tests.test_recommend_service.C01BoundedExposureTest) ... ok
-test_no_user_with_history_gets_no_history_reason (tests.test_recommend_service.C02ZeroContributionTest) ... ok
-test_u0066_k25_last_item_uses_zero_contribution_reason (tests.test_recommend_service.C02ZeroContributionTest) ... ok
-test_u0320_no_history_reason_unchanged (tests.test_recommend_service.C02ZeroContributionTest) ... ok
-test_explain_exception_falls_back_to_rule_reason (tests.test_recommend_service.C03ExplainFailureTest) ... ok
-test_explain_none_or_blank_falls_back (tests.test_recommend_service.C03ExplainFailureTest) ... ok
-test_explain_success_still_used (tests.test_recommend_service.C03ExplainFailureTest) ... ok
-test_mutating_hit_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest) ... ok
-test_mutating_miss_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest) ... ok
-test_returned_objects_are_not_shared (tests.test_recommend_service.CacheIsolationTest) ... ok
-test_add_item_state_and_extension (tests.test_recommend_service.DynamicFallbackTest) ... ok
-test_multiple_add_and_cache_invalidation (tests.test_recommend_service.DynamicFallbackTest) ... ok
-test_new_item_fallback_fields_and_recompute (tests.test_recommend_service.DynamicFallbackTest) ... ok
-test_new_item_visible_in_top10_for_all_users (tests.test_recommend_service.DynamicFallbackTest) ... ok
-test_u0320_new_item_source_null (tests.test_recommend_service.DynamicFallbackTest) ... ok
-test_all_users_no_interacted_candidate (tests.test_recommend_service.F09CandidateFilterTest) ... ok
-test_candidates_are_uninteracted (tests.test_recommend_service.F09CandidateFilterTest) ... ok
-test_order_membership_unchanged_for_three_users (tests.test_recommend_service.F09CandidateFilterTest)
+test_fallback_score_monotonic_by_recency (tests.test_recommend_service.C01BoundedExposureTest.test_fallback_score_monotonic_by_recency) ... ok
+test_latest_publish_in_top10_after_11_submissions (tests.test_recommend_service.C01BoundedExposureTest.test_latest_publish_in_top10_after_11_submissions) ... ok
+test_no_user_with_history_gets_no_history_reason (tests.test_recommend_service.C02ZeroContributionTest.test_no_user_with_history_gets_no_history_reason) ... ok
+test_u0066_k25_last_item_uses_zero_contribution_reason (tests.test_recommend_service.C02ZeroContributionTest.test_u0066_k25_last_item_uses_zero_contribution_reason) ... ok
+test_u0320_no_history_reason_unchanged (tests.test_recommend_service.C02ZeroContributionTest.test_u0320_no_history_reason_unchanged) ... ok
+test_explain_exception_falls_back_to_rule_reason (tests.test_recommend_service.C03ExplainFailureTest.test_explain_exception_falls_back_to_rule_reason) ... ok
+test_explain_none_or_blank_falls_back (tests.test_recommend_service.C03ExplainFailureTest.test_explain_none_or_blank_falls_back) ... ok
+test_explain_success_still_used (tests.test_recommend_service.C03ExplainFailureTest.test_explain_success_still_used) ... ok
+test_mutating_hit_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest.test_mutating_hit_result_does_not_pollute_cache) ... ok
+test_mutating_miss_result_does_not_pollute_cache (tests.test_recommend_service.CacheIsolationTest.test_mutating_miss_result_does_not_pollute_cache) ... ok
+test_returned_objects_are_not_shared (tests.test_recommend_service.CacheIsolationTest.test_returned_objects_are_not_shared) ... ok
+test_add_item_state_and_extension (tests.test_recommend_service.DynamicFallbackTest.test_add_item_state_and_extension) ... ok
+test_multiple_add_and_cache_invalidation (tests.test_recommend_service.DynamicFallbackTest.test_multiple_add_and_cache_invalidation) ... ok
+test_new_item_fallback_fields_and_recompute (tests.test_recommend_service.DynamicFallbackTest.test_new_item_fallback_fields_and_recompute) ... ok
+test_new_item_visible_in_top10_for_all_users (tests.test_recommend_service.DynamicFallbackTest.test_new_item_visible_in_top10_for_all_users) ... ok
+test_new_posts_preserve_base_rank_scores_and_reasons_for_all_users (tests.test_recommend_service.DynamicFallbackTest.test_new_posts_preserve_base_rank_scores_and_reasons_for_all_users)
+零互动投稿只占用优先位，所有可见旧帖应与原列表等长前缀完全相同。 ... ok
+test_replay_after_deletion_uses_only_active_base_columns (tests.test_recommend_service.DynamicFallbackTest.test_replay_after_deletion_uses_only_active_base_columns)
+模拟 _warm 去掉已删基础列，再按原编号回放尚未删除的投稿。 ... ok
+test_u0320_new_item_source_null (tests.test_recommend_service.DynamicFallbackTest.test_u0320_new_item_source_null) ... ok
+test_all_users_no_interacted_candidate (tests.test_recommend_service.F09CandidateFilterTest.test_all_users_no_interacted_candidate) ... ok
+test_candidates_are_uninteracted (tests.test_recommend_service.F09CandidateFilterTest.test_candidates_are_uninteracted) ... ok
+test_order_membership_unchanged_for_three_users (tests.test_recommend_service.F09CandidateFilterTest.test_order_membership_unchanged_for_three_users)
 N05 说明：只改顺序，top10 成员不变（第 10 名附近没有新的同分替换）。 ... ok
-test_order_regression_u0175_u0192_u0300 (tests.test_recommend_service.F09CandidateFilterTest)
+test_order_regression_u0175_u0192_u0300 (tests.test_recommend_service.F09CandidateFilterTest.test_order_regression_u0175_u0192_u0300)
 N05 回归：修复前这三个用户的 4 位同分项未按 item_id 升序。 ... ok
-test_order_uses_rounded_score_then_item_id (tests.test_recommend_service.F09CandidateFilterTest)
+test_order_uses_rounded_score_then_item_id (tests.test_recommend_service.F09CandidateFilterTest.test_order_uses_rounded_score_then_item_id)
 N05：排序键必须是「返回给用户的 4 位 score」再 tie-break item_id。 ... ok
-test_original_f09_predicate_would_return_all_interacted (tests.test_recommend_service.F09CandidateFilterTest)
+test_original_f09_predicate_would_return_all_interacted (tests.test_recommend_service.F09CandidateFilterTest.test_original_f09_predicate_would_return_all_interacted)
 对照原版 app/main.py:79 的 `R[i,j] > 0`：u0001 的 10 条全是已交互（F09 症状）。 ... ok
-test_rank_helper_tie_break_item_id_asc (tests.test_recommend_service.F09CandidateFilterTest) ... ok
-test_rank_helper_uses_rounded_score (tests.test_recommend_service.F09CandidateFilterTest)
+test_rank_helper_tie_break_item_id_asc (tests.test_recommend_service.F09CandidateFilterTest.test_rank_helper_tie_break_item_id_asc) ... ok
+test_rank_helper_uses_rounded_score (tests.test_recommend_service.F09CandidateFilterTest.test_rank_helper_uses_rounded_score)
 N06-4：rank_candidates 与对外语义一致 —— 按 round(score,4) 排序。 ... ok
-test_returned_order_is_score_desc_then_item_id (tests.test_recommend_service.F09CandidateFilterTest) ... ok
-test_u0001_fully_interacted_has_no_candidate (tests.test_recommend_service.F09CandidateFilterTest)
+test_returned_order_is_score_desc_then_item_id (tests.test_recommend_service.F09CandidateFilterTest.test_returned_order_is_score_desc_then_item_id) ... ok
+test_u0001_fully_interacted_has_no_candidate (tests.test_recommend_service.F09CandidateFilterTest.test_u0001_fully_interacted_has_no_candidate)
 u0001 的 R 行 60/60 全交互 -> F09 修好后候选空 []（原版 F09 会给 10 条已交互）。 ... ok
-test_huge_k_returns_all_candidates (tests.test_recommend_service.KArgumentTest) ... ok
-test_k_upper_bound_is_candidate_count (tests.test_recommend_service.KArgumentTest) ... ok
-test_negative_k_raises (tests.test_recommend_service.KArgumentTest) ... ok
-test_zero_k_returns_empty (tests.test_recommend_service.KArgumentTest) ... ok
-test_all_users_top10_contribution_sum_within_1e6 (tests.test_recommend_service.ReasonBasisTest)
+test_huge_k_returns_all_candidates (tests.test_recommend_service.KArgumentTest.test_huge_k_returns_all_candidates) ... ok
+test_k_upper_bound_is_candidate_count (tests.test_recommend_service.KArgumentTest.test_k_upper_bound_is_candidate_count) ... ok
+test_negative_k_raises (tests.test_recommend_service.KArgumentTest.test_negative_k_raises) ... ok
+test_zero_k_returns_empty (tests.test_recommend_service.KArgumentTest.test_zero_k_returns_empty) ... ok
+test_all_users_top10_contribution_sum_within_1e6 (tests.test_recommend_service.ReasonBasisTest.test_all_users_top10_contribution_sum_within_1e6)
 V1 验收：全部用户 top-10（3079 项）的 sum(contribution) 与 float(score) 差 ≤1e-6，0 违规。 ... ok
-test_g1_g2_paths_byte_identical_for_all_requests (tests.test_recommend_service.ReasonBasisTest)
+test_g1_g2_paths_byte_identical_for_all_requests (tests.test_recommend_service.ReasonBasisTest.test_g1_g2_paths_byte_identical_for_all_requests)
 same-semantic：cache/batch 四组合对同一请求的输出逐项（含 score/reason_basis）完全一致。 ... ok
-test_no_history_user_u0320_basis_is_null_source (tests.test_recommend_service.ReasonBasisTest) ... ok
-test_reason_basis_recompute (tests.test_recommend_service.ReasonBasisTest) ... ok
-test_reason_has_no_duplicated_punctuation_or_template (tests.test_recommend_service.ReasonBasisTest)
+test_no_history_user_u0320_basis_is_null_source (tests.test_recommend_service.ReasonBasisTest.test_no_history_user_u0320_basis_is_null_source) ... ok
+test_reason_basis_recompute (tests.test_recommend_service.ReasonBasisTest.test_reason_basis_recompute) ... ok
+test_reason_has_no_duplicated_punctuation_or_template (tests.test_recommend_service.ReasonBasisTest.test_reason_has_no_duplicated_punctuation_or_template)
 N04: itemknn(多/单) / fallback(有源/无源) / no-history 五类 reason 都是冻结格式且只有一个「。」。 ... ok
-test_u0025_matches_single_response_sample_except_reason_redaction (tests.test_recommend_service.ReasonBasisTest)
+test_u0025_matches_single_response_sample_except_reason_redaction (tests.test_recommend_service.ReasonBasisTest.test_u0025_matches_single_response_sample_except_reason_redaction)
 N04: 与 sample 的 item_id/score/reason_basis 一致；reason 必须等于冻结的 N04 新格式。 ... ok
-test_baseline_values_are_reproduced (tests.test_recommendation.EvalArtifactsTest) ... ok
-test_comparison_three_columns_present (tests.test_recommendation.EvalArtifactsTest) ... ok
-test_eval_summary_has_required_numbers (tests.test_recommendation.EvalArtifactsTest) ... ok
-test_per_user_hits_recompute_p_at_10 (tests.test_recommendation.EvalArtifactsTest) ... ok
-test_variants_include_required_controls (tests.test_recommendation.EvalArtifactsTest) ... ok
-test_f07_distance_not_become_larger_case (tests.test_recommendation.F07SocialTermDirectionTest)
+test_baseline_values_are_reproduced (tests.test_recommendation.EvalArtifactsTest.test_baseline_values_are_reproduced) ... ok
+test_comparison_three_columns_present (tests.test_recommendation.EvalArtifactsTest.test_comparison_three_columns_present) ... ok
+test_eval_summary_has_required_numbers (tests.test_recommendation.EvalArtifactsTest.test_eval_summary_has_required_numbers) ... ok
+test_per_user_hits_recompute_p_at_10 (tests.test_recommendation.EvalArtifactsTest.test_per_user_hits_recompute_p_at_10) ... ok
+test_variants_include_required_controls (tests.test_recommendation.EvalArtifactsTest.test_variants_include_required_controls) ... ok
+test_f07_distance_not_become_larger_case (tests.test_recommendation.F07SocialTermDirectionTest.test_f07_distance_not_become_larger_case)
 原版 bug 的典型值 0.20545 不允许再出现（fix 后）。 ... ok
-test_f07_two_user_distance_after_one_epoch_decreases (tests.test_recommendation.F07SocialTermDirectionTest) ... ok
-test_holdout_index_sha_matches_day1 (tests.test_recommendation.SplitReproductionTest) ... ok
-test_split_numbers_match_day1 (tests.test_recommendation.SplitReproductionTest) ... ok
-test_group_overlap_is_zero (tests.test_supplementary_experiments.ClassificationProtocolTest) ... ok
-test_only_675_row_pool_is_used (tests.test_supplementary_experiments.ClassificationProtocolTest) ... ok
-test_topic_free_template_is_supported (tests.test_supplementary_experiments.ClassificationProtocolTest) ... ok
-test_candidate_pool_excludes_training_interactions (tests.test_supplementary_experiments.RecommendationProtocolTest) ... ok
-test_tie_rules_are_explicit_and_can_change_hits (tests.test_supplementary_experiments.RecommendationProtocolTest) ... ok
+test_f07_two_user_distance_after_one_epoch_decreases (tests.test_recommendation.F07SocialTermDirectionTest.test_f07_two_user_distance_after_one_epoch_decreases) ... ok
+test_holdout_index_sha_matches_day1 (tests.test_recommendation.SplitReproductionTest.test_holdout_index_sha_matches_day1) ... ok
+test_split_numbers_match_day1 (tests.test_recommendation.SplitReproductionTest.test_split_numbers_match_day1) ... ok
+test_invalid_neighbors_cannot_change_the_vote (tests.test_reproduction.ReproductionTests.test_invalid_neighbors_cannot_change_the_vote) ... ok
+test_mask_depends_only_on_positive_cutoff_ties (tests.test_reproduction.ReproductionTests.test_mask_depends_only_on_positive_cutoff_ties) ... ok
+test_reject_modified_archived_source_before_loading (tests.test_reproduction.ReproductionTests.test_reject_modified_archived_source_before_loading) ... ok
+test_replay_only_allows_valid_equidistant_neighbors (tests.test_reproduction.ReproductionTests.test_replay_only_allows_valid_equidistant_neighbors) ... ok
+test_summary_rounds_once_after_averaging (tests.test_reproduction.ReproductionTests.test_summary_rounds_once_after_averaging) ... ok
+test_unmatched_order_is_rejected (tests.test_reproduction.ReproductionTests.test_unmatched_order_is_rejected) ... ok
+test_group_overlap_is_zero (tests.test_supplementary_experiments.ClassificationProtocolTest.test_group_overlap_is_zero) ... ok
+test_only_675_row_pool_is_used (tests.test_supplementary_experiments.ClassificationProtocolTest.test_only_675_row_pool_is_used) ... ok
+test_topic_free_template_is_supported (tests.test_supplementary_experiments.ClassificationProtocolTest.test_topic_free_template_is_supported) ... ok
+test_candidate_pool_excludes_training_interactions (tests.test_supplementary_experiments.RecommendationProtocolTest.test_candidate_pool_excludes_training_interactions) ... ok
+test_tie_rules_are_explicit_and_can_change_hits (tests.test_supplementary_experiments.RecommendationProtocolTest.test_tie_rules_are_explicit_and_can_change_hits) ... ok
 
 ----------------------------------------------------------------------
-Ran 117 tests in 1.393s
+Ran 191 tests in 8.435s
 
 OK

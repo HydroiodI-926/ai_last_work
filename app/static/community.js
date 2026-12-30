@@ -44,12 +44,12 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
 async function stats() {
   try {
     const s = await api('stats');
-    const backend = s.benchmark ? '压测模式' : s.llm_is_mock ? '离线规则' : s.llm_model;
+    const backend = s.benchmark ? '压测模式' : s.llm_is_mock ? '离线审核' : s.llm_model;
     $('backend').textContent = backend;
-    $('backend').title = s.llm_is_mock ? 'mock · 本机规则审核' : s.llm_backend;
+    $('backend').title = s.llm_is_mock ? 'mock · 课程版离线规则审核' : s.llm_backend;
     $('backend').classList.remove('offline');
     $('stat').textContent = `${backend} · ${s.users} 位用户 · ${s.items} 条内容 · ${s.interactions} 次历史互动`;
-    $('postBackend').textContent = '当前审核方式 · ' + backend;
+    $('postBackend').textContent = '当前审核方式 · ' + (s.llm_is_mock ? '离线规则（本机）' : backend);
   } catch (err) {
     if (err.name === 'AbortError') return;
     $('backend').textContent = '连接中断';
@@ -368,7 +368,7 @@ document.addEventListener('click', event => {
     try {
       await api('posts/' + encodeURIComponent(id), null, 'DELETE');
       if (view === 'history') records.open(profile.role === 'admin');
-      if (view === 'feed' || view === 'saved') reader.open(view === 'saved', profile.user_id);
+      if (view === 'feed' || view === 'saved') reader.reload();
       stats();
       notice('帖子已删除');
     } catch (err) {

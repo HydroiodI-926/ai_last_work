@@ -8,3 +8,4 @@ uv-cache/
 .DS_Store
 Thumbs.db
 /runtime/
+/replay/

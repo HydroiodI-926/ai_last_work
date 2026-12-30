@@ -1,6 +1,6 @@
 {
   "schema": "day-03-perf-single-response-sample/v1",
-  "note": "提案形状（以 Day 4 实现为准）；冻结语义来自 docs/api.md §3.3–3.6；数值为 ai_last_work-B/data 的 ItemKNN(topk=30) 实际矩阵计算，非实测时延；本轮未跑计时。",
+  "note": "固定 60 帖，近邻同分按帖子编号升序，单条查询的结果与依据。",
   "request": {
     "method": "GET",
     "path": "/api/recommend",
@@ -524,142 +524,6 @@
       "content_version": 0
     },
     {
-      "item_id": "i0032",
-      "title": "内容32",
-      "category": "社团活动",
-      "score": 9.8265,
-      "reason": "你互动过的《内容27》等 18 条历史内容与《内容32》相似（最高相似度 0.6019），因此为你推荐。",
-      "reason_basis": [
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0027",
-          "source_title": "内容27",
-          "similarity": 0.6019,
-          "contribution": 0.6019293069839478
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0002",
-          "source_title": "内容2",
-          "similarity": 0.5956,
-          "contribution": 0.5955760478973389
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0050",
-          "source_title": "内容50",
-          "similarity": 0.5935,
-          "contribution": 0.5934646129608154
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0035",
-          "source_title": "内容35",
-          "similarity": 0.5894,
-          "contribution": 0.5893784165382385
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0037",
-          "source_title": "内容37",
-          "similarity": 0.5893,
-          "contribution": 0.589255690574646
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0030",
-          "source_title": "内容30",
-          "similarity": 0.5863,
-          "contribution": 0.5863019824028015
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0020",
-          "source_title": "内容20",
-          "similarity": 0.5761,
-          "contribution": 0.5760911703109741
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0060",
-          "source_title": "内容60",
-          "similarity": 0.5733,
-          "contribution": 0.5733412504196167
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0010",
-          "source_title": "内容10",
-          "similarity": 0.5711,
-          "contribution": 0.571132242679596
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0015",
-          "source_title": "内容15",
-          "similarity": 0.562,
-          "contribution": 0.5619514584541321
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0025",
-          "source_title": "内容25",
-          "similarity": 0.5515,
-          "contribution": 0.5514633655548096
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0045",
-          "source_title": "内容45",
-          "similarity": 0.5474,
-          "contribution": 0.5473503470420837
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0055",
-          "source_title": "内容55",
-          "similarity": 0.5438,
-          "contribution": 0.5437893271446228
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0005",
-          "source_title": "内容5",
-          "similarity": 0.5258,
-          "contribution": 0.52581387758255
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0040",
-          "source_title": "内容40",
-          "similarity": 0.5174,
-          "contribution": 0.5173964500427246
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0051",
-          "source_title": "内容51",
-          "similarity": 0.4682,
-          "contribution": 0.4681645929813385
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0006",
-          "source_title": "内容6",
-          "similarity": 0.4272,
-          "contribution": 0.42721036076545715
-        },
-        {
-          "type": "itemknn_similarity",
-          "source_item_id": "i0021",
-          "source_title": "内容21",
-          "similarity": 0.4069,
-          "contribution": 0.40686672925949097
-        }
-      ],
-      "content_version": 0
-    },
-    {
       "item_id": "i0019",
       "title": "内容19",
       "category": "失物招领",
@@ -798,6 +662,135 @@
           "source_title": "内容1",
           "similarity": 0.3771,
           "contribution": 0.37706878781318665
+        }
+      ],
+      "content_version": 0
+    },
+    {
+      "item_id": "i0032",
+      "title": "内容32",
+      "category": "社团活动",
+      "score": 9.3007,
+      "reason": "你互动过的《内容27》等 17 条历史内容与《内容32》相似（最高相似度 0.6019），因此为你推荐。",
+      "reason_basis": [
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0027",
+          "source_title": "内容27",
+          "similarity": 0.6019,
+          "contribution": 0.6019293069839478
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0002",
+          "source_title": "内容2",
+          "similarity": 0.5956,
+          "contribution": 0.5955760478973389
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0050",
+          "source_title": "内容50",
+          "similarity": 0.5935,
+          "contribution": 0.5934646129608154
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0035",
+          "source_title": "内容35",
+          "similarity": 0.5894,
+          "contribution": 0.5893784165382385
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0037",
+          "source_title": "内容37",
+          "similarity": 0.5893,
+          "contribution": 0.589255690574646
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0030",
+          "source_title": "内容30",
+          "similarity": 0.5863,
+          "contribution": 0.5863019824028015
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0020",
+          "source_title": "内容20",
+          "similarity": 0.5761,
+          "contribution": 0.5760911703109741
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0060",
+          "source_title": "内容60",
+          "similarity": 0.5733,
+          "contribution": 0.5733412504196167
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0010",
+          "source_title": "内容10",
+          "similarity": 0.5711,
+          "contribution": 0.571132242679596
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0015",
+          "source_title": "内容15",
+          "similarity": 0.562,
+          "contribution": 0.5619514584541321
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0025",
+          "source_title": "内容25",
+          "similarity": 0.5515,
+          "contribution": 0.5514633655548096
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0045",
+          "source_title": "内容45",
+          "similarity": 0.5474,
+          "contribution": 0.5473503470420837
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0055",
+          "source_title": "内容55",
+          "similarity": 0.5438,
+          "contribution": 0.5437893271446228
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0040",
+          "source_title": "内容40",
+          "similarity": 0.5174,
+          "contribution": 0.5173964500427246
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0051",
+          "source_title": "内容51",
+          "similarity": 0.4682,
+          "contribution": 0.4681645929813385
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0006",
+          "source_title": "内容6",
+          "similarity": 0.4272,
+          "contribution": 0.42721036076545715
+        },
+        {
+          "type": "itemknn_similarity",
+          "source_item_id": "i0021",
+          "source_title": "内容21",
+          "similarity": 0.4069,
+          "contribution": 0.40686672925949097
         }
       ],
       "content_version": 0

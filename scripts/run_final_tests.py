@@ -21,7 +21,7 @@ def main():
     log = completed.stdout + completed.stderr
     (OUT / "unittest-final.log").write_text(log, encoding="utf-8")
     match = re.search(r"Ran (\d+) tests in ([0-9.]+)s", log)
-    summary = {"command": command, "cwd": str(ROOT), "exit_code": completed.returncode,
+    summary = {"command": ["python", *command[1:-2], ".", "-v"], "cwd": ".", "exit_code": completed.returncode,
                "started_at": started.isoformat(timespec="seconds"), "finished_at": finished.isoformat(timespec="seconds"),
                "tests": int(match.group(1)) if match else None,
                "seconds_reported": float(match.group(2)) if match else None,

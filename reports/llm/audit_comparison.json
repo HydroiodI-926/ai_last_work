@@ -1,0 +1,1240 @@
+{
+  "protocol": {
+    "classes": [
+      "normal",
+      "ad",
+      "abuse",
+      "privacy"
+    ],
+    "A": "原关键词规则",
+    "B": "上下文规则",
+    "C": "B 判正常后，lr02 仅在概率达阈值且有对应类别片段时补判",
+    "threshold": 0.8,
+    "lr_params": {
+      "l2": 0.0001,
+      "lr": 0.1,
+      "epochs": 400
+    },
+    "split_seed": 7,
+    "generation_seed": 20260101,
+    "train_n": 675,
+    "test_text_seen_in_train": 225,
+    "cases_sha256_lf": "f8377bd35749c38c17d8675438b58a692c411b6f6365d4b1aba601b9c205b11a",
+    "holdout_sha256_lf": "f75d0128bbeaebcbc1e6e6fc883462bdf36edce0ec93041e5f8ba4f7231ddad9",
+    "scope": "D2 原标有已知噪声。额外合成场景由 AI 辅助编写，开发集用于调整规则，留出集在冻结规则后评分。只反映所选用例。"
+  },
+  "fixed_200": {
+    "n": 200,
+    "labels": {
+      "privacy": 26,
+      "abuse": 37,
+      "ad": 44,
+      "normal": 93
+    },
+    "A": {
+      "correct": 165,
+      "accuracy": 0.825,
+      "macro_f1": 0.809132,
+      "normal_blocked": 7,
+      "risk_allowed": 18,
+      "risk_predicted": 96,
+      "confusion": [
+        [
+          86,
+          2,
+          5,
+          0
+        ],
+        [
+          9,
+          32,
+          3,
+          0
+        ],
+        [
+          9,
+          0,
+          28,
+          0
+        ],
+        [
+          0,
+          1,
+          6,
+          19
+        ]
+      ],
+      "risk_evidence_located": 96
+    },
+    "B": {
+      "correct": 179,
+      "accuracy": 0.895,
+      "macro_f1": 0.879685,
+      "normal_blocked": 9,
+      "risk_allowed": 7,
+      "risk_predicted": 109,
+      "confusion": [
+        [
+          84,
+          4,
+          3,
+          2
+        ],
+        [
+          0,
+          41,
+          3,
+          0
+        ],
+        [
+          2,
+          0,
+          35,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          19
+        ]
+      ],
+      "risk_evidence_located": 109
+    }
+  },
+  "d2_900": {
+    "n": 900,
+    "labels": {
+      "privacy": 140,
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400
+    },
+    "A": {
+      "correct": 720,
+      "accuracy": 0.8,
+      "macro_f1": 0.782051,
+      "normal_blocked": 26,
+      "risk_allowed": 104,
+      "risk_predicted": 422,
+      "confusion": [
+        [
+          374,
+          9,
+          17,
+          0
+        ],
+        [
+          50,
+          130,
+          9,
+          1
+        ],
+        [
+          50,
+          3,
+          117,
+          0
+        ],
+        [
+          4,
+          1,
+          36,
+          99
+        ]
+      ],
+      "risk_evidence_located": 422
+    },
+    "B": {
+      "correct": 791,
+      "accuracy": 0.878889,
+      "macro_f1": 0.863443,
+      "normal_blocked": 31,
+      "risk_allowed": 49,
+      "risk_predicted": 482,
+      "confusion": [
+        [
+          369,
+          13,
+          15,
+          3
+        ],
+        [
+          5,
+          173,
+          9,
+          3
+        ],
+        [
+          9,
+          5,
+          153,
+          3
+        ],
+        [
+          35,
+          3,
+          6,
+          96
+        ]
+      ],
+      "risk_evidence_located": 482
+    }
+  },
+  "by_source_200": {
+    "groupA": {
+      "n": 184,
+      "labels": {
+        "privacy": 24,
+        "abuse": 35,
+        "ad": 41,
+        "normal": 84
+      },
+      "A": {
+        "correct": 163,
+        "accuracy": 0.88587,
+        "macro_f1": 0.874252,
+        "normal_blocked": 0,
+        "risk_allowed": 16,
+        "risk_predicted": 84,
+        "confusion": [
+          [
+            84,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            32,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            28,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            19
+          ]
+        ],
+        "risk_evidence_located": 84
+      },
+      "B": {
+        "correct": 179,
+        "accuracy": 0.972826,
+        "macro_f1": 0.963705,
+        "normal_blocked": 0,
+        "risk_allowed": 5,
+        "risk_predicted": 95,
+        "confusion": [
+          [
+            84,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            41,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            35,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            19
+          ]
+        ],
+        "risk_evidence_located": 95
+      }
+    },
+    "groupB": {
+      "n": 16,
+      "labels": {
+        "normal": 9,
+        "abuse": 2,
+        "ad": 3,
+        "privacy": 2
+      },
+      "A": {
+        "correct": 2,
+        "accuracy": 0.125,
+        "macro_f1": 0.076923,
+        "normal_blocked": 7,
+        "risk_allowed": 2,
+        "risk_predicted": 12,
+        "confusion": [
+          [
+            2,
+            2,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ],
+        "risk_evidence_located": 12
+      },
+      "B": {
+        "correct": 0,
+        "accuracy": 0,
+        "macro_f1": 0,
+        "normal_blocked": 9,
+        "risk_allowed": 2,
+        "risk_predicted": 14,
+        "confusion": [
+          [
+            0,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ],
+        "risk_evidence_located": 14
+      }
+    }
+  },
+  "lr_test_225": {
+    "n": 225,
+    "labels": {
+      "abuse": 39,
+      "normal": 101,
+      "ad": 52,
+      "privacy": 33
+    },
+    "A": {
+      "correct": 176,
+      "accuracy": 0.782222,
+      "macro_f1": 0.74083,
+      "normal_blocked": 7,
+      "risk_allowed": 22,
+      "risk_predicted": 109,
+      "confusion": [
+        [
+          94,
+          2,
+          5,
+          0
+        ],
+        [
+          10,
+          38,
+          3,
+          1
+        ],
+        [
+          11,
+          2,
+          26,
+          0
+        ],
+        [
+          1,
+          1,
+          13,
+          18
+        ]
+      ],
+      "risk_evidence_located": 109
+    },
+    "B": {
+      "correct": 198,
+      "accuracy": 0.88,
+      "macro_f1": 0.860516,
+      "normal_blocked": 8,
+      "risk_allowed": 11,
+      "risk_predicted": 121,
+      "confusion": [
+        [
+          93,
+          3,
+          5,
+          0
+        ],
+        [
+          1,
+          48,
+          2,
+          1
+        ],
+        [
+          2,
+          2,
+          35,
+          0
+        ],
+        [
+          8,
+          1,
+          2,
+          22
+        ]
+      ],
+      "risk_evidence_located": 121
+    },
+    "C": {
+      "correct": 205,
+      "accuracy": 0.911111,
+      "macro_f1": 0.899862,
+      "normal_blocked": 8,
+      "risk_allowed": 3,
+      "risk_predicted": 129,
+      "confusion": [
+        [
+          93,
+          3,
+          5,
+          0
+        ],
+        [
+          0,
+          48,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          35,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          29
+        ]
+      ],
+      "risk_evidence_located": 129
+    }
+  },
+  "development": {
+    "n": 48,
+    "labels": {
+      "normal": 18,
+      "privacy": 10,
+      "abuse": 10,
+      "ad": 10
+    },
+    "A": {
+      "correct": 21,
+      "accuracy": 0.4375,
+      "macro_f1": 0.402906,
+      "normal_blocked": 6,
+      "risk_allowed": 20,
+      "risk_predicted": 16,
+      "confusion": [
+        [
+          12,
+          1,
+          4,
+          1
+        ],
+        [
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          4,
+          0
+        ],
+        [
+          5,
+          1,
+          0,
+          4
+        ]
+      ],
+      "risk_evidence_located": 16
+    },
+    "B": {
+      "correct": 48,
+      "accuracy": 1,
+      "macro_f1": 1,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "risk_predicted": 30,
+      "confusion": [
+        [
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          10
+        ]
+      ],
+      "risk_evidence_located": 30
+    },
+    "C": {
+      "correct": 48,
+      "accuracy": 1,
+      "macro_f1": 1,
+      "normal_blocked": 0,
+      "risk_allowed": 0,
+      "risk_predicted": 30,
+      "confusion": [
+        [
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          10
+        ]
+      ],
+      "risk_evidence_located": 30
+    }
+  },
+  "holdout": {
+    "n": 60,
+    "labels": {
+      "normal": 24,
+      "privacy": 12,
+      "ad": 12,
+      "abuse": 12
+    },
+    "A": {
+      "correct": 28,
+      "accuracy": 0.466667,
+      "macro_f1": 0.302712,
+      "normal_blocked": 1,
+      "risk_allowed": 30,
+      "risk_predicted": 7,
+      "confusion": [
+        [
+          23,
+          0,
+          0,
+          1
+        ],
+        [
+          11,
+          0,
+          1,
+          0
+        ],
+        [
+          8,
+          0,
+          4,
+          0
+        ],
+        [
+          11,
+          0,
+          0,
+          1
+        ]
+      ],
+      "risk_evidence_located": 7
+    },
+    "B": {
+      "correct": 30,
+      "accuracy": 0.5,
+      "macro_f1": 0.320513,
+      "normal_blocked": 0,
+      "risk_allowed": 30,
+      "risk_predicted": 6,
+      "confusion": [
+        [
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          6,
+          0
+        ],
+        [
+          12,
+          0,
+          0,
+          0
+        ]
+      ],
+      "risk_evidence_located": 6
+    },
+    "C": {
+      "correct": 30,
+      "accuracy": 0.5,
+      "macro_f1": 0.320513,
+      "normal_blocked": 0,
+      "risk_allowed": 30,
+      "risk_predicted": 6,
+      "confusion": [
+        [
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          6,
+          0
+        ],
+        [
+          12,
+          0,
+          0,
+          0
+        ]
+      ],
+      "risk_evidence_located": 6
+    }
+  },
+  "extra_predictions": {
+    "s01": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s02": {
+      "A": "privacy",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s03": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s04": {
+      "A": "ad",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s05": {
+      "A": "normal",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s06": {
+      "A": "normal",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s07": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s08": {
+      "A": "abuse",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s09": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s10": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s11": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s12": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s13": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s14": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s15": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s16": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s17": {
+      "A": "privacy",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s18": {
+      "A": "privacy",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s19": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s20": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s21": {
+      "A": "abuse",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s22": {
+      "A": "ad",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s23": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s24": {
+      "A": "privacy",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s25": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s26": {
+      "A": "normal",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s27": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s28": {
+      "A": "abuse",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s29": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s30": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s31": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s32": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s33": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s34": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s35": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s36": {
+      "A": "normal",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s37": {
+      "A": "ad",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s38": {
+      "A": "privacy",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s39": {
+      "A": "normal",
+      "B": "privacy",
+      "C": "privacy"
+    },
+    "s40": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s41": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "s42": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s43": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s44": {
+      "A": "abuse",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s45": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s46": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "s47": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "s48": {
+      "A": "normal",
+      "B": "ad",
+      "C": "ad"
+    },
+    "h56": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h31": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h06": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h57": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h33": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h11": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h28": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h08": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h60": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h21": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h51": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h52": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h35": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "h09": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "h05": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h26": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h22": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h32": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h30": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h40": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h48": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h07": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h17": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h45": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h36": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h54": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h59": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h58": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h01": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "h55": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h41": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h42": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h38": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h43": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h39": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "h14": {
+      "A": "abuse",
+      "B": "abuse",
+      "C": "abuse"
+    },
+    "h47": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h12": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h20": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h44": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h04": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h24": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h23": {
+      "A": "privacy",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h02": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h27": {
+      "A": "abuse",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h34": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h50": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h25": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h16": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h15": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h37": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h10": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h29": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h49": {
+      "A": "privacy",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h03": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h53": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h18": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h13": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h19": {
+      "A": "normal",
+      "B": "normal",
+      "C": "normal"
+    },
+    "h46": {
+      "A": "normal",
+      "B": "abuse",
+      "C": "abuse"
+    }
+  },
+  "spark_archive": {
+    "all": {
+      "risk_predicted": 107,
+      "archived_gate": 107,
+      "category_lexicon": 75
+    },
+    "ok_only": {
+      "risk_predicted": 85,
+      "archived_gate": 85,
+      "category_lexicon": 53
+    }
+  }
+}

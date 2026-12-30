@@ -1,0 +1,173 @@
+{
+  "source": "data/ (configs/hparam.json)",
+  "snapshot_id_crlf": "b30d662739767d54ac9ee397b3cb4128875516d361695f4a68c1570757fcc86b",
+  "data": {
+    "users": 320,
+    "age_range": [
+      17,
+      26
+    ],
+    "departments": {
+      "计算机学院": 96,
+      "外国语学院": 67,
+      "经管学院": 74,
+      "艺术学院": 83
+    },
+    "items": 60,
+    "categories": {
+      "课程资料": 12,
+      "社团活动": 12,
+      "二手交易": 12,
+      "失物招领": 12,
+      "讲座信息": 12
+    },
+    "social_edges": 971,
+    "interactions": 5290,
+    "actions": {
+      "click": 3987,
+      "collect": 1303
+    },
+    "dwell_sec_range": [
+      5,
+      300
+    ],
+    "ts_range": [
+      "2026-03-01 00:00:00",
+      "2028-06-17 23:00:00"
+    ],
+    "calendar_days_inclusive": 840,
+    "days_with_interactions": 838,
+    "is_noise_count": 264,
+    "is_noise_rate": 0.049905,
+    "texts": 900,
+    "distinct_texts": 121,
+    "labels": {
+      "privacy": 140,
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400
+    },
+    "label_source": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "groupB_rate": 0.084444,
+    "context": {
+      "aligned_rows": 5290,
+      "is_weekend_ones": 1333,
+      "hour_ge_18": 1333,
+      "sat_or_sun": 1481,
+      "matches_hour_ge_18": 5290,
+      "matches_sat_or_sun": 3180,
+      "mismatches_sat_or_sun": 2110,
+      "flagged_on_sat_or_sun": 352
+    }
+  },
+  "kmeans": {
+    "source": "scripts/experiment_evidence.py:run_cluster",
+    "features": "binary interaction matrix, row L2 normalized",
+    "shape": [
+      320,
+      60
+    ],
+    "seed": 42,
+    "k": 2,
+    "cluster_sizes": [
+      169,
+      151
+    ],
+    "generation_group_by_cluster": {
+      "0": [
+        80,
+        0
+      ],
+      "1": [
+        80,
+        0
+      ],
+      "2": [
+        5,
+        75
+      ],
+      "3": [
+        4,
+        76
+      ]
+    },
+    "centroid_updates": 3,
+    "inertia": 205.130228,
+    "silhouette": 0.143228
+  },
+  "lr": {
+    "source": [
+      "scripts/search_lr.py",
+      "reports/hparam/lr/split.json",
+      "reports/hparam/lr/search_log.csv",
+      "reports/hparam/lr/selection.json"
+    ],
+    "features": "character counts, vocabulary fit on 675 training rows for the final model; 540 fit rows during selection",
+    "shape": [
+      900,
+      153
+    ],
+    "vocab_size": 153,
+    "split": {
+      "split_seed": 7,
+      "validation_seed": 20261217,
+      "test_ratio": 0.25,
+      "validation_ratio": 0.2,
+      "n_train_pool": 675,
+      "n_test_sealed": 225,
+      "n_fit": 540,
+      "n_val": 135
+    },
+    "candidate_count": 30,
+    "top_val_macro_f1": 0.917762,
+    "tied_at_top": 20,
+    "val_loss_with_l2": 0.310311,
+    "selected_combo": "lr02",
+    "params": {
+      "lr": 0.1,
+      "l2": 0.0001,
+      "epochs": 400
+    },
+    "label_order": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "confusion_true_by_predicted": [
+      [
+        35,
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        48,
+        0,
+        2
+      ],
+      [
+        5,
+        3,
+        93,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        29
+      ]
+    ],
+    "correct": 205,
+    "test": {
+      "accuracy": 0.911111,
+      "macro_f1": 0.899862,
+      "loss": 0.391781
+    }
+  }
+}

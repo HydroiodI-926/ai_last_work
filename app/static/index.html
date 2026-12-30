@@ -169,30 +169,6 @@
       </div>
       <div id="refreshSlot"></div>
     </div>
-    <div id="reviewModes" role="group" aria-label="查看范围" hidden>
-      <button type="button" class="key" id="postMode" aria-pressed="true">帖子审核</button>
-      <button type="button" class="key" id="corpusMode" aria-pressed="false">标注语料</button>
-    </div>
-    <section id="corpus" aria-label="标注语料" hidden>
-      <div id="corpusSummary"></div>
-      <div id="corpusFilters">
-        <input id="textQuery" type="search" aria-label="按文本编号或原文查找" placeholder="文本编号或原文" maxlength="100">
-        <select id="sample" aria-label="样本范围"><option value="">全部语料</option><option value="blind">盲标样本</option></select>
-        <select id="textGroup" aria-label="标签来源"><option value="">全部来源</option><option>groupA</option><option>groupB</option></select>
-        <select id="textLabel" aria-label="数据集标签"><option value="">全部原标签</option>
-          <option value="normal">正常</option><option value="ad">广告</option><option value="abuse">辱骂</option><option value="privacy">隐私</option>
-        </select>
-        <select id="comparison" aria-label="对照结果"><option value="">全部结果</option>
-          <option value="different">规则与原标签不同</option>
-          <option value="miss">风险 → 正常</option><option value="extra">正常 → 风险</option>
-          <option value="cross">风险类别不同</option><option value="disagree">两份盲标不同</option>
-        </select>
-        <button type="button" id="resetCorpus" class="key">重置</button>
-      </div>
-      <p id="matches" role="status"></p>
-      <div id="examples"></div>
-      <button type="button" class="more" id="moreTexts" hidden>加载更多</button>
-    </section>
     <div id="overview" hidden></div>
     <form id="filters" hidden>
       <strong>筛选记录</strong>

@@ -265,3 +265,11 @@ test('推荐依据按来源区分个性化、新帖优先和无历史回退', ()
     }
   }
 });
+
+test('管理员统计标题区分全站、预置帖子和用户投稿', () => {
+  const counts = {total:2,authors:1,published:1,presets:0,blocked:1,degraded:0,labels:{},errors:{}};
+  for (const [source,expected] of [['all','全站记录'],['submission','用户投稿'],['preset','预置帖子']]) {
+    const html = renderStats(counts, source);
+    assert.ok(html.includes('<span>' + expected + '</span><strong>2</strong>'));
+  }
+});

@@ -157,11 +157,12 @@ export function renderAudit(r, admin, inline = false) {
   </div>`;
 }
 
-export function renderStats(s) {
+export function renderStats(s, source = 'all') {
+  const scope = source === 'preset' ? '预置帖子' : source === 'submission' ? '用户投稿' : '全站记录';
   const percent = n => s.total ? (n * 100 / s.total).toFixed(1) + '%' : '—';
   const presets = s.presets ?? 0;
   const tiles = [
-    ['全部记录', s.total, s.authors + ' 位作者' + (s.deleted ? ' · 已删除 ' + s.deleted : ''), 'all'],
+    [scope, s.total, s.authors + ' 位作者' + (s.deleted ? ' · 已删除 ' + s.deleted : ''), 'all'],
     ['已发布', s.published, `预置 ${presets} · 新发 ${s.published - presets}`, 'pass'],
     ['已拦截', s.blocked, '占全部 ' + percent(s.blocked), 'stop'],
     ['审核异常', s.degraded, '占全部 ' + percent(s.degraded), 'warn'],

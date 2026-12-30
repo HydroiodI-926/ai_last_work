@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# 一键复现全部基线实验
-set -e
+# 用独立输出目录运行当前实现，不覆盖课程下发的 CSV 与原始结果。
+set -eu
 cd "$(dirname "$0")/.."
-python scripts/gen_data.py
-python ml/train.py --all
-echo "基线结果已写入 reports/，启动服务: python app/main.py"
+python scripts/check_course_inputs.py --check
+python scripts/check_corrections.py --check
+python scripts/gen_data.py --out replay/data --seed 20260101
+python ml/train.py --all --data replay/data --out replay/baseline
+echo "本轮结果位于 replay/baseline/。启动服务请运行 python app/main.py"

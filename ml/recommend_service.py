@@ -12,7 +12,7 @@
 关键点（4.1 F09）:
   * 候选只允许 R[i,j] == 0（未交互）；score 降序，同分按 item_id 升序；
   * 每个返回项带 reason_basis（>=1 条），来源为真实的 topk 掩码相似度 S2
-    （与 ItemKNN.score() 同一掩码，见 reports/perf/make_samples.py:21-30）；
+    （只在当前基础内容上按 ItemKNN.score() 取近邻，动态内容的行列补零）；
   * 动态新内容走 new_item_fallback —— 规则名 new_item_priority（见 FALLBACK_RULE 与报告）。
 
 C01–C03 补充（交接文档「第三轮剩余代码问题」）：
@@ -42,23 +42,16 @@ DYNAMIC_SCORE_STEP = 0.001
 MAX_DYNAMIC_SLOTS = 2
 
 
-def masked_similarity(rec):
-    """与 ItemKNN.score() 相同的 topk 掩码相似度 S2（reports/perf/make_samples.py:21-30 同式）。"""
-    S = rec.S_.copy()
-    for j in range(S.shape[0]):
-        if rec.topk < S.shape[0]:
-            keep = np.argsort(S[j])[::-1][:rec.topk]
-            mask = np.zeros(S.shape[0], dtype=bool)
-            mask[keep] = True
-            S[j, ~mask] = 0.0
-    return S
+def masked_similarity(rec, n_base=None):
+    """按 ItemKNN.score() 取前 topk 个近邻。省略 n_base 时使用整个模型。"""
+    return rec.neighbors(n_base)
 
 
 def rank_candidates(score_row, r_row, item_ids, k=DEFAULT_K):
     """在 R[i,j]==0 的候选中，按 (round(score,4) 降序, item_id 升序) 取前 k 的列下标。
 
     与 `docs/api.md:181` 的冻结契约字面一致：返回的 score 是 `round(...,4)`，
-    因此排序键也用 round 后的值；未舍入值只在 round 后相等时才退化为 item_id 比较。
+    因此排序键也用 round 后的值；舍入后相等时按 item_id 比较。
     """
     idx = [j for j in range(len(item_ids)) if r_row[j] == 0]
     idx.sort(key=lambda j: (-round(float(score_row[j]), 4), item_ids[j]))
@@ -97,11 +90,13 @@ class RecommendService:
     # ---------- internal scoring helpers ----------
     def _ensure_s2(self):
         # batch_enabled=False = 优化关（G1 基线路径）: 每次调用重新算掩码相似度，不跨请求缓存。
-        if not self.batch_enabled:
-            return masked_similarity(self.rec)
-        if self._s2 is None:
-            self._s2 = masked_similarity(self.rec)
-        return self._s2
+        if self.batch_enabled and self._s2 is not None:
+            return self._s2
+        S2 = masked_similarity(self.rec, self._n_base)
+        if self.batch_enabled:
+            self._s2 = S2
+            self._score_matrix_cache = None
+        return S2
 
     def _score_matrix(self, S2):
         """float64 精确累加的评分矩阵 S = R64 @ S2_64（S2 仍是 float32 掩码相似度）。
@@ -120,14 +115,11 @@ class RecommendService:
         batch_enabled=False: 每次请求重新算 masked_similarity + 全矩阵 R64 @ S2_64（G1 baseline 路径）。
         两路径同一算法 → 输出逐字节一致（same-semantic guard）。
         """
+        S2 = self._ensure_s2()
         if self.batch_enabled:
-            if self._s2 is None:
-                self._s2 = masked_similarity(self.rec)
-                self._score_matrix_cache = None
             if self._score_matrix_cache is None:
-                self._score_matrix_cache = self._score_matrix(self._s2)
-            return self._score_matrix_cache[i], self._s2
-        S2 = masked_similarity(self.rec)
+                self._score_matrix_cache = self._score_matrix(S2)
+            return self._score_matrix_cache[i], S2
         S = self._score_matrix(S2)
         return S[i], S2
 

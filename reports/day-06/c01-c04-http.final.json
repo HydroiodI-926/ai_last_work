@@ -2,12 +2,12 @@
   "base_url": "http://127.0.0.1:8021",
   "llm_backend": "mock",
   "port": 8021,
-  "git_commit": "f14aeacbcadd6a77508d41835638e7c5f7f53cf5",
-  "python": "3.9.9",
+  "git_commit": "4ef1e048aad61d404fd32a5f92cd4f1df607a0c2",
+  "python": "3.14.0",
   "server_ready": true,
   "c04_page": {
     "status": 200,
-    "content_type": null,
+    "content_type": "text/html; charset=utf-8",
     "has_llm_is_mock": true,
     "has_offline_label": true,
     "has_audit_full_text": true,
@@ -16,7 +16,7 @@
   },
   "c04_stats": {
     "llm_backend": "mock",
-    "llm_model": "mock-rules（离线规则，非大模型）",
+    "llm_model": "mock-rules（课程版离线规则，非大模型）",
     "llm_is_mock": true,
     "items": 60,
     "content_version": 0
@@ -42,6 +42,16 @@
       14,
       22
     ]
+  },
+  "c02_http": {
+    "content_version": 0,
+    "u0066_items": 25,
+    "u0066_last_item": "i0004",
+    "u0066_last_score": 0.0,
+    "u0066_last_reason": "你互动过的《内容5》与《内容4》暂无正向相似贡献（相似度 0.0000），按内容编号顺序展示。",
+    "u0066_misreports_no_history": false,
+    "u0320_reason": "你还没有历史互动记录，暂按内容编号顺序推荐。",
+    "u0320_source_item_id": null
   },
   "c01_http": {
     "all_published": true,
@@ -81,29 +91,26 @@
   "c01_batch": [
     {
       "user_id": "u0025",
+      "request_id": "u0025",
+      "same_as_single": true,
       "latest_in_top10": true,
       "dynamic_slots": 2
     },
     {
       "user_id": "u0033",
+      "request_id": "u0033",
+      "same_as_single": true,
       "latest_in_top10": true,
       "dynamic_slots": 2
     },
     {
       "user_id": "u0320",
+      "request_id": "u0320",
+      "same_as_single": true,
       "latest_in_top10": true,
       "dynamic_slots": 2
     }
   ],
-  "c02_http": {
-    "u0066_items": 25,
-    "u0066_last_item": "i0029",
-    "u0066_last_score": 0.4524,
-    "u0066_last_reason": "你互动过的《内容42》与《内容29》相似（相似度 0.4524），因此为你推荐。",
-    "u0066_misreports_no_history": false,
-    "u0320_reason": "新发布内容《今晚八点篮球场约球第11场，欢迎一起来》按 new_item_priority 规则优先展示（fallback_score 1.0100）。",
-    "u0320_source_item_id": null
-  },
   "c03_http": {
     "status": 200,
     "items": 5,
@@ -112,6 +119,15 @@
     "single_period": true,
     "negative_k_status": 400,
     "negative_k_detail": "{\"detail\":\"k must be >= 0\"}"
+  },
+  "checks": {
+    "latest_and_one_version": true,
+    "batch_order_and_values": true,
+    "history_and_zero": true,
+    "explanations": true,
+    "bad_k": true,
+    "evidence": true,
+    "offline_disclosure": true
   },
   "status": "ok"
 }

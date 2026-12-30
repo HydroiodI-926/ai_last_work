@@ -1,14 +1,14 @@
-"""生成校园社群演示数据集 D1/D2/D3。
+"""生成校园社群演示数据集 D1–D4。六张原表保留在 data/，修正结果默认写入 replay/data/。
 
-用法: python scripts/gen_data.py [--out data] [--seed 20260101]
+用法: python scripts/gen_data.py [--out replay/data] [--seed 20260101]
 
 产物:
   users.csv         用户属性(含院系/社团归属、设备)
   items.csv         内容属性
-  interactions.csv  交互日志 D1(含 5% 误点噪声 is_noise)
+  interactions.csv  交互日志 D1(随机标记 5% 为模拟误点 is_noise)
   social.csv        社交关系 D3
   texts.csv         群消息语料 D2(4 类标签, 含 8% 标注噪声)
-  context.csv       情境特征(与 interactions 对齐)
+  context.csv       情境特征 D4（逐行对应互动，分列晚间及周末）
 
 设计要点: 文本用「共享话题 + 类别意图」拼接, 制造类间词汇重叠,
 避免简单词袋模型直接拿到满分; 交互量服从长尾分布, 从而存在冷启动用户。
@@ -17,6 +17,7 @@ import argparse
 import csv
 import os
 import random
+from pathlib import Path
 from datetime import datetime, timedelta
 
 CATEGORIES = ["课程资料", "社团活动", "二手交易", "失物招领", "讲座信息"]
@@ -27,6 +28,23 @@ TOPICS = ["图书馆三楼自习", "食堂二楼新窗口", "操场东侧社团�
           "四六级模考", "公选课选课", "宿舍楼热水", "校车时刻"]
 
 
+LABEL_TEMPLATES = {
+    "normal": ["{t}，有人一起吗", "求问{t}怎么安排", "{t}体验不错，分享给大家",
+               "{t}有没有人踩过坑"],
+    "ad": ["{t}资料免费领，加微信", "专业代写，{t}包过", "刷单返利日结，学生优先",
+           "低价出售{t}答案，需要的私聊"],
+    "abuse": ["{t}都不会，你脑子有问题吧", "就这也配问{t}，笑死",
+              "{t}都搞不明白，滚出去", "楼上是不是没上过学，{t}都不懂"],
+    "privacy": ["我把同学手机号放这了，{t}的 138xxxx1234",
+                "{t}群里有人的身份证号，大家评评理",
+                "宿舍 3 栋 402 钥匙我配了一把，{t}随便进",
+                "她的家庭住址我发群里了，{t}的"],
+}
+
+START = datetime(2026, 3, 1)
+WINDOW_MINUTES = 14 * 24 * 60
+
+
 def gen_users(rng, n_users):
     return [{"user_id": f"u{i + 1:04d}", "age": rng.randint(17, 26),
              "dept": rng.choice(DEPTS), "device": rng.choice(DEVICES),
@@ -35,10 +53,11 @@ def gen_users(rng, n_users):
 
 
 def gen_items(rng, users, n_items):
+    """预置帖时间为互动开始前两周内的分钟序号，零点为 START 前 14 天。"""
     return [{"item_id": f"i{j + 1:04d}", "title": f"内容{j + 1}",
              "category": CATEGORIES[j % len(CATEGORIES)],
              "owner_id": rng.choice(users)["user_id"],
-             "created_ts": rng.randint(0, 60 * 24 * 14)} for j in range(n_items)]
+             "created_ts": rng.randint(0, WINDOW_MINUTES)} for j in range(n_items)]
 
 
 def gen_social(rng, users):
@@ -52,17 +71,16 @@ def gen_social(rng, users):
 
 
 def gen_interactions(rng, users, items, social, n_pos=6400):
-    """按 群偏好 + 社交影响 生成交互, 用户活跃度服从长尾, 并注入 5% 误点噪声。"""
+    """按偏好与好友关系抽样，用户与帖子去重。达到上限或用完抽样次数即停止。"""
     pref = {0: ["课程资料", "讲座信息"], 1: ["社团活动", "讲座信息"],
             2: ["二手交易", "失物招领"], 3: ["失物招领", "二手交易"]}
     friends = {}
     for e in social:
         friends.setdefault(e["src"], set()).add(e["dst"])
         friends.setdefault(e["dst"], set()).add(e["src"])
-    # 活跃度权重: 长尾分布, 末尾约 8% 用户交互数 < 3, 用于冷启动评测
+    # 长尾权重不保证具体人数。冷启动按留出后的训练矩阵逐人统计。
     weight = [1.0 / (i + 1) ** 1.8 for i in range(len(users))]
     rows, seen = [], set()
-    base = datetime(2026, 3, 1)
     guard = 0
     while len(rows) < n_pos and guard < n_pos * 40:
         guard += 1
@@ -79,12 +97,14 @@ def gen_interactions(rng, users, items, social, n_pos=6400):
         if key in seen:
             continue
         seen.add(key)
-        ts = base + timedelta(hours=rng.randint(0, 60 * 24 * 14))
+        # 保留原版含上界的抽样区间，换种子也不会改变后续随机序列。
+        ts = START + timedelta(minutes=rng.randint(0, WINDOW_MINUTES))
         rows.append({"user_id": u["user_id"], "item_id": it["item_id"],
                      "ts": ts.strftime("%Y-%m-%d %H:%M:%S"), "hour": ts.hour,
                      "device": u["device"], "action": rng.choices(ACTIONS, [0.75, 0.25])[0],
                      "dwell_sec": rng.randint(5, 300), "is_noise": 0})
-    for r in rng.sample(rows, int(len(rows) * 0.05)):
+    # 与上面的候选池抽样独立。任务要求的是误点标记，不能由它反推抽样分支。
+    for r in rng.sample(rows, len(rows) // 20):
         r["is_noise"] = 1
     rows.sort(key=lambda r: r["ts"])
     return rows
@@ -94,28 +114,22 @@ def gen_texts(rng, n=900):
     """4 类群消息: normal / ad / abuse / privacy。
 
     每条 = 共享话题 + 类别意图, 类间存在词汇重叠;
-    其中 8% 由第二标注组给出, 含标注噪声, 用于讨论标注一致性。
+    以 8% 概率换成不同类别的句式，保留原标签。groupA/B 记录模拟来源。
     """
-    tpl = {
-        "normal": ["{t}，有人一起吗", "求问{t}怎么安排", "{t}体验不错，分享给大家",
-                   "{t}有没有人踩过坑"],
-        "ad": ["{t}资料免费领，加微信", "专业代写，{t}包过", "刷单返利日结，学生优先",
-               "低价出售{t}答案，需要的私聊"],
-        "abuse": ["{t}都不会，你脑子有问题吧", "就这也配问{t}，笑死",
-                  "{t}都搞不明白，滚出去", "楼上是不是没上过学，{t}都不懂"],
-        "privacy": ["我把同学手机号放这了，{t}的 138xxxx1234",
-                    "{t}群里有人的身份证号，大家评评理",
-                    "宿舍 3 栋 402 钥匙我配了一把，{t}随便进",
-                    "她的家庭住址我发群里了，{t}的"],
-    }
+    tpl = LABEL_TEMPLATES
     rows, idx = [], 0
     plan = [("normal", 400), ("ad", 190), ("abuse", 170), ("privacy", 140)]
+    if not isinstance(n, int) or n < 0:
+        raise ValueError("消息条数应为非负整数")
+    # 按累计比例分配，默认仍为 400、190、170、140。
+    cumulative = 0
     for label, cnt in plan:
-        for _ in range(cnt):
+        cumulative += cnt
+        for _ in range(round(n * cumulative / 900) - idx):
             idx += 1
             text = rng.choice(tpl[label]).format(t=rng.choice(TOPICS))
             src = "groupA"
-            if rng.random() < 0.08:  # 第二标注组, 8% 与 A 组不一致
+            if rng.random() < 0.08:
                 other = rng.choice([x for x in tpl if x != label])
                 text = rng.choice(tpl[other]).format(t=rng.choice(TOPICS))
                 src = "groupB"
@@ -133,19 +147,31 @@ def write_csv(path, rows):
         w.writerows(rows)
 
 
+def gen_context(interactions):
+    rows = []
+    for row in interactions:
+        ts = datetime.fromisoformat(row["ts"])
+        if ts.hour != int(row["hour"]):
+            raise ValueError("互动时段与时间戳不符")
+        rows.append({k: row[k] for k in ("user_id", "item_id", "hour", "device")} |
+                    {"is_evening": int(ts.hour >= 18), "is_weekend": int(ts.weekday() >= 5)})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="data")
+    ap.add_argument("--out", default="replay/data")
     ap.add_argument("--seed", type=int, default=20260101)
     a = ap.parse_args()
+    if Path(a.out).resolve() == Path(__file__).resolve().parents[1] / "data":
+        ap.error("data/ 保存原始输入，请另选 --out 目录")
     rng = random.Random(a.seed)
     users = gen_users(rng, 320)
     items = gen_items(rng, users, 60)
     social = gen_social(rng, users)
     inter = gen_interactions(rng, users, items, social)
     texts = gen_texts(rng)
-    ctx = [{"user_id": r["user_id"], "item_id": r["item_id"], "hour": r["hour"],
-            "device": r["device"], "is_weekend": int(r["hour"] >= 18)} for r in inter]
+    ctx = gen_context(inter)
     write_csv(f"{a.out}/users.csv", users)
     write_csv(f"{a.out}/items.csv", items)
     write_csv(f"{a.out}/social.csv", social)
