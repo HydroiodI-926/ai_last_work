@@ -107,6 +107,10 @@
           <button class="plain" id="refresh" aria-label="刷新帖子" title="刷新帖子"><img src="/static/pieces/refresh.png" alt=""></button>
         </div>
       </div>
+      <div id="resultScope" hidden>
+        <span id="scopeInfo"></span>
+        <button type="button" class="key" id="onlyRecommended" aria-pressed="false">只看推荐</button>
+      </div>
       <div id="list"></div>
       <button class="more" hidden id="loadMore" aria-label="加载更多帖子">加载更多</button>
     </section>
@@ -122,13 +126,30 @@
         <label for="copy"><img src="/static/ui/pen.svg" alt=""><span>帖子正文</span></label>
         <span class="fold" aria-hidden="true"></span>
         <span class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <textarea id="copy" required rows="9" placeholder="写下你想分享的校园新鲜事…" aria-describedby="counter"></textarea>
-        <div id="counter">0 / 1000</div>
+        <div class="titleLine">
+          <textarea id="postTitle" rows="1" aria-label="帖子标题" placeholder="添加标题（选填）" aria-describedby="titleCount" enterkeyhint="next"></textarea>
+          <small id="titleCount">0 / 60</small>
+        </div>
+        <textarea id="copy" required rows="7" placeholder="写下你想分享的正文…" aria-describedby="counter"></textarea>
+        <div class="imageTools">
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" aria-label="选择帖子图片" hidden>
+          <button class="key" type="button" id="chooseImage" aria-describedby="imageHelp">
+            <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect width="20" height="17" x="2" y="4" rx="3"/><circle cx="8" cy="10" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg>
+            <span>添加图片</span>
+          </button>
+          <small id="imageHelp">1 张 · JPG / PNG / WebP · 最多 5 MB</small>
+          <div id="counter">0 / 1000</div>
+        </div>
+        <div id="imagePreview" hidden>
+          <img id="previewPhoto" alt="已选图片预览">
+          <span id="imageName"></span>
+          <button id="removeImage" type="button" class="link">移除图片</button>
+        </div>
       </div>
       <aside class="tips">
         <div class="guidance">
           <img src="/static/pieces/shield.png" alt="">
-          <div><h2>审核通过后公开</h2><p>请勿填写个人隐私信息。</p></div>
+          <div><h2>文字审核通过后公开</h2><p>仅审核标题和正文，图片内容不参与自动审核。请勿上传个人隐私。</p></div>
         </div>
         <small id="postBackend"></small>
         <div id="postError" role="alert" hidden></div>

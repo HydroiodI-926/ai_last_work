@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +21,7 @@ import recommend_service as RS  # noqa: E402
 from app.auth import (Sessions, admin_password, current_user, require_admin, require_student,
                       recommendation_user)  # noqa: E402
 from app.store import Store  # noqa: E402
+from app.photos import decode_photo  # noqa: E402
 
 DATA = D.load_all(os.path.join(BASE, "data"))
 N_U, N_I = len(DATA["users"]), len(DATA["items"])
@@ -87,6 +88,9 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")),
 
 @app.middleware("http")
 async def private_api(request: Request, call_next):
+    # 5 MB 图片经 Base64 编码后约 6.7 MB，先拦住明显超限的 JSON 请求。
+    if request.url.path == "/api/publish" and int(request.headers.get("content-length", "0")) > 7 * 1024 * 1024:
+        return JSONResponse({"detail": "投稿过大，图片最大 5 MB。"}, status_code=413)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -137,11 +141,12 @@ def _ms(v):
 
 
 def _remember_post(svc, row):
-    item = svc.add_item(row["text"])
+    item = svc.add_item(row["title"] or row["text"])
     if item["item_id"] != row["item_id"]:
         raise RuntimeError("动态内容编号与存档不匹配，请检查原始数据版本。")
     ENGINE["metadata"][item["item_id"]] = {
-        "owner_id": row["author_id"], "created_at": row["created_at"]
+        "owner_id": row["author_id"], "created_at": row["created_at"],
+        "body": row["body"], "image_id": row["image_id"],
     }
 
 
@@ -197,6 +202,14 @@ def publish_http(body: dict, user=Depends(require_student)):
     return publish(body, user["user_id"])
 
 
+@app.get("/api/attachments/{record_id}")
+def attachment(record_id: int, thumbnail: bool = False, user=Depends(current_user)):
+    photo = ENGINE["store"].photo(record_id, user, thumbnail)
+    if photo is None:
+        raise HTTPException(404, "找不到这张图片。")
+    return Response(photo, media_type="image/jpeg", headers={"X-Content-Type-Options": "nosniff"})
+
+
 @app.get("/api/community")
 def community(user=Depends(require_student)):
     """检索仅使用已公开内容。目录与收藏不参与排序或模型训练。"""
@@ -220,17 +233,24 @@ def bookmark(body: dict, user=Depends(require_student)):
 
 
 def publish(body, author_id):
-    text = body.get("text")
-    if not isinstance(text, str) or not 4 <= len(text.strip()) <= 1000:
-        raise HTTPException(400, "请填写 4 至 1000 个字符的内容。")
-    text = text.strip()
+    title = body.get("title", "")
+    content = body.get("text")
+    if (not isinstance(title, str) or len(title.strip()) > 60
+            or any(ch in title for ch in ("\n", "\r", "\0"))):
+        raise HTTPException(400, "标题须为单行，最多 60 个字符。")
+    if not isinstance(content, str) or not 4 <= len(content.strip()) <= 1000 or "\0" in content:
+        raise HTTPException(400, "请填写 4 至 1000 个字符的正文。")
+    title = title.strip() or None
+    # 审核与证据高亮都使用这份原文，标题不能绕开审核。
+    text = (title + "\n" if title else "") + content.strip()
+    photo = decode_photo(body.get("image"))
     # 等待网络审核时不占用推荐状态锁。只有 ok + normal 才能进入推荐池。
     res = ENGINE["llm"].moderate(text)
     published = res["status"] == "ok" and res["label"] == "normal"
     with _STATE_LOCK:
         svc = _service()
         item_id = "i%04d" % (len(svc.items) + 1) if published else None
-        record = ENGINE["store"].record(author_id, text, res, item_id)
+        record = ENGINE["store"].record(author_id, text, res, item_id, title=title, photo=photo)
         if published:
             # 先持久化。内存更新异常时从已提交的记录重建，避免下一次分配重复编号。
             try:

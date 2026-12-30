@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {auditFullText, renderRecord, renderStats, renderAudit} from '../app/static/records.js';
-import {renderPostCard, selectPosts, renderWhy} from '../app/static/feed.js';
+import {renderPostCard, renderPostDetail, selectPosts, renderWhy} from '../app/static/feed.js';
 import {readFileSync, existsSync} from 'node:fs';
 import {channelKey, heading} from '../app/static/controls.js';
 
@@ -233,4 +233,35 @@ test('预置帖保留公开状态、原始作者和真实复核证据，不虚�
   const stats = renderStats({total:61,authors:53,published:60,presets:60,blocked:1,degraded:0,labels:{},errors:{}});
   assert.match(stats,/预置 60 · 新发 0/);
   assert.doesNotMatch(stats,/通过率/);
+});
+
+test('新投稿的标题与正文分别显示，按正文也能找到，图片只引用服务器编号', () => {
+  const row = {item_id:'i0061', owner_id:'u0025', category:'用户投稿', image_id:17,
+    title:'周六 <慢跑>', body:'约在图书馆集合。\n银杏道 & 操场。'};
+  assert.deepEqual(selectPosts([row],{},'银杏道','全部'),[row]);
+  assert.deepEqual(selectPosts([row],{},'慢跑','用户投稿'),[row]);
+  const card = renderPostCard(row,{});
+  const detail = renderPostDetail(row);
+  assert.match(card,/周六 &lt;慢跑&gt;/);
+  assert.match(card,/class="body">约在图书馆集合/);
+  assert.match(card,/<post-photo data-id="17" small/);
+  assert.match(detail,/<h3>周六 &lt;慢跑&gt;<\/h3>/);
+  assert.match(detail,/银杏道 &amp; 操场/);
+  assert.match(detail,/<post-photo data-id="17">/);
+  assert.doesNotMatch(card+detail,/data:image|<慢跑>|Unsplash/);
+  assert.doesNotMatch(renderPostCard({...row,image_id:'17" onclick="x'},{}),/post-photo|onclick/);
+});
+
+test('推荐依据按来源区分个性化、新帖优先和无历史回退', () => {
+  const row = {item_id:'i0007',title:'活动安排',category:'社团活动',score:1};
+  for (const [basis,method] of [
+    [{type:'itemknn_similarity',similarity:0.5,contribution:0.5,source_item_id:'i0002'},'ItemKNN'],
+    [{type:'new_item_fallback',fallback_score:1,fallback_rule:'new_item_priority'},'新帖优先'],
+    [{type:'itemknn_similarity',source_item_id:null,similarity:0,contribution:0},'按编号排序']
+  ]) {
+    const item = {...row,reason_basis:[basis]};
+    for (const html of [renderWhy(item,{}),renderPostCard(item,{})]) {
+      assert.ok(html.includes('class="rankMethod">'+method));
+    }
+  }
 });

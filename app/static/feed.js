@@ -1,3 +1,4 @@
+import {photoMarkup} from './attachments.js';
 // 展示文案只按 item_id 关联。保留服务返回的标题作为缺失文案时的回退。
 export function esc(value) {
   const chars = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
@@ -6,7 +7,7 @@ export function esc(value) {
 
 function displayReason(item, basis, posts) {
   if (basis[0]?.type === 'new_item_fallback') {
-    return '新发布的帖子按新内容优先规则展示。';
+    return '这条新帖还没有历史互动，按发布时间优先展示。每次推荐最多留两个位置给新帖。';
   }
 
   // 仅替换本次推荐及其来源中由书名号标记的完整标题，避免将“内容2”误换进“内容20”。
@@ -23,7 +24,7 @@ function displayReason(item, basis, posts) {
 function renderBasis(b, posts) {
   if (b.type === 'new_item_fallback') {
     const related = b.source_item_id
-      ? `<small>参考历史 · ${esc(sourceName(b, posts))} · ${esc(b.source_item_id)}</small>`
+      ? `<small>历史示例 · ${esc(sourceName(b, posts))} · ${esc(b.source_item_id)}（不参与新帖打分）</small>`
       : '';
     return `<li>优先规则 ${esc(b.fallback_rule)} · 展示分 ${esc(b.fallback_score)}${related}</li>`;
   }
@@ -65,8 +66,8 @@ export function selectPosts(items, posts, query, category) {
   const text = query.trim().toLowerCase();
   return items.filter(item => {
     if (category && category !== '全部' && category !== item.category) return false;
-    const p = posts[item.item_id];
-    return !text || [p?.title || item.title, p?.body, item.category, item.owner_id, item.item_id]
+    const p = posts[item.item_id] || item;
+    return !text || [p.title, p.body, item.category, p.owner_id || item.owner_id, item.item_id]
       .some(v => (v || '').toLowerCase().includes(text));
   });
 }
@@ -92,7 +93,10 @@ function describe(item, posts) {
   } else if (first?.type === 'itemknn_similarity') {
     brief = first.source_item_id ? '没有正相似度贡献，按编号展示' : '暂无历史互动，按编号展示';
   }
-  return {basis, sources, brief, reason, summary};
+  const method = first?.type === 'new_item_fallback' ? '新帖优先'
+    : sources.length ? 'ItemKNN · 历史相似度'
+    : first?.type === 'itemknn_similarity' ? '按编号排序' : '';
+  return {basis, sources, brief, reason, summary, method};
 }
 
 function meter(value) {
@@ -102,7 +106,7 @@ function meter(value) {
 
 export function renderWhy(item, posts) {
   if (!item) return '';
-  const {basis, sources, summary} = describe(item, posts);
+  const {basis, sources, summary, method} = describe(item, posts);
   const id = esc(item.item_id);
   const title = esc(posts[item.item_id]?.title || item.title);
   if (!basis.length) {
@@ -117,17 +121,17 @@ export function renderWhy(item, posts) {
       <div class="why-line"><span>${esc(sourceName(b, posts))}</span><b>${b.similarity.toFixed(4)}</b></div>
       ${meter(b.similarity)}`).join('')}` : '';
   return `<div class="note reveal"><h2>${heading('reason', '为什么推荐')}</h2>
-    <h3>${title}</h3><p>${esc(summary)}</p>${chart}
+    <h3>${title}</h3>${method ? `<span class="rankMethod">${method}</span>` : ''}<p>${esc(summary)}</p>${chart}
     <button class="link" data-all="${id}">查看全部 ${basis.length} 条依据 →</button></div>`;
 }
 
 function evidence(item, posts) {
-  const {basis, sources, reason, brief} = describe(item, posts);
+  const {basis, sources, reason, brief, method} = describe(item, posts);
   if (!basis.length) return '';
   const id = esc(item.item_id);
   const metric = sources.length ? '相似度 ' + sources[0].similarity.toFixed(4) : '';
-  // 新投稿的 title 实际保存全文，不能让长正文挤走解释和分数。
-  const original = !posts[item.item_id] &&
+  // 历史单字段投稿的 title 保存全文，在推荐依据中按需展开。
+  const original = !item.body && !posts[item.item_id] &&
     (item.category === '用户投稿' || basis[0]?.type === 'new_item_fallback');
   const subject = original
     ? `<h3>用户投稿 · ${id}</h3>
@@ -140,9 +144,10 @@ function evidence(item, posts) {
     </button></div>
     <template class="proof">
       ${subject}
+      ${method ? `<span class="rankMethod">${method}</span>` : ''}
       <p class="explanation">${esc(reason)}</p>
       <div class="evidenceSummary">
-        <span>推荐分 <strong>${esc(item.score)}</strong></span><span>${basis.length} 条依据</span>
+        <span>${basis[0]?.type === 'new_item_fallback' ? '展示分' : '推荐分'} <strong>${esc(item.score)}</strong></span><span>${basis.length} 条依据</span>
         <small>${original ? '' : id + ' · '}内容版本 ${esc(item.content_version ?? 0)}</small>
       </div>
       <ol class="basis">${basis.map(b => renderBasis(b, posts)).join('')}</ol>
@@ -151,11 +156,12 @@ function evidence(item, posts) {
 
 export function renderPostCard(item, posts, opts = {}) {
   const id = esc(item.item_id);
-  const post = posts[item.item_id];
+  const post = posts[item.item_id] || (item.body ? item : null);
   const owner = post?.owner_id || item.owner_id;
   const author = owner ? '用户' + owner.slice(1) : '用户投稿';
   const source = covers[item.item_id];
   const img = source && opts.credits?.[source];
+  const uploaded = photoMarkup(item.image_id, true);
   const category = channelIcon[item.category] || 'all';
   const why = item.reason_basis?.length
     ? `<button class="link" data-why="${id}" aria-haspopup="dialog">
@@ -172,8 +178,8 @@ export function renderPostCard(item, posts, opts = {}) {
       <button class="headline${post ? '' : ' original'}" data-read="${id}">${esc(post?.title || item.title)}</button>
       ${post?.body ? `<p class="body">${esc(post.body)}</p>` : ''}
     </div>
-    ${img ? `<button class="photo" aria-label="查看配图和正文 · ${esc(img.alt)}" data-read="${id}">
-      <img loading="${opts.featured ? 'eager' : 'lazy'}" src="/static/photos/${source}.jpg" alt="${esc(img.alt)}">
+    ${img || uploaded ? `<button class="photo" aria-label="查看配图和正文 · ${esc(img?.alt || '投稿图片')}" data-read="${id}">
+      ${uploaded || `<img loading="${opts.featured ? 'eager' : 'lazy'}" src="/static/photos/${source}.jpg" alt="${esc(img.alt)}">`}
     </button>` : ''}
     ${evidence(item, posts)}
   </article>`;
@@ -196,13 +202,14 @@ export function renderPhoto(key, credits, action = '') {
 export const photoNote = '<p class="photoNote">题材配图，拍摄地点及人物与模拟帖子无关。</p>';
 
 export function renderPostDetail(item, posts = {}, credits = {}) {
-  const post = posts[item.item_id];
+  const post = posts[item.item_id] || (item.body ? item : null);
   const owner = post?.owner_id || item.owner_id;
   const author = owner ? '用户' + owner.slice(1) : '用户投稿';
   const created = item.created_at ? ' · ' + new Date(item.created_at).toLocaleString('zh-CN') : '';
   const action = item.reason_basis?.length
     ? `<button class="link proofLink" data-all="${esc(item.item_id)}" aria-haspopup="dialog">查看依据 ${icon('chevron-right')}</button>` : '';
   const photo = renderPhoto(covers[item.item_id], credits, action);
+  const uploaded = photoMarkup(item.image_id);
   return `<article class="postDetail">
     <div class="by"><span class="avatar">${sticker('user')}</span>${esc(author)}
       <span class="tag">${esc(item.category)}</span>
@@ -210,6 +217,6 @@ export function renderPostDetail(item, posts = {}, credits = {}) {
     </div>
     ${post?.title ? `<h3>${esc(post.title)}</h3>` : ''}
     <p class="full">${esc(post?.body || item.title)}</p>
-    ${photo ? photo + photoNote : action}
+    ${uploaded ? `<figure class="work">${uploaded}<figcaption><span>投稿图片</span>${action}</figcaption></figure>` : photo ? photo + photoNote : action}
   </article>`;
 }

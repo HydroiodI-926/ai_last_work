@@ -67,7 +67,7 @@ export function closeDialog() {
 
 export function confirmDraft(onReplace) {
   openDialog('draft', `
-    <p id="draftMessage">编辑框里还有未提交的文字。换成这条投稿的原文后，当前草稿会被覆盖。</p>
+    <p id="draftMessage">当前草稿还没有提交。替换后，将恢复原帖的标题、正文和图片。</p>
     <div class="draftChoices">
       <button class="key" id="keepDraft">保留草稿</button>
       <button class="primary" id="replaceDraft">替换草稿</button>

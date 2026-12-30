@@ -18,7 +18,7 @@ export function createReader(api) {
   let posts = {}, credits = {};
   let page = new Map(), selected, displayedItem, saved = false;
   let channel = '为你推荐', visible = 12, sequence = 0;
-  let bookmarked = 0, slide = 0;
+  let bookmarked = 0, slide = 0, recommendedOnly = false;
   const saving = new Set();
 
   $('channels').innerHTML = channels.slice(0, 4).map(channelKey).join('') +
@@ -64,6 +64,8 @@ export function createReader(api) {
   }
 
   function emptyList(query) {
+    if (recommendedOnly) return panelState('search', '本次推荐里没有匹配帖', '可以查看全部符合条件的帖子。',
+      '<button class="key stateAction" data-show-all>查看全部</button>');
     if (query) return panelState('search', '没有找到相关帖子', '试试其他关键词，或清除搜索条件。',
       '<button class="key stateAction" data-clear>清空搜索</button>');
     const browse = '<button class="primary stateAction" data-topic="全部">浏览帖子</button>';
@@ -78,7 +80,17 @@ export function createReader(api) {
     const byId = new Map(items.map(item => [item.item_id, item]));
     const source = saved ? bookmarks.map(id => byId.get(id)).filter(Boolean) : items;
     const filter = saved || channel === '为你推荐' ? '全部' : channel;
-    const list = ranked ? recommendations : selectPosts(source, posts, query, filter);
+    // 普通检索保留全站结果。只看推荐时，按后端原顺序取本次 Top-K 的交集。
+    const canFilter = !ranked && !saved;
+    if (!canFilter) recommendedOnly = false;
+    const matches = ranked ? recommendations : selectPosts(source, posts, query, filter);
+    const ids = new Set(matches.map(r => r.item_id));
+    const inTop = recommendations.filter(r => ids.has(r.item_id));
+    const list = recommendedOnly ? inTop : matches;
+    $('resultScope').hidden = !canFilter;
+    $('onlyRecommended').setAttribute('aria-pressed',String(recommendedOnly));
+    $('scopeInfo').textContent = canFilter
+      ? `匹配 ${matches.length} 条 · 本次推荐 ${inTop.length} 条` : '';
     const rows = ranked ? list : list.slice(0, visible);
     page = new Map(rows.map(r => [r.item_id, r]));
     if (!page.has(selected)) selected = rows[0]?.item_id;
@@ -88,7 +100,7 @@ export function createReader(api) {
     }
     syncMore();
     $('limit').hidden = !ranked;
-    $('countHint').textContent = ranked ? '' : '共 ' + list.length + ' 条';
+    $('countHint').textContent = saved ? '共 ' + list.length + ' 条' : '';
     $('loadMore').hidden = ranked || rows.length === list.length;
     $('count').textContent = bookmarks.length || '';
     $('list').innerHTML = rows.map((item, i) => renderPostCard(item, posts, {
@@ -121,6 +133,7 @@ export function createReader(api) {
       if (request !== sequence) return;
       if (page.size) message(err.message);
       else {
+        $('resultScope').hidden = true;
         $('list').innerHTML = retryState('帖子');
         $('countHint').textContent = '';
       }
@@ -133,7 +146,9 @@ export function createReader(api) {
   }
 
   function choose(name) {
-    if (!saved && name === channel && !$('query').value && page.size) {
+    const wasLimited = recommendedOnly;
+    recommendedOnly = false;
+    if (!wasLimited && !saved && name === channel && !$('query').value && page.size) {
       expand(false);
       searchOpen(false);
       window.scrollTo(0, 0);
@@ -200,6 +215,13 @@ export function createReader(api) {
     }
     const x = b.dataset;
     if (b.hasAttribute('data-retry')) { load(); return; }
+    if (b.id === 'onlyRecommended' || b.hasAttribute('data-show-all')) {
+      recommendedOnly = b.id === 'onlyRecommended' && !recommendedOnly;
+      visible = 12;
+      render();
+      $('onlyRecommended').focus({preventScroll:true});
+      return;
+    }
     if (b.hasAttribute('data-clear')) {
       $('query').value = '';
       render();
@@ -289,6 +311,8 @@ export function createReader(api) {
   return {
     open(isSaved) {
       saved = isSaved;
+      recommendedOnly = false;
+      $('resultScope').hidden = true;
       visible = 12;
       $('query').value = '';
       $('query').placeholder = saved ? '搜索收藏' : '搜索校园帖子';

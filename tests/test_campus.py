@@ -1,13 +1,17 @@
 """用隔离的 SQLite 和 ASGI HTTP 请求验证登录、权限、恢复和并发。"""
+import base64
 import json
 import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+
+from PIL import Image
 
 import app.main as M
 
@@ -218,6 +222,86 @@ class CampusTest(unittest.TestCase):
             a = bearer(c.post("/api/login", json=self.student))
             self.assertEqual(c.get("/api/community", headers=a).json()["bookmarks"], ["i0061"])
             self.assertEqual(c.post("/api/bookmarks", headers=a, json={**data,"saved":False}).json()["bookmarks"], [])
+
+    @staticmethod
+    def photo_file():
+        source = Path(M.BASE) / "app/static/photos/run.jpg"
+        return base64.b64encode(source.read_bytes()).decode("ascii")
+
+    def test_photo_post_restart_and_existing_text_only_records(self):
+        title = "🏃 周末慢跑"
+        body = "周六下午三点在图书馆门口集合。\n新同学也欢迎。"
+        with TestClient(M.app) as c:
+            author = bearer(c.post("/api/register", json=self.student))
+            other = bearer(c.post("/api/register", json=self.other))
+            legacy = c.post("/api/publish", headers=author, json={"text":"之前的纯文字投稿"}).json()
+            self.assertEqual(legacy["item_id"], "i0061")
+            obj = c.post("/api/publish", headers=author,
+                         json={"title":title, "text":body, "image":self.photo_file()}).json()
+            self.assertTrue(obj["published"])
+            image_id = obj["image_id"]
+            url = f"/api/attachments/{image_id}"
+            self.assertEqual(c.get(url).status_code, 401)
+            pic = c.get(url, headers=other)
+            self.assertEqual(pic.status_code, 200)
+            self.assertEqual(pic.headers["content-type"], "image/jpeg")
+            self.assertEqual(pic.headers["cache-control"], "no-store")
+            for small, edge in ((False,1600), (True,480)):
+                raw = c.get(url, params={"thumbnail":small}, headers=author)
+                with Image.open(BytesIO(raw.content)) as img:
+                    self.assertEqual(img.format, "JPEG")
+                    self.assertLessEqual(max(img.size), edge)
+                    self.assertFalse(img.getexif())
+            feed = c.get("/api/recommend", headers=other).json()
+            self.assertEqual([i["item_id"] for i in feed[:2]], ["i0062","i0061"])
+            self.assertEqual(feed[1]["title"], "之前的纯文字投稿")
+            self.assertEqual(feed[0]["reason_basis"][0]["type"], "new_item_fallback")
+            self.assertEqual((feed[0]["title"],feed[0]["body"],feed[0]["image_id"]), (title,body,image_id))
+            self.assertNotIn("image", feed[0])
+        with TestClient(M.app) as c:
+            author = bearer(c.post("/api/login", json=self.student))
+            self.assertEqual(c.get(url, headers=author).content, pic.content)
+            entry = c.get("/api/audit?source=all&item_id=i0062", headers=author).json()[0]
+            self.assertEqual(entry["text"], title + "\n" + body)
+            self.assertEqual(entry["body"], body)
+            item = c.get("/api/community", headers=author).json()["items"][0]
+            self.assertEqual((item["title"], item["body"], item["image_id"]), (title,body,image_id))
+            self.assertEqual(c.get("/api/stats").json()["content_version"], 2)
+
+    def test_title_and_body_moderated_together_and_blocked_images_private(self):
+        with TestClient(M.app) as c:
+            author = bearer(c.post("/api/register", json=self.student))
+            other = bearer(c.post("/api/register", json=self.other))
+            admin = bearer(c.post("/api/login", json=self.admin))
+            for title, body in [("📚代写", "今晚来图书馆见面"), ("📚学习活动", "帮我代写期末报告")]:
+                r = c.post("/api/publish", headers=author,
+                           json={"title":title, "text":body, "image":self.photo_file()}).json()
+                text = title + "\n" + body
+                self.assertFalse(r["published"])
+                self.assertEqual(text[slice(*r["audit"]["evidence_span"])], "代写")
+                url = "/api/attachments/" + str(r["image_id"])
+                for suffix in ("", "?thumbnail=true"):
+                    self.assertEqual(c.get(url+suffix, headers=author).status_code, 200)
+                    self.assertEqual(c.get(url+suffix, headers=admin).status_code, 200)
+                    self.assertEqual(c.get(url+suffix, headers=other).status_code, 404)
+            self.assertEqual(c.get("/api/stats").json()["items"],60)
+            self.assertEqual(c.get("/api/audit", headers=other).json(), [])
+
+    def test_reject_bad_images_and_invalid_titles_before_moderation(self):
+        with TestClient(M.app) as c, patch.object(M.ENGINE["llm"], "moderate") as moderate:
+            author = bearer(c.post("/api/register", json=self.student))
+            for extra, expected in [
+                ({"image":"not-an-image"},400),
+                ({"image":base64.b64encode(b"<svg></svg>").decode()},400),
+                ({"image":"a"*7000000},413),
+                ({"title":"多行\n标题"},400),
+                ({"title":"📝"*61},400),
+                ({"title":"只有标题","text":""},400),
+            ]:
+                res = c.post("/api/publish",headers=author,json={"text":"分享今天的校园生活", **extra})
+                self.assertEqual(res.status_code, expected)
+            moderate.assert_not_called()
+            self.assertEqual(c.get("/api/audit", headers=author).json(), [])
 
     def test_compat_read_only(self):
         with patch.dict(os.environ, APP_AUTH_MODE="compat"), TestClient(M.app) as c:

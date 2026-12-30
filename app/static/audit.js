@@ -140,13 +140,14 @@ export function createHistory(api, revise) {
     } else if (checked && record.published) {
       const preset = record.source === 'preset';
       const item = {
-        item_id:record.item_id, owner_id:record.author_id, title:record.text,
+        item_id:record.item_id, owner_id:record.author_id, title:record.title || record.text,
+        body:record.body, image_id:record.image_id,
         created_at:record.created_at, category:preset ? record.category : '用户投稿',
       };
       const catalog = preset && record.body ? {[record.item_id]:record} : {};
       openDialog('story', renderPostDetail(item, catalog, credits));
     } else if (edit && !admin && !record.published) {
-      revise(record.text);
+      revise(record);
     }
   };
 

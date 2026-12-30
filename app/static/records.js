@@ -1,3 +1,4 @@
+import {photoMarkup} from './attachments.js';
 import {keyAction} from './controls.js';
 import {esc, icon, heading} from './feed.js';
 
@@ -105,7 +106,7 @@ export function renderRecord(r, admin = false, inHistory = false) {
   const evidence = reviewContent(r);
   const id = esc(r.id);
   const preset = r.source === 'preset';
-  return `<article class="receipt" data-row="${id}" data-verdict="${recordState(r)}" data-source="${preset ? 'preset' : 'submission'}">
+  return `<article class="receipt" data-row="${id}" ${r.title ? 'data-titled' : ''} data-verdict="${recordState(r)}" data-source="${preset ? 'preset' : 'submission'}">
     ${recordMarker(r)}
     <div class="slip">
     <div class="logHead">
@@ -114,6 +115,7 @@ export function renderRecord(r, admin = false, inHistory = false) {
       ${preset ? '<span class="tag other">预置帖</span>' : ''}${admin ? `<span>${esc(labels[r.label] || r.label)}</span>` : ''}
     </div>
     ${evidence.original}
+    ${r.image_id ? `<div class="receiptPhoto">${photoMarkup(r.image_id,true)}<small>投稿图片 · 仅审核文字</small></div>` : ''}
     ${evidence.strip}
     ${inHistory ? `
       <div class="reviewActions">
@@ -137,6 +139,7 @@ export function renderAudit(r, admin, inline = false) {
     ? `<p class="presetReview">预置帖 · ${esc(r.item_id)} · ${esc(r.author_id)}<br>离线复核 · ${r.status === 'degraded' ? '异常' : esc(labels[r.label] || r.label)}。复核不改变原有公开状态。</p>`
     : admin ? '' : `<p class="hint">${explanation(r, evidence)}</p>`;
   const body = `${verdict(r)}<h3 class="originalLabel">原文内容</h3>${evidence.original}${evidence.strip}
+    ${r.image_id ? `<figure class="work">${photoMarkup(r.image_id)}<figcaption>投稿图片 · 未进行图片内容审核</figcaption></figure>` : ''}
     ${note}
     <details class="technical" ${inline ? '' : 'open'}><summary>审核数据</summary>
       ${detailList(r, evidence)}

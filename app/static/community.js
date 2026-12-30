@@ -1,5 +1,6 @@
 import {icon, heading} from './feed.js';
 import {renderRecord} from './records.js';
+import {registerPhotos, imageEditor} from './attachments.js';
 import {createReader} from './reader.js';
 import {createHistory} from './audit.js';
 import {$, message, notice, closeDialog, confirmDraft} from './ui.js';
@@ -10,6 +11,8 @@ let profile = null, mode = 'student', view = 'login';
 const reader = createReader(api);
 const records = createHistory(api, revise);
 let publishing = false;
+registerPhotos(api);
+const picture = imageEditor(edit, text => message(text, 'postError'));
 
 async function api(path, body) {
   const activeToken = token;
@@ -23,7 +26,8 @@ async function api(path, body) {
   let response, data;
   try {
     response = await fetch('/api/' + path, options);
-    data = await response.json();
+    data = response.ok && path.startsWith('attachments/')
+      ? await response.blob() : await response.json();
   } catch {
     throw new Error('未收到服务响应，请检查连接后重试。');
   } finally {
@@ -163,8 +167,7 @@ function signOut(problem = '') {
   for (const a of document.querySelectorAll('a[aria-current]')) a.removeAttribute('aria-current');
   for (const id of ['profile','who','identity','initial','menuBadge','feedback']) $(id).replaceChildren();
   for (const id of ['account','nav','savedLink','reader','composePage','historyPage','reloadLogs','toast']) $(id).hidden = true;
-  $('copy').value = '';
-  countChars();
+  resetDraft();
   message('', 'postError');
   document.body.dataset.role = 'guest';
   document.body.dataset.view = view = 'login';
@@ -229,7 +232,16 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+function resetDraft() {
+  $('postTitle').value = $('copy').value = '';
+  picture.set();
+  countChars();
+}
+
 function countChars() {
+  const titleLength = Array.from($('postTitle').value).length;
+  $('titleCount').textContent = titleLength + ' / 60';
+  $('titleCount').classList.toggle('over', titleLength > 60);
   const size = Array.from($('copy').value).length;
   $('counter').textContent = size + ' / 1000';
   $('counter').classList.toggle('over', size > 1000);
@@ -241,41 +253,79 @@ function edit() {
   countChars();
 }
 
-function revise(text) {
+function setPublishing(busy) {
+  publishing = busy;
+  $('send').disabled = $('postTitle').disabled = $('copy').disabled = busy;
+  picture.disable(busy);
+  $('sendLabel').textContent = busy ? '正在审核…' : '提交审核';
+}
+
+function revise(record) {
   if (publishing || profile?.role !== 'student') return;
   const draft = $('copy').value;
-  function fill() {
-    $('copy').value = text;
-    edit();
-    location.hash = 'post';
+  const subject = $('postTitle').value;
+  const title = record.title || '';
+  const text = record.body || record.text;
+  const samePhoto = picture.matches(record.image_id);
+  async function fill() {
+    if (publishing) return;
+    const session = token;
+    setPublishing(true);
+    try {
+      if (!samePhoto) {
+        const photo = record.image_id ? await api('attachments/' + record.image_id) : null;
+        picture.set(photo, record.image_id);
+      }
+      $('postTitle').value = title;
+      $('copy').value = text;
+      edit();
+      location.hash = 'post';
+    } catch (err) {
+      if (session === token) message('无法恢复原帖图片，请重试。');
+    } finally {
+      setPublishing(false);
+    }
   }
-  if (draft && draft !== text) confirmDraft(fill);
-  else fill();
+  if ((draft || subject || picture.present) && (draft !== text || subject !== title || !samePhoto)) {
+    confirmDraft(fill);
+  } else fill();
 }
 
 async function publish(event) {
   event.preventDefault();
   if (publishing || profile?.role !== 'student') return;
   edit();
+  const title = $('postTitle').value.trim();
   const text = $('copy').value.trim();
+  if (Array.from(title).length > 60) {
+    message('标题最多 60 个字符。', 'postError');
+    $('postTitle').focus();
+    return;
+  }
   const size = Array.from(text).length;
   if (size < 4 || size > 1000) {
-    message('请填写 4 至 1000 个字符的内容。', 'postError');
+    message('请填写 4 至 1000 个字符的正文。', 'postError');
     $('copy').focus();
     return;
   }
-  publishing = $('send').disabled = $('copy').disabled = true;
-  $('sendLabel').textContent = '正在审核…';
+  if (picture.busy) {
+    message('正在读取图片，请预览后再提交。', 'postError');
+    return;
+  }
+  const session = token;
+  setPublishing(true);
   try {
-    const data = await api('publish', {text});
+    const image = await picture.encode();
+    if (session !== token) return;
+    const data = await api('publish', {title, text, image});
     records.afterSubmit(data.id);
     if (data.published) {
-      $('copy').value = '';
-      countChars();
+      resetDraft();
       reader.resetRanking();
       stats();
-    }
-    $('feedback').innerHTML = renderRecord({...data, ...data.audit, text});
+    } else picture.mark(data.image_id);
+    const original = title ? title + '\n' + text : text;
+    $('feedback').innerHTML = renderRecord({...data, ...data.audit, text:original});
     if (view === 'post') {
       $('feedback').scrollIntoView({block:'nearest'});
     } else {
@@ -283,15 +333,25 @@ async function publish(event) {
       notice(data.published ? '已发布' : '未发布，请查看审核记录', !data.published);
     }
   } catch (err) {
-    if (!profile || err.name === 'AbortError') return;
+    if (session !== token || err.name === 'AbortError') return;
     message(err.message, view === 'post' ? 'postError' : 'error');
   } finally {
-    publishing = $('send').disabled = $('copy').disabled = false;
-    $('sendLabel').textContent = '提交审核';
+    setPublishing(false);
   }
 }
 
 $('editor').onsubmit = publish;
+$('postTitle').onkeydown = event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    $('copy').focus();
+  }
+};
+$('postTitle').oninput = () => {
+  const input = $('postTitle');
+  if (input.value.includes('\n')) input.value = input.value.replace(/\n+/g,' ');
+  edit();
+};
 $('copy').oninput = edit;
 $('feedback').onclick = e => {
   if (e.target.closest('[data-edit]')) $('copy').focus();

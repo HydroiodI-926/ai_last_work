@@ -222,6 +222,84 @@ async function inspectMotion(p) {
   await p.waitForSelector('#noMotion:disabled');
 }
 
+// 用浏览器实际收到的 Top-K 验证筛选顺序，搜索和浏览频道仍能看完整目录。
+async function verifyPostWorkflow(p,a) {
+  await p.setViewportSize({width:1366,height:768});
+  const [response] = await Promise.all([
+    p.waitForResponse(r => r.url().includes('/api/recommend?')),
+    p.click('nav a[href="#feed"]'),
+  ]);
+  const rec = await response.json();
+  const ids = () => p.locator('#list .story').evaluateAll(rows => rows.map(r => r.dataset.id));
+  await p.waitForSelector('body[data-view=feed] #list .story');
+  assert.deepEqual(await ids(),rec.map(item => item.item_id));
+  await p.click('[data-topic="社团活动"]');
+  assert.equal((await ids()).length,12);
+  await p.click('#onlyRecommended');
+  const filtered = rec.filter(item => item.category === '社团活动').map(item => item.item_id);
+  assert.ok(filtered.length && filtered.length < 12);
+  assert.deepEqual(await ids(),filtered);
+  await p.click('#list .story .headline');
+  await p.click('#detail [data-all]');
+  assert.match(await p.innerText('#detail .rankMethod'), /ItemKNN/);
+  await p.click('#close');
+  await p.fill('#query','绝对不匹配的正文');
+  await p.click('[data-show-all]');
+  await p.click('[data-clear]');
+  assert.equal((await ids()).length,12);
+
+  await p.click('nav a[href="#post"]');
+  const file = path.resolve(__dirname,'../app/static/photos/run.jpg');
+  const title = '周末慢跑 · 图书馆前集合';
+  const text = '从银杏道跑到西操场。\n新手欢迎参加晨跑。';
+  await p.fill('#postTitle','代写报告');
+  await p.fill('#copy',text);
+  await p.setInputFiles('#imageInput',file);
+  await p.waitForSelector('#imagePreview:not([hidden])');
+  await p.click('#removeImage');
+  assert.ok(await p.isHidden('#imagePreview'));
+  await p.setInputFiles('#imageInput',file);
+  await p.waitForSelector('#imagePreview:not([hidden])');
+  await measure(p,'picture-draft');
+  await p.setViewportSize({width:375,height:812});
+  await p.click('#send');
+  await p.waitForSelector('#feedback [data-verdict=stop] mark.ev');
+  assert.equal(await p.innerText('#feedback mark.ev'),'代写');
+  // 模拟刷新后从审核记录找回被拦截的原稿。
+  await p.reload();
+  await p.click('nav a[href="#history"]');
+  await p.locator('#logs [data-revise]').first().click();
+  await p.waitForSelector('#imagePreview:not([hidden])');
+  assert.equal(await p.inputValue('#postTitle'),'代写报告');
+  assert.equal(await p.inputValue('#copy'),text);
+  await p.fill('#postTitle',title);
+  await p.click('#send');
+  await p.waitForSelector('#feedback [data-verdict=pass] post-photo img[src]');
+  assert.equal(await p.inputValue('#postTitle'),'');
+  assert.ok(await p.isHidden('#imagePreview'));
+  await p.click('#feedback a[href="#feed"]');
+  const row = p.locator('#list .story').filter({hasText:title}).first();
+  await row.locator('post-photo img[src]').waitFor();
+  assert.equal(await row.locator('.headline').innerText(),title);
+  assert.match(await row.locator('.body').innerText(),/西操场/);
+  await row.locator('.photo').click();
+  await p.waitForSelector('#detail post-photo img[src]');
+  assert.ok(await p.locator('#detail post-photo img').evaluate(async el => {await el.decode();return el.naturalWidth > 0;}));
+  assert.equal(await p.innerText('#detail .full'),text);
+  await measure(p,'picture-detail');
+  await p.setViewportSize({width:1366,height:768});
+  await p.click('#detail [data-all]');
+  assert.equal(await p.innerText('#detail .rankMethod'),'新帖优先');
+  await p.click('#close');
+  await p.fill('#query','新手欢迎参加晨跑');
+  assert.equal((await ids()).length,1);
+  await p.click('#onlyRecommended');
+  assert.equal((await ids()).length,1);
+  await a.click('#clearFilters');
+  await a.waitForSelector('#logs [data-source=submission] post-photo img[src]');
+  assert.match(await a.locator('#logs .receipt').first().innerText(),/周末慢跑/);
+}
+
 async function run() {
   const url = await listening();
   const browser = await chromium.launch({
@@ -373,6 +451,7 @@ async function run() {
     assert.equal(await p.innerText('#detail .by'),detail);
     assert.equal(await p.innerText('#detail .full'),corrected);
     assert.equal(await p.locator('#logs .receipt').count(),2);
+    await p.click('#close');
     await a.click('#reloadLogs');
     await a.waitForSelector('#logs [data-checked]');
     assert.equal(await a.innerText('#overview .tile.all strong'),'62');
@@ -389,6 +468,7 @@ async function run() {
     const ids = await a.locator('#logs .receipt').evaluateAll(els => els.map(el => el.dataset.row));
     assert.equal(new Set(ids).size,60);
     assert.equal(await a.isVisible('#more'),false);
+    await verifyPostWorkflow(p,a);
     assert.deepEqual(errors,[]);
     console.log('浏览器检查通过，共', checked, '组视口与页面组合');
   } finally {
